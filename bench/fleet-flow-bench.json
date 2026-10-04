@@ -33,6 +33,6 @@
     "ms": 89931,
     "errors": 30171,
     "appsWithErrors": 30000,
-    "sample": "/mnt/fcvm-btrfs/fleet-flow-bench/flow-tree/apps/app-00001/entry.js:46 Cannot call `lib001Main` because function [1] requires another argument. [incompatible-type]"
+    "sample": "flow-tree/apps/app-00001/entry.js:46 Cannot call `lib001Main` because function [1] requires another argument. [incompatible-type]"
   }
 }

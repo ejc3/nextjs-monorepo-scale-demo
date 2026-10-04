@@ -33,6 +33,6 @@
     "ms": 82017,
     "errors": 30171,
     "appsWithErrors": 30000,
-    "sample": "/mnt/work/fleet-flow/flow-tree/apps/app-00001/entry.js:46 Cannot call `lib001Main` because function [1] requires another argument. [incompatible-type]"
+    "sample": "flow-tree/apps/app-00001/entry.js:46 Cannot call `lib001Main` because function [1] requires another argument. [incompatible-type]"
   }
 }

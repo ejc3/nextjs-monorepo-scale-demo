@@ -69,7 +69,6 @@ import {
   openSync,
   closeSync,
   readdirSync,
-  realpathSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
@@ -217,7 +216,8 @@ for (const leg of LEGS) {
 }
 let tipIdentity = null;
 if (TIP_BIN) {
-  tipIdentity = { path: realpathSync(TIP_BIN), sha256: sha256File(TIP_BIN), source: TIP_SOURCE };
+  // identified by content hash + source provenance; the local path of the build is not recorded
+  tipIdentity = { sha256: sha256File(TIP_BIN), source: TIP_SOURCE };
   if (tipIdentity.sha256 === sha256File(exe12))
     fail("PNPM_TIP_BIN is byte-identical to the stable pnpm12 binary — not a tip build");
 }

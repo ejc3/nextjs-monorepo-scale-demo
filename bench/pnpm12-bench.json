@@ -19,7 +19,6 @@
     "tip": "12.8.2 (26aeeb1143726fc69091a1cc13bee14391ae92ce 2026-09-30 pnpm/pnpm main, cargo --locked release build)"
   },
   "tipIdentity": {
-    "path": "/mnt/work/tools/bin/pnpm-tip",
     "sha256": "f41cb07da04a02af945f56fe81b43236adfad3696aa98030cd9beee6f6d3781f",
     "source": "26aeeb1143726fc69091a1cc13bee14391ae92ce 2026-09-30 pnpm/pnpm main, cargo --locked release build"
   },

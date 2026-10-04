@@ -393,7 +393,10 @@ function flowCheck(label) {
   const paths = errs.flatMap((e) => (e.message || []).map((m) => m.path || ""));
   const appsWithErrors = new Set(paths.map((p) => /apps\/(app-\d+)\//.exec(p)?.[1]).filter(Boolean))
     .size;
-  const first = errs[0]?.message?.map((m) => `${m.path}:${m.line} ${m.descr}`).join(" | ");
+  // paths are recorded relative to WORK, so the record does not depend on where the tree was built
+  const rel = (p) =>
+    typeof p === "string" && p.startsWith(`${WORK}/`) ? p.slice(WORK.length + 1) : p;
+  const first = errs[0]?.message?.map((m) => `${rel(m.path)}:${m.line} ${m.descr}`).join(" | ");
   return {
     ms,
     ok,
