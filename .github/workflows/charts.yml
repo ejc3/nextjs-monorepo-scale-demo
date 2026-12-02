@@ -31,6 +31,7 @@ on:
       - "scripts/_install-speed-context.mjs"
       - "scripts/fleet-chart.mjs"
       - "scripts/figures.mjs"
+      - "scripts/check-record-paths.mjs"
       - ".github/workflows/charts.yml"
   pull_request:
     paths:
@@ -48,6 +49,7 @@ on:
       - "scripts/_install-speed-context.mjs"
       - "scripts/fleet-chart.mjs"
       - "scripts/figures.mjs"
+      - "scripts/check-record-paths.mjs"
       - ".github/workflows/charts.yml"
 
 permissions:
@@ -62,6 +64,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Fail if a bench record names a filesystem location outside the documented ones
+        run: node scripts/check-record-paths.mjs
 
       - name: Install ImageMagick + librsvg (SVG raster delegate)
         run: sudo apt-get update && sudo apt-get install -y imagemagick librsvg2-bin

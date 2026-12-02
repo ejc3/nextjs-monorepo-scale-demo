@@ -35,8 +35,16 @@
 // on a loaded box unless FLEET_FLOW_ALLOW_BUSY=1.
 
 import { execFileSync, spawnSync, spawn } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from "node:fs";
-import { join, dirname, resolve } from "node:path";
+import {
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  rmSync,
+  existsSync,
+  readdirSync,
+  realpathSync,
+} from "node:fs";
+import { join, dirname, resolve, relative, isAbsolute, basename } from "node:path";
 import { availableParallelism, loadavg } from "node:os";
 
 const REPO = resolve(dirname(new URL(import.meta.url).pathname), "..");
@@ -359,6 +367,22 @@ function startRssSampler() {
 
 const flowStop = () =>
   spawnSync(FLOW, ["stop"], { cwd: FLOW_TREE, stdio: "ignore", timeout: 60000 });
+// The recorded error sample names files relative to WORK: where the tree was built is
+// not part of the record. WORK is matched both as given (resolved) and through
+// symlinks, and a path outside it keeps only its file name.
+const workRoots = () => [
+  ...new Set([resolve(WORK), existsSync(WORK) ? realpathSync(WORK) : resolve(WORK)]),
+];
+const relToWork = (p) => {
+  if (typeof p !== "string" || !isAbsolute(p)) return p;
+  for (const root of workRoots()) {
+    const r = relative(root, p);
+    if (r && !r.startsWith("..") && !isAbsolute(r)) return r;
+  }
+  return `<outside-work>/${basename(p)}`;
+};
+const stripWork = (text) => workRoots().reduce((t, root) => t.replaceAll(`${root}/`, ""), text);
+
 function flowCheck(label) {
   flowStop(); // one-shot check spawns its own fresh server — no warm carryover
   const sampler = startRssSampler();
@@ -393,10 +417,9 @@ function flowCheck(label) {
   const paths = errs.flatMap((e) => (e.message || []).map((m) => m.path || ""));
   const appsWithErrors = new Set(paths.map((p) => /apps\/(app-\d+)\//.exec(p)?.[1]).filter(Boolean))
     .size;
-  // paths are recorded relative to WORK, so the record does not depend on where the tree was built
-  const rel = (p) =>
-    typeof p === "string" && p.startsWith(`${WORK}/`) ? p.slice(WORK.length + 1) : p;
-  const first = errs[0]?.message?.map((m) => `${rel(m.path)}:${m.line} ${m.descr}`).join(" | ");
+  const first = errs[0]?.message
+    ?.map((m) => `${relToWork(m.path)}:${m.line} ${stripWork(String(m.descr))}`)
+    .join(" | ");
   return {
     ms,
     ok,

@@ -870,6 +870,12 @@ Shared helpers the bench scripts import rather than run directly:
   name read from its manifest, rename-safe under the pre-scan above. Imported by
   the single-app-targeting benches (`measure`, `axis-bench`, `dev-sim`,
   `dev-loop-bench`, `test-axis-bench`, `focus-install-bench`, `turbopack-bench`).
+- `scripts/check-record-paths.mjs` (`make check-records`): the record-path gate. Every
+  string in every `bench/*.json` is scanned for absolute paths; one outside the script's
+  `ALLOWED` list (the documented default work mount, device nodes, OS temp scaffolds and
+  package paths inside verbatim tool output, the default home target, system binaries, the
+  container mount; each entry carries its reason) fails the run with the file, field and
+  path. `charts.yml` runs it first, on every `bench/*.json` change.
 - `scripts/clean-state.mjs`: the worktree reset + the startup guard the
   generate-and-measure benches share. `ensureCleanState(root)`: restores any tracked file left
   patched (from its `*.bench.bak`) AFTER refusing if another bench is already running in this
@@ -1175,6 +1181,13 @@ These rules prevent measurement bias. Each is implemented per-script where it ap
   deps (incl. devDependencies) *after the timed install* (so the check isn't counted)
   and abort if any are missing, so a silently-partial install can't be recorded as an
   artificially low number.
+- **Records carry no machine-local paths.** A record is read on other machines. A bench
+  identifies a locally built binary by its provenance (`pnpm12-bench`'s `tipIdentity`:
+  sha256 + source commit; `tsgo-pnp-bench`'s `patchedTsgo`: version + git sha and
+  branch), and records a file
+  inside its work dir relative to that dir (`fleet-flow-bench`'s error sample), never by
+  an absolute path that exists on one box. The documented default locations are the
+  exception, and `scripts/check-record-paths.mjs` enforces the list in CI.
 - **Report honestly.** True median (not min); lockfile size as `wc -l`; apparent
   size labeled as apparent; charts plot measured counts, not estimates; confounded
   datapoints are skipped/marked, not presented as clean.
