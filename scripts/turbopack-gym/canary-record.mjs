@@ -19,7 +19,8 @@
 // Like drift.mjs record, it counts the attempt that finished each point of a resumed sweep.
 // It refuses: a sweep that did not complete; builds of one binding name from more than one
 // source (head and diff hash, as each run saved them); a build on other CPUs than the plan's
-// or without TURBO_ENGINE_IGNORE_DIRTY; task counters in a --tags sweep or their absence in
+// or without TURBO_ENGINE_IGNORE_DIRTY; page-data workers other than the plan's, or two
+// settings of them in one record; task counters in a --tags sweep or their absence in
 // the --task-counts one; more than one machine boot over attempts, seeds and builds; and an
 // app tree that is no longer the sweep's pristine one.
 
@@ -28,7 +29,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { appTreeHash } from "./bench.mjs";
 import { countedRuns } from "./drift.mjs";
-import { APPS, RESULTS, RUNS, parseArgs } from "./lib.mjs";
+import { APPS, RESULTS, RUNS, pageWorkersEnv, parseArgs } from "./lib.mjs";
 
 const a = parseArgs(process.argv.slice(2), {
   out: 1,
@@ -110,6 +111,7 @@ const done = lines(join(RESULTS, "drift-sweeps.jsonl"));
 const log = lines(join(RESULTS, "drift.jsonl"));
 const boots = new Set();
 const pristine = new Set();
+const workers = new Set();
 let machine = null;
 function sweepOf(tag, taskStats) {
   const plan = plans.filter((p) => p.tag === tag).at(-1);
@@ -123,6 +125,9 @@ function sweepOf(tag, taskStats) {
   machine ||= attempts[0]?.machine;
   // seeds and builds of the attempt that finished each point
   const counted = countedRuns(log, plan.sweep);
+  // the page-data worker pool changes timing and the output: one setting for the whole record
+  workers.add(plan.pageWorkers || "default");
+  const workersEnv = pageWorkersEnv(plan.pageWorkers || "default", plan.cpus);
   for (const l of counted) {
     l.run = run(l.id);
     const r = l.run;
@@ -131,6 +136,10 @@ function sweepOf(tag, taskStats) {
     if (r.cpus !== plan.cpus) throw new Error(`run ${r.id} ran on ${r.cpus}, not ${plan.cpus}`);
     if (r.env?.TURBO_ENGINE_IGNORE_DIRTY !== "1")
       throw new Error(`run ${r.id} ran without TURBO_ENGINE_IGNORE_DIRTY`);
+    if (r.env?.CIRCLE_NODE_TOTAL !== workersEnv.CIRCLE_NODE_TOTAL)
+      throw new Error(
+        `run ${r.id}: page-data workers are not the plan's ${plan.pageWorkers || "default"}`,
+      );
     if (!!r.taskStats !== taskStats)
       throw new Error(
         `run ${r.id}: task counters are ${r.taskStats ? "on" : "off"}; a timing sweep has them off, the --task-counts sweep on`,
@@ -251,6 +260,8 @@ for (const spec of a.profile || []) {
 }
 
 if (boots.size !== 1) throw new Error(`the sweeps span ${boots.size} machine boots`);
+if (workers.size !== 1)
+  throw new Error(`the sweeps mix page-data worker settings (${[...workers].join(", ")})`);
 if (pristine.size !== 1) throw new Error(`the sweeps started from ${pristine.size} app trees`);
 const appDir = join(APPS, Object.values(sweeps)[0].app);
 if (Object.values(sweeps).some((x) => join(APPS, x.app) !== appDir))
@@ -278,6 +289,7 @@ const rec = {
     treeHash: [...pristine][0],
   },
   env: { TURBO_ENGINE_IGNORE_DIRTY: "1" },
+  pageWorkers: [...workers][0],
   bindings,
   sweeps,
   ...(taskCounts ? { taskCounts } : {}),

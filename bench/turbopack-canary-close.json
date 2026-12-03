@@ -26,6 +26,7 @@
  "env": {
   "TURBO_ENGINE_IGNORE_DIRTY": "1"
  },
+ "pageWorkers": "default",
  "bindings": {
   "base": {
    "patches": [],

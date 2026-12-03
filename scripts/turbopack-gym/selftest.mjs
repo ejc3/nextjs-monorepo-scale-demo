@@ -733,7 +733,7 @@ rmSync(scratch, { recursive: true, force: true });
         binding: "base",
         cpus: "0-0",
         appHash: l.n ? "edited" : plan.pristine,
-        env: { TURBO_ENGINE_IGNORE_DIRTY: "1" },
+        env: { TURBO_ENGINE_IGNORE_DIRTY: "1" }, // a new object per run: a case edits one
         machine: { ...machine, buildNode: "v0" },
         bindingSource: { head: canaryMap.head, diffSha256: canaryMap.bindings.base.diffSha256 },
         wall: 10,
@@ -794,6 +794,11 @@ rmSync(scratch, { recursive: true, force: true });
   check(
     attempt(rebuilt) !== 0 && /not the source canary-bindings\.json lists/.test(lastErr),
     "canary record refuses a binding whose source is not the one its patches are listed for",
+  );
+  check(
+    attempt((_, runs) => (runs.w1.env.CIRCLE_NODE_TOTAL = "1")) !== 0 &&
+      /page-data workers/.test(lastErr),
+    "canary record refuses a build whose page-data workers are not the plan's",
   );
   check(
     attempt((_, runs) => (runs.w1.taskStats = true)) !== 0,
