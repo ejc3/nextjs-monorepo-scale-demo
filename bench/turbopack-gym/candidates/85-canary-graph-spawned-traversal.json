@@ -1,0 +1,7 @@
+{
+  "description": "module graph construction resolves large frontiers on several threads: SingleModuleGraph::new_inner walks the references through a new AdjacencyMap::visit_spawned, which hands batches of 16 to 256 modules' edges futures to up to 8 futures spawned in the constructing task (spawn_in_current_task), so the task reads of a warm build (each restores a task from the persistent cache) no longer all run on the constructing task's thread. A module's edges are inserted in the order its future returned them, so the graph does not change. Tests: the map equals GraphTraversal::visit's for 1, 2, 4 and 8 workers; edges futures of a 256-node frontier are polled on two threads (fails on the single-thread path); a wide module graph keeps reference order",
+  "patch": "bench/turbopack-gym/candidates/85-canary-graph-spawned-traversal.patch",
+  "base": "vercel/next.js v16.6.0-canary.1 + 80-canary-union",
+  "requires": ["80-canary-union"],
+  "climb": false
+}

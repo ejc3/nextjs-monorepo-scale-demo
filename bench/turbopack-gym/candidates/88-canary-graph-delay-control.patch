@@ -1,0 +1,16 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/mod.rs b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+index 17002384..1e00a81d 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/mod.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+@@ -445,6 +445,11 @@ impl SingleModuleGraph {
+             spawned_traversal_workers(),
+         )
+         .await?;
++        // Diagnostic only (gym candidate 88): hold the graph back by about the time the
++        // single-threaded traversal took, on this task's thread as that traversal did, to
++        // tell whether the tasks that run again with the spawned traversal do so because
++        // the graph is ready earlier.
++        std::thread::sleep(std::time::Duration::from_millis(750));
+         let node_count = children_nodes_iter.len();
+ 
+         let edges = children_nodes_iter

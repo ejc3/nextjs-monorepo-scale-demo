@@ -1,0 +1,352 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+index 50d39d4519c2..95be7130ab4b 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+@@ -1,4 +1,4 @@
+-use std::{cmp::Reverse, hash::Hash, ops::Deref, sync::LazyLock};
++use std::{cmp::Reverse, hash::Hash, mem::take, ops::Deref, sync::LazyLock};
+ 
+ use anyhow::{Context, Result, bail};
+ use bincode::{Decode, Encode};
+@@ -175,6 +175,9 @@ pub struct ChunkGroupInfo {
+     /// The same keys as `chunk_group_keys`, mapped to their index, in a keyed cell so a single
+     /// index lookup does not depend on the whole `ChunkGroupInfo`. See [`ChunkGroupKeyToIndex`].
+     pub chunk_group_indices: ResolvedVc<ChunkGroupKeyToIndex>,
++    /// See [`ChunkGroupInfo::chunk_group_ident_hashes`]. Computed together with the canonical
++    /// chunk group order, which needs the same identities.
++    pub chunk_group_ident_hashes: ResolvedVc<ChunkGroupIdentHashes>,
+     /// In its own cell, so chunking, which only needs the heuristics, doesn't depend on the whole
+     /// `ChunkGroupInfo`.
+     pub chunking_heuristics: ResolvedVc<ChunkingHeuristicsInfo>,
+@@ -249,14 +252,8 @@ impl ChunkGroupInfo {
+     /// that contains it. That keeps hashing a set to one dependency and no string work, however
+     /// large the set is.
+     #[turbo_tasks::function]
+-    pub async fn chunk_group_ident_hashes(&self) -> Result<Vc<ChunkGroupIdentHashes>> {
+-        let keys = &self.chunk_group_keys;
+-        let hashes = keys
+-            .iter()
+-            .map(async |key| Ok(chunk_group_ident_hash(&key.ident_str(keys).await?)))
+-            .try_join()
+-            .await?;
+-        Ok(Vc::cell(hashes))
++    pub fn chunk_group_ident_hashes(&self) -> Vc<ChunkGroupIdentHashes> {
++        *self.chunk_group_ident_hashes
+     }
+ 
+     /// Returns the exact chunk groups that contain `module`, as derived while traversing the module
+@@ -1117,6 +1114,18 @@ pub async fn compute_chunk_group_info(
+         span.record("visit_count", visit_count);
+         span.record("chunk_group_count", chunk_groups_map.len());
+ 
++        // The traversal assigns chunk group indices in visit order, which depends on the module
++        // ranks of the whole graph. Renumber the chunk groups into an order that only depends on
++        // the set of chunk groups, so that an edit which keeps that set unchanged keeps all
++        // indices (and every bitset derived from them) unchanged.
++        let chunk_group_ident_hashes = canonicalize_chunk_group_order(
++            &mut chunk_groups_map,
++            &mut module_chunk_groups,
++            &mut async_loader_chunk_groups,
++            &mut inherits_from,
++        )
++        .await?;
++
+         static PRINT_CHUNK_GROUP_INFO: LazyLock<bool> =
+             LazyLock::new(|| match std::env::var_os("TURBOPACK_PRINT_CHUNK_GROUPS") {
+                 Some(v) => v == "1",
+@@ -1242,6 +1251,7 @@ pub async fn compute_chunk_group_info(
+                     .map(|(index, key)| (key.clone(), index as u32))
+                     .collect(),
+             ),
++            chunk_group_ident_hashes: ResolvedVc::cell(chunk_group_ident_hashes),
+             chunking_heuristics: ChunkingHeuristicsInfo {
+                 clusters: chunk_group_clusters,
+                 priority_routes: chunk_group_priority_routes,
+@@ -1283,6 +1293,125 @@ pub async fn compute_chunk_group_info(
+     .await
+ }
+ 
++/// Renumbers the chunk groups into a canonical order and remaps all indices accordingly.
++///
++/// [`compute_chunk_group_info`] assigns indices while traversing the graph, in the order in which
++/// chunk groups are first reached. That order depends on the module ranks (the reverse postorder
++/// of the whole graph), so a local edit, e.g. importing an already existing module from another
++/// place, can reorder many chunk groups. Every index that moves changes the chunk group bitsets
++/// of all modules (and availabilities) containing it, which invalidates chunking across the whole
++/// app even when the chunk groups themselves are unchanged.
++///
++/// The canonical order sorts chunk groups by their merge depth (so a merged chunk group always
++/// comes after its parent, which later passes rely on) and then by [`ChunkGroupKey::ident_str`].
++/// Both only depend on the chunk group itself, so the indices only depend on the set of chunk
++/// groups. Chunk groups with equal sort keys keep their relative traversal order.
++///
++/// Returns the [`chunk_group_ident_hash`] of every chunk group, in the new order.
++async fn canonicalize_chunk_group_order(
++    chunk_groups_map: &mut FxIndexMap<ChunkGroupKey, FxIndexSet<ResolvedVc<Box<dyn Module>>>>,
++    module_chunk_groups: &mut FxHashMap<ResolvedVc<Box<dyn Module>>, Bitset>,
++    async_loader_chunk_groups: &mut FxHashMap<ResolvedVc<Box<dyn Module>>, Bitset>,
++    inherits_from: &mut FxHashMap<u32, Bitset>,
++) -> Result<Vec<u64>> {
++    let span = tracing::info_span!("canonicalize chunk group order", reordered = false);
++    async {
++        let keys: OrderedAutoSet<ChunkGroupKey> = chunk_groups_map.keys().cloned().collect();
++
++        // The merge depth of each chunk group: the number of merged parents above it.
++        let mut depths = vec![0u32; keys.len()];
++        for (index, key) in keys.iter().enumerate() {
++            let mut depth = 0;
++            let mut current = key;
++            while let ChunkGroupKey::IsolatedMerged { parent, .. }
++            | ChunkGroupKey::SharedMerged { parent, .. } = current
++            {
++                depth += 1;
++                if depth as usize > keys.len() {
++                    bail!("cycle in merged chunk group parents");
++                }
++                current = ChunkGroupKey::merged_parent(&keys, parent.0 as usize)?;
++            }
++            depths[index] = depth;
++        }
++
++        let idents = keys
++            .iter()
++            .map(|key| key.ident_str(&keys))
++            .try_join()
++            .await?;
++
++        let mut order: Vec<usize> = (0..keys.len()).collect();
++        // Stable sort: equal keys keep their traversal order.
++        order.sort_by(|&a, &b| {
++            depths[a]
++                .cmp(&depths[b])
++                .then_with(|| idents[a].cmp(&idents[b]))
++        });
++
++        let hashes = order
++            .iter()
++            .map(|&old| chunk_group_ident_hash(&idents[old]))
++            .collect::<Vec<_>>();
++
++        if order.iter().enumerate().all(|(new, &old)| new == old) {
++            return Ok(hashes);
++        }
++        span.record("reordered", true);
++
++        // old index -> new index
++        let mut new_index_of = vec![0u32; order.len()];
++        for (new, &old) in order.iter().enumerate() {
++            new_index_of[old] = new as u32;
++        }
++        let remap = |bitset: &Bitset| -> Bitset {
++            bitset
++                .iter()
++                .map(|old| new_index_of[old as usize])
++                .collect()
++        };
++
++        let mut entries = take(chunk_groups_map)
++            .into_iter()
++            .map(Some)
++            .collect::<Vec<_>>();
++        chunk_groups_map.reserve(entries.len());
++        for &old in &order {
++            let (key, merged_entries) = entries[old]
++                .take()
++                .context("chunk group visited twice while reordering")?;
++            let key = match key {
++                ChunkGroupKey::IsolatedMerged { parent, merge_tag } => {
++                    ChunkGroupKey::IsolatedMerged {
++                        parent: ChunkGroupId(new_index_of[parent.0 as usize]),
++                        merge_tag,
++                    }
++                }
++                ChunkGroupKey::SharedMerged { parent, merge_tag } => ChunkGroupKey::SharedMerged {
++                    parent: ChunkGroupId(new_index_of[parent.0 as usize]),
++                    merge_tag,
++                },
++                key => key,
++            };
++            chunk_groups_map.insert(key, merged_entries);
++        }
++
++        for bitset in module_chunk_groups.values_mut() {
++            *bitset = remap(bitset);
++        }
++        for bitset in async_loader_chunk_groups.values_mut() {
++            *bitset = remap(bitset);
++        }
++        *inherits_from = take(inherits_from)
++            .into_iter()
++            .map(|(source, targets)| (new_index_of[source as usize], remap(&targets)))
++            .collect();
++        Ok(hashes)
++    }
++    .instrument(span.clone())
++    .await
++}
++
+ /// An async reference: `(referencing module, referenced module)`.
+ type AsyncReference = (ResolvedVc<Box<dyn Module>>, ResolvedVc<Box<dyn Module>>);
+ 
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/mod.rs b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+index 61bb87fd9208..6ed669a4d9fc 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/mod.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+@@ -4349,6 +4349,129 @@ pub mod tests {
+         .unwrap();
+     }
+ 
++    /// The chunk groups of a graph in index order, and the chunk groups of every module, all
++    /// described by name.
++    #[turbo_tasks::value(transparent)]
++    struct ChunkGroupNumbering(Vec<RcStr>);
++
++    /// Builds a graph with two entries in the order given by `order`, each with an async child and
++    /// an isolated child with a merge tag (a merged chunk group refers to its parent by index), and
++    /// a module shared by both entries:
++    ///
++    /// ```text
++    /// page1 -async-> lazy1, -isolated(merge_tag "m")-> iso1, -> shared
++    /// page2 -async-> lazy2, -isolated(merge_tag "m")-> iso2, -> shared
++    /// ```
++    #[turbo_tasks::function(operation, root)]
++    async fn chunk_group_numbering_by_entry_order(
++        order: ResolvedVc<EntryOrder>,
++    ) -> Result<Vc<ChunkGroupNumbering>> {
++        let swapped = *order.await?.swapped.get();
++        let fs = VirtualFileSystem::new_with_name(rcstr!("test"));
++        let root = fs.root().await?;
++        let isolated = || ChunkingType::Isolated {
++            _ty: crate::chunk::ChunkGroupType::Entry,
++            merge_tag: Some(rcstr!("m")),
++        };
++        let repo = TestRepo::new_with_chunking_types(
++            &root,
++            [
++                ("page1.js", vec!["lazy1.js", "iso1.js", "shared.js"]),
++                ("page2.js", vec!["lazy2.js", "iso2.js", "shared.js"]),
++            ],
++            [
++                ("page1.js", "lazy1.js", ChunkingType::Async),
++                ("page2.js", "lazy2.js", ChunkingType::Async),
++                ("page1.js", "iso1.js", isolated()),
++                ("page2.js", "iso2.js", isolated()),
++            ],
++        );
++        let module = |name: &str| {
++            Vc::upcast::<Box<dyn Module>>(MockModule::new(root.join(name).unwrap(), repo))
++                .to_resolved()
++        };
++        let entry = |module| ChunkGroupEntry::Entry {
++            modules: vec![module],
++            heuristics: EntryHeuristics::default(),
++        };
++        let mut entries = vec![
++            entry(module("page1.js").await?),
++            entry(module("page2.js").await?),
++        ];
++        if swapped {
++            entries.reverse();
++        }
++        let graph = SingleModuleGraph::new_with_entries(
++            GraphEntries::resolved_cell(GraphEntries::new(entries, vec![])),
++            ModuleGraphOptions::default(),
++        );
++        let info = ModuleGraph::from_graphs(vec![graph], None)
++            .connect()
++            .chunk_group_info()
++            .await?;
++
++        let mut numbering = Vec::new();
++        for key in &info.chunk_group_keys {
++            numbering.push(key.ident_str(&info.chunk_group_keys).await?.into());
++        }
++        let mut modules = info
++            .module_chunk_groups
++            .await?
++            .iter()
++            .map(async |(module, groups)| {
++                Ok(format!(
++                    "{}: {:?}",
++                    module.ident().await?.path.path,
++                    groups.iter().collect::<Vec<_>>()
++                ))
++            })
++            .try_join()
++            .await?;
++        modules.sort();
++        numbering.extend(modules.into_iter().map(RcStr::from));
++        Ok(Vc::cell(numbering))
++    }
++
++    /// The chunk group indices only depend on the set of chunk groups, not on the order in which
++    /// the traversal reaches them. Reordering the entries must keep every index (and so every
++    /// chunk group bitset) unchanged, which keeps everything derived from them cached.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn test_chunk_group_numbering_is_independent_of_traversal_order() {
++        let tt = turbo_tasks::TurboTasks::new(TurboTasksBackend::new(
++            BackendOptions::default(),
++            noop_backing_storage(),
++        ));
++        tt.run_once(async move {
++            let order = EntryOrder {
++                swapped: turbo_tasks::State::new(false),
++            }
++            .resolved_cell();
++            let numbering = chunk_group_numbering_by_entry_order(order)
++                .read_strongly_consistent()
++                .await?;
++
++            // Merged chunk groups come after the chunk groups they are merged into.
++            let position = |prefix: &str| {
++                numbering
++                    .iter()
++                    .position(|ident| ident.starts_with(prefix))
++                    .unwrap_or_else(|| panic!("no chunk group {prefix}"))
++            };
++            let first_merged = position("IsolatedMerged");
++            assert!(position("Entry") < first_merged);
++            assert!(position("Async") < first_merged);
++
++            order.await?.swapped.set(true);
++            let swapped_numbering = chunk_group_numbering_by_entry_order(order)
++                .read_strongly_consistent()
++                .await?;
++            assert_eq!(*swapped_numbering, *numbering);
++            Ok(())
++        })
++        .await
++        .unwrap();
++    }
++
+     #[turbo_tasks::value(serialization = "skip", eq = "manual", cell = "new")]
+     struct ChunkGroupInfoTestGraph {
+         chunk_group_info: ReadRef<ChunkGroupInfo>,
+@@ -5503,9 +5626,15 @@ pub mod tests {
+         .await
+     }
+ 
+-    /// `p1.js` loads `a.js` and `b.js` asynchronously. From step 2 on, `b.js` also loads
+-    /// `extra.js` asynchronously, which adds a chunk group (and a module) to the graph without
+-    /// changing anything about `a.js`.
++    /// `p1.js` loads `a.js` and `b.js` asynchronously. From step 2 on, `b.js` also references
++    /// `extra.js` as an isolated chunk group, which adds a chunk group (and a module) to the graph
++    /// without changing anything about `a.js`.
++    ///
++    /// Chunk groups are numbered in canonical order (see `canonicalize_chunk_group_order`), so
++    /// adding a chunk group shifts the indices of the groups that sort after it. The added group is
++    /// isolated because isolated groups sort after the entry group that contains the loader of
++    /// `a.js`, so its indices stay the same. An added async group would sort before that entry
++    /// group and shift its index.
+     #[turbo_tasks::function(operation, root)]
+     async fn changing_chunk_group_test_graph(
+         step: ResolvedVc<TestStep>,
+@@ -5518,7 +5647,7 @@ pub mod tests {
+         ];
+         if step >= 2 {
+             dependencies.push((rcstr!("b.js"), vec![rcstr!("extra.js")]));
+-            chunking_types.push((rcstr!("b.js"), rcstr!("extra.js"), rcstr!("async")));
++            chunking_types.push((rcstr!("b.js"), rcstr!("extra.js"), rcstr!("isolated")));
+         }
+         build_async_availability_test_graph(
+             dependencies,

@@ -1,0 +1,7 @@
+{
+  "description": "64 and 65 ported to v16.6.0-canary.1: in client reference manifests a client reference's async flags are read once in the shared per-reference task, and a chunk group's client chunk list and a segment's SSR chunk paths are shared tasks, instead of per client reference per page",
+  "patch": "bench/turbopack-gym/candidates/82-canary-manifest-shared.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "requires": [],
+  "climb": false
+}

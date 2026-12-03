@@ -1,0 +1,7 @@
+{
+  "description": "the fork's patches that canary had not taken, ported to v16.6.0-canary.1 as one diff (the union-canary branch): 59 (emit issues and effects from the emit operation), 68 and 69 (the PriorityRunner heap band in shards, a pop passing over a shard whose lock is taken), 42 (merged-modules reconciliation from the common and after parts), 64 (client reference async flags once per reference) and 65 (a chunk group's client chunk list once). 81 to 84 are its parts",
+  "patch": "bench/turbopack-gym/candidates/80-canary-union.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "requires": [],
+  "climb": false
+}

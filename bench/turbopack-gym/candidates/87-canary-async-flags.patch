@@ -1,0 +1,156 @@
+diff --git a/crates/next-core/src/next_manifests/client_reference_manifest.rs b/crates/next-core/src/next_manifests/client_reference_manifest.rs
+index 49204f32..5a7cc628 100644
+--- a/crates/next-core/src/next_manifests/client_reference_manifest.rs
++++ b/crates/next-core/src/next_manifests/client_reference_manifest.rs
+@@ -312,33 +312,11 @@ async fn build_manifest(
+             .await?
+             .client_references
+             .iter()
+-            .map(async |r| {
+-                Ok(match r.ty {
+-                    ClientReferenceType::EcmascriptClientReference(r) => Some((r, r.await?)),
+-                    ClientReferenceType::CssClientReference(_) => None,
+-                })
++            .filter_map(|r| match r.ty {
++                ClientReferenceType::EcmascriptClientReference(r) => Some(r),
++                ClientReferenceType::CssClientReference(_) => None,
+             })
+-            .try_flat_join()
+-            .await?;
+-
+-        let async_modules = client_references_ecmascript
+-            .iter()
+-            .flat_map(|(r, r_val)| {
+-                [
+-                    ResolvedVc::upcast(*r),
+-                    ResolvedVc::upcast(r_val.client_module),
+-                    ResolvedVc::upcast(r_val.ssr_module),
+-                ]
+-            })
+-            .map(async move |asset| {
+-                Ok(if async_module_info.is_async(asset).await? {
+-                    Some(asset)
+-                } else {
+-                    None
+-                })
+-            })
+-            .try_flat_join()
+-            .await?;
++            .collect::<Vec<_>>();
+ 
+         async fn cached_chunk_paths(
+             cache: &mut FxHashMap<ResolvedVc<Box<dyn OutputAsset>>, FileSystemPath>,
+@@ -402,7 +380,7 @@ async fn build_manifest(
+             Vec::new()
+         };
+ 
+-        for (client_reference_module, client_reference_module_ref) in client_references_ecmascript {
++        for client_reference_module in client_references_ecmascript {
+             let app_client_reference_ty =
+                 ClientReferenceType::EcmascriptClientReference(client_reference_module);
+ 
+@@ -410,10 +388,10 @@ async fn build_manifest(
+                 *client_reference_module,
+                 **client_chunking_context,
+                 ssr_chunking_context.map(|chunking_context| *chunking_context),
++                **async_module_info,
+             )
+             .await?;
+             let server_path = &ids.server_path;
+-            let client_module = client_reference_module_ref.client_module;
+             let client_chunk_item_id = &ids.client_id;
+ 
+             let (client_chunks_paths, client_is_async) = if let Some(client_assets) =
+@@ -474,16 +452,12 @@ async fn build_manifest(
+                     .await?;
+                 chunk_paths.extend(hmr_chunk_list_urls.iter().cloned().map(ClientChunk::Path));
+ 
+-                let is_async = async_modules.contains(&ResolvedVc::upcast(client_module));
+-
+-                (chunk_paths, is_async)
++                (chunk_paths, ids.client_is_async)
+             } else {
+                 (Vec::new(), false)
+             };
+ 
+             if let (Some(ssr_chunk_item_id), Some(rsc_chunk_item_id)) = (&ids.ssr_id, &ids.rsc_id) {
+-                let ssr_module = client_reference_module_ref.ssr_module;
+-
+                 let (ssr_chunks_paths, ssr_is_async) = if *runtime == NextRuntime::Edge {
+                     // the chunks get added to the middleware-manifest.json instead
+                     // of this file because the
+@@ -510,9 +484,7 @@ async fn build_manifest(
+                         .map(RcStr::from)
+                         .collect::<Vec<_>>();
+ 
+-                    let is_async = async_modules.contains(&ResolvedVc::upcast(ssr_module));
+-
+-                    (chunk_paths, is_async)
++                    (chunk_paths, ids.ssr_is_async)
+                 } else {
+                     (Vec::new(), false)
+                 };
+@@ -520,7 +492,7 @@ async fn build_manifest(
+                 let rsc_is_async = if *runtime == NextRuntime::Edge {
+                     false
+                 } else {
+-                    async_modules.contains(&ResolvedVc::upcast(client_reference_module))
++                    ids.rsc_is_async
+                 };
+ 
+                 entry_manifest.client_modules.module_exports.insert(
+@@ -747,8 +719,10 @@ async fn client_chunk_components(
+ }
+ 
+ /// The parts of a client reference's manifest entries that do not depend on the page: its
+-/// server path and its module ids for the client, SSR and RSC sides. A task, so that they are
+-/// computed once per client reference instead of once per page that uses it.
++/// server path, and its module ids for the client, SSR and RSC sides and whether each module is
++/// async. A task, so that they are computed once per client reference instead of once per page
++/// that uses it (the async flags are keyed reads of the app's one `AsyncModulesInfo`, which
++/// every page's manifest would otherwise make for each of its client references).
+ #[turbo_tasks::value(shared)]
+ struct ClientReferenceIds {
+     server_path: RcStr,
+@@ -757,6 +731,9 @@ struct ClientReferenceIds {
+     ssr_id: Option<TurbopackModuleId>,
+     /// Set when there is an SSR chunking context.
+     rsc_id: Option<TurbopackModuleId>,
++    client_is_async: bool,
++    ssr_is_async: bool,
++    rsc_is_async: bool,
+ }
+ 
+ #[turbo_tasks::function]
+@@ -764,6 +741,7 @@ async fn client_reference_ids(
+     client_reference_module: ResolvedVc<EcmascriptClientReferenceModule>,
+     client_chunking_context: ResolvedVc<Box<dyn ChunkingContext>>,
+     ssr_chunking_context: Option<ResolvedVc<Box<dyn ChunkingContext>>>,
++    async_module_info: ResolvedVc<AsyncModulesInfo>,
+ ) -> Result<Vc<ClientReferenceIds>> {
+     let module = client_reference_module.await?;
+     let server_path = module.server_ident.to_string().owned().await?;
+@@ -788,11 +766,23 @@ async fn client_reference_ids(
+     } else {
+         (None, None)
+     };
++    let client_is_async = async_module_info
++        .is_async(ResolvedVc::upcast(module.client_module))
++        .await?;
++    let ssr_is_async = async_module_info
++        .is_async(ResolvedVc::upcast(module.ssr_module))
++        .await?;
++    let rsc_is_async = async_module_info
++        .is_async(ResolvedVc::upcast(client_reference_module))
++        .await?;
+     Ok(ClientReferenceIds {
+         server_path,
+         client_id,
+         ssr_id,
+         rsc_id,
++        client_is_async,
++        ssr_is_async,
++        rsc_is_async,
+     }
+     .cell())
+ }

@@ -1,0 +1,1455 @@
+diff --git a/crates/next-core/src/next_manifests/client_reference_manifest.rs b/crates/next-core/src/next_manifests/client_reference_manifest.rs
+index 49204f32..a4d2f5e6 100644
+--- a/crates/next-core/src/next_manifests/client_reference_manifest.rs
++++ b/crates/next-core/src/next_manifests/client_reference_manifest.rs
+@@ -15,8 +15,8 @@ use turbo_tasks_fs::{File, FileContent, FileSystemPath};
+ use turbopack_core::{
+     asset::{Asset, AssetContent},
+     chunk::{
+-        ChunkingContext, CrossOrigin, ModuleChunkItemIdExt, ModuleId as TurbopackModuleId,
+-        OutputChunk,
++        ChunkGroupResult, ChunkingContext, CrossOrigin, ModuleChunkItemIdExt,
++        ModuleId as TurbopackModuleId, OutputChunk,
+     },
+     module_graph::async_module_info::AsyncModulesInfo,
+     output::{OutputAsset, OutputAssets, OutputAssetsReference, OutputAssetsWithReferenced},
+@@ -312,33 +312,11 @@ async fn build_manifest(
+             .await?
+             .client_references
+             .iter()
+-            .map(async |r| {
+-                Ok(match r.ty {
+-                    ClientReferenceType::EcmascriptClientReference(r) => Some((r, r.await?)),
+-                    ClientReferenceType::CssClientReference(_) => None,
+-                })
+-            })
+-            .try_flat_join()
+-            .await?;
+-
+-        let async_modules = client_references_ecmascript
+-            .iter()
+-            .flat_map(|(r, r_val)| {
+-                [
+-                    ResolvedVc::upcast(*r),
+-                    ResolvedVc::upcast(r_val.client_module),
+-                    ResolvedVc::upcast(r_val.ssr_module),
+-                ]
+-            })
+-            .map(async move |asset| {
+-                Ok(if async_module_info.is_async(asset).await? {
+-                    Some(asset)
+-                } else {
+-                    None
+-                })
++            .filter_map(|r| match r.ty {
++                ClientReferenceType::EcmascriptClientReference(r) => Some(r),
++                ClientReferenceType::CssClientReference(_) => None,
+             })
+-            .try_flat_join()
+-            .await?;
++            .collect::<Vec<_>>();
+ 
+         async fn cached_chunk_paths(
+             cache: &mut FxHashMap<ResolvedVc<Box<dyn OutputAsset>>, FileSystemPath>,
+@@ -372,10 +350,13 @@ async fn build_manifest(
+             ResolvedVc<Box<dyn OutputAsset>>,
+             FileSystemPath,
+         > = FxHashMap::default();
+-        let mut ssr_chunk_path_cache: FxHashMap<ResolvedVc<Box<dyn OutputAsset>>, FileSystemPath> =
+-            FxHashMap::default();
+ 
+         let mut client_reference_chunk_paths: FxHashSet<RcStr> = FxHashSet::default();
++        // Every client reference of a layout segment uses that segment's chunk group: its assets
++        // are added to `references` the first time a group is seen.
++        let mut client_groups_seen: FxHashSet<ResolvedVc<ChunkGroupResult>> = FxHashSet::default();
++        let mut ssr_groups_seen: FxHashSet<ResolvedVc<OutputAssetsWithReferenced>> =
++            FxHashSet::default();
+ 
+         // Not added to `client_reference_chunk_paths`, as they are not chunks of any client
+         // reference module.
+@@ -402,7 +383,7 @@ async fn build_manifest(
+             Vec::new()
+         };
+ 
+-        for (client_reference_module, client_reference_module_ref) in client_references_ecmascript {
++        for client_reference_module in client_references_ecmascript {
+             let app_client_reference_ty =
+                 ClientReferenceType::EcmascriptClientReference(client_reference_module);
+ 
+@@ -410,80 +391,55 @@ async fn build_manifest(
+                 *client_reference_module,
+                 **client_chunking_context,
+                 ssr_chunking_context.map(|chunking_context| *chunking_context),
++                **async_module_info,
+             )
+             .await?;
+             let server_path = &ids.server_path;
+-            let client_module = client_reference_module_ref.client_module;
+             let client_chunk_item_id = &ids.client_id;
+ 
+             let (client_chunks_paths, client_is_async) = if let Some(client_assets) =
+                 client_component_client_chunks.get(&app_client_reference_ty)
+             {
+-                let client_chunks = client_assets.primary_assets().await?;
+-                let client_referenced_assets = client_assets.referenced_assets().await?;
+-                references.extend(client_chunks.iter());
+-                references.extend(client_referenced_assets.iter());
+-
+-                let client_chunks_paths =
+-                    cached_chunk_paths(&mut client_chunk_path_cache, client_chunks.iter().copied())
+-                        .await?;
+-
+-                let js_chunks = client_chunks_paths
+-                    .filter_map(|(chunk, chunk_path)| {
+-                        client_relative_path
+-                            .get_path_to(&chunk_path)
+-                            .map(|path| (chunk, path.to_string()))
+-                    })
+-                    // It's possible that a chunk also emits CSS files, that will
+-                    // be handled separately.
+-                    .filter(|(_, path)| path.ends_with(".js"))
+-                    .collect::<Vec<_>>();
+-
+-                for (_, path) in &js_chunks {
+-                    client_reference_chunk_paths.insert(RcStr::from(path.as_str()));
++                let list = client_chunk_list(
++                    **client_assets,
++                    client_relative_path.clone(),
++                    prefix_path.clone(),
++                    suffix_path.clone(),
++                )
++                .await?;
++                if client_groups_seen.insert(*client_assets) {
++                    references.extend(client_assets.primary_assets().await?.iter());
++                    references.extend(client_assets.referenced_assets().await?.iter());
++                    client_reference_chunk_paths.extend(list.js_paths.iter().cloned());
+                 }
+ 
+-                let mut chunk_paths = js_chunks
+-                    .into_iter()
+-                    .map(async |(chunk, path)| {
+-                        // Size for the common case where nothing needs escaping, so this is the
+-                        // only allocation and `RcStr` can take the buffer without reallocating.
+-                        let mut url = String::with_capacity(
+-                            prefix_path.len() + path.len() + suffix_path.len(),
+-                        );
+-                        write!(url, "{prefix_path}{}{suffix_path}", encode_uri_path(&path))?;
+-                        let url = RcStr::from(url);
+-                        // If this is a merged chunk, emit its component chunk paths alongside the
+-                        // URL so the browser runtime can split it during navigation.
+-                        let components =
+-                            client_chunk_components(*chunk, client_relative_path.clone())
+-                                .owned()
+-                                .await?;
+-                        Ok(if components.is_empty() {
+-                            ClientChunk::Path(url)
++                let mut chunk_paths = list
++                    .chunks
++                    .iter()
++                    .map(|(url, components)| {
++                        // A merged chunk lists its component chunk paths alongside the URL so the
++                        // browser runtime can split it during navigation.
++                        if components.is_empty() {
++                            ClientChunk::Path(url.clone())
+                         } else {
+-                            let (component_paths, component_sizes) = components.into_iter().unzip();
++                            let (component_paths, component_sizes) =
++                                components.iter().cloned().unzip();
+                             ClientChunk::Merged {
+-                                url,
++                                url: url.clone(),
+                                 component_paths,
+                                 component_sizes,
+                             }
+-                        })
++                        }
+                     })
+-                    .try_join()
+-                    .await?;
++                    .collect::<Vec<_>>();
+                 chunk_paths.extend(hmr_chunk_list_urls.iter().cloned().map(ClientChunk::Path));
+ 
+-                let is_async = async_modules.contains(&ResolvedVc::upcast(client_module));
+-
+-                (chunk_paths, is_async)
++                (chunk_paths, ids.client_is_async)
+             } else {
+                 (Vec::new(), false)
+             };
+ 
+             if let (Some(ssr_chunk_item_id), Some(rsc_chunk_item_id)) = (&ids.ssr_id, &ids.rsc_id) {
+-                let ssr_module = client_reference_module_ref.ssr_module;
+-
+                 let (ssr_chunks_paths, ssr_is_async) = if *runtime == NextRuntime::Edge {
+                     // the chunks get added to the middleware-manifest.json instead
+                     // of this file because the
+@@ -493,26 +449,15 @@ async fn build_manifest(
+                 } else if let Some(ssr_assets) =
+                     client_component_ssr_chunks.get(&app_client_reference_ty)
+                 {
+-                    let ssr_chunks = ssr_assets.primary_assets().await?;
+-                    let ssr_referenced_assets = ssr_assets.referenced_assets().await?;
+-                    references.extend(ssr_chunks.iter());
+-                    references.extend(ssr_referenced_assets.iter());
+-
+-                    let ssr_chunks_paths =
+-                        cached_chunk_paths(&mut ssr_chunk_path_cache, ssr_chunks.iter().copied())
+-                            .await?;
+-                    let chunk_paths = ssr_chunks_paths
+-                        .filter_map(|(_, chunk_path)| {
+-                            node_root_ref
+-                                .get_path_to(&chunk_path)
+-                                .map(ToString::to_string)
+-                        })
+-                        .map(RcStr::from)
+-                        .collect::<Vec<_>>();
+-
+-                    let is_async = async_modules.contains(&ResolvedVc::upcast(ssr_module));
+-
+-                    (chunk_paths, is_async)
++                    if ssr_groups_seen.insert(*ssr_assets) {
++                        references.extend(ssr_assets.primary_assets().await?.iter());
++                        references.extend(ssr_assets.referenced_assets().await?.iter());
++                    }
++                    let chunk_paths = ssr_chunk_paths(**ssr_assets, node_root_ref.clone())
++                        .owned()
++                        .await?;
++
++                    (chunk_paths, ids.ssr_is_async)
+                 } else {
+                     (Vec::new(), false)
+                 };
+@@ -520,7 +465,7 @@ async fn build_manifest(
+                 let rsc_is_async = if *runtime == NextRuntime::Edge {
+                     false
+                 } else {
+-                    async_modules.contains(&ResolvedVc::upcast(client_reference_module))
++                    ids.rsc_is_async
+                 };
+ 
+                 entry_manifest.client_modules.module_exports.insert(
+@@ -746,9 +691,96 @@ async fn client_chunk_components(
+     Ok(Vc::cell(components))
+ }
+ 
++/// A chunk group's client chunks as a client reference manifest entry lists them: for each
++/// JavaScript chunk, its URL (the path from the client root, URI-encoded, between the asset
++/// prefix and suffix) and, for a merged chunk, its component chunks' paths and sizes; and the
++/// JavaScript chunks' unencoded paths. The client references of a layout segment all use the
++/// segment's chunk group, and pages under the same layouts share those groups, so this is a
++/// task: each list is computed once instead of once per client reference and page.
++#[turbo_tasks::value(shared)]
++struct ClientChunkList {
++    /// (URL, the component chunks' paths and sizes; empty when the chunk is not merged)
++    chunks: Vec<(RcStr, Vec<(RcStr, u64)>)>,
++    js_paths: Vec<RcStr>,
++}
++
++#[turbo_tasks::function]
++async fn client_chunk_list(
++    chunk_group: ResolvedVc<ChunkGroupResult>,
++    client_relative_path: FileSystemPath,
++    prefix_path: RcStr,
++    suffix_path: RcStr,
++) -> Result<Vc<ClientChunkList>> {
++    let chunks = chunk_group.primary_assets().await?;
++    let paths = chunks
++        .iter()
++        .map(async |chunk| Ok((*chunk, chunk.path().owned().await?)))
++        .try_join()
++        .await?;
++    let js_chunks = paths
++        .into_iter()
++        .filter_map(|(chunk, chunk_path)| {
++            client_relative_path
++                .get_path_to(&chunk_path)
++                .map(|path| (chunk, path.to_string()))
++        })
++        // It's possible that a chunk also emits CSS files, that will be handled separately.
++        .filter(|(_, path)| path.ends_with(".js"))
++        .collect::<Vec<_>>();
++    let entries = js_chunks
++        .iter()
++        .map(async |(chunk, path)| {
++            // Size for the common case where nothing needs escaping, so this is the only
++            // allocation and `RcStr` can take the buffer without reallocating.
++            let mut url = String::with_capacity(prefix_path.len() + path.len() + suffix_path.len());
++            write!(url, "{prefix_path}{}{suffix_path}", encode_uri_path(path))?;
++            let components = client_chunk_components(**chunk, client_relative_path.clone())
++                .owned()
++                .await?;
++            Ok((RcStr::from(url), components))
++        })
++        .try_join()
++        .await?;
++    Ok(ClientChunkList {
++        chunks: entries,
++        js_paths: js_chunks
++            .into_iter()
++            .map(|(_, path)| RcStr::from(path))
++            .collect(),
++    }
++    .cell())
++}
++
++/// The SSR chunk paths (from the node root) of a layout segment's SSR chunks, as a client
++/// reference's SSR manifest entry lists them. A task for the same reason as
++/// [`client_chunk_list`].
++#[turbo_tasks::value(transparent)]
++struct SsrChunkPaths(Vec<RcStr>);
++
++#[turbo_tasks::function]
++async fn ssr_chunk_paths(
++    assets: ResolvedVc<OutputAssetsWithReferenced>,
++    node_root: FileSystemPath,
++) -> Result<Vc<SsrChunkPaths>> {
++    let chunks = assets.primary_assets().await?;
++    let paths = chunks
++        .iter()
++        .map(async |chunk| chunk.path().owned().await)
++        .try_join()
++        .await?;
++    Ok(Vc::cell(
++        paths
++            .iter()
++            .filter_map(|chunk_path| node_root.get_path_to(chunk_path).map(RcStr::from))
++            .collect(),
++    ))
++}
++
+ /// The parts of a client reference's manifest entries that do not depend on the page: its
+-/// server path and its module ids for the client, SSR and RSC sides. A task, so that they are
+-/// computed once per client reference instead of once per page that uses it.
++/// server path, and its module ids for the client, SSR and RSC sides and whether each module is
++/// async. A task, so that they are computed once per client reference instead of once per page
++/// that uses it (the async flags are keyed reads of the app's one `AsyncModulesInfo`, which
++/// every page's manifest would otherwise make for each of its client references).
+ #[turbo_tasks::value(shared)]
+ struct ClientReferenceIds {
+     server_path: RcStr,
+@@ -757,6 +789,9 @@ struct ClientReferenceIds {
+     ssr_id: Option<TurbopackModuleId>,
+     /// Set when there is an SSR chunking context.
+     rsc_id: Option<TurbopackModuleId>,
++    client_is_async: bool,
++    ssr_is_async: bool,
++    rsc_is_async: bool,
+ }
+ 
+ #[turbo_tasks::function]
+@@ -764,6 +799,7 @@ async fn client_reference_ids(
+     client_reference_module: ResolvedVc<EcmascriptClientReferenceModule>,
+     client_chunking_context: ResolvedVc<Box<dyn ChunkingContext>>,
+     ssr_chunking_context: Option<ResolvedVc<Box<dyn ChunkingContext>>>,
++    async_module_info: ResolvedVc<AsyncModulesInfo>,
+ ) -> Result<Vc<ClientReferenceIds>> {
+     let module = client_reference_module.await?;
+     let server_path = module.server_ident.to_string().owned().await?;
+@@ -788,11 +824,23 @@ async fn client_reference_ids(
+     } else {
+         (None, None)
+     };
++    let client_is_async = async_module_info
++        .is_async(ResolvedVc::upcast(module.client_module))
++        .await?;
++    let ssr_is_async = async_module_info
++        .is_async(ResolvedVc::upcast(module.ssr_module))
++        .await?;
++    let rsc_is_async = async_module_info
++        .is_async(ResolvedVc::upcast(client_reference_module))
++        .await?;
+     Ok(ClientReferenceIds {
+         server_path,
+         client_id,
+         ssr_id,
+         rsc_id,
++        client_is_async,
++        ssr_is_async,
++        rsc_is_async,
+     }
+     .cell())
+ }
+diff --git a/crates/next-napi-bindings/src/next_api/project.rs b/crates/next-napi-bindings/src/next_api/project.rs
+index f1a64982..66cf4b8e 100644
+--- a/crates/next-napi-bindings/src/next_api/project.rs
++++ b/crates/next-napi-bindings/src/next_api/project.rs
+@@ -1808,15 +1808,17 @@ async fn emit_all_output_assets_once_with_issues_operation(
+     let start = Instant::now();
+     let wall_start = SystemTime::now();
+     let result = async {
+-        let entrypoints_operation =
+-            EntrypointsOperation::new(emit_all_output_assets_once_operation(
+-                container,
+-                app_dir_only,
+-                has_deferred_entrypoints,
+-            ));
++        // Only the issues and effects are kept, so collect them from the emit operation itself.
++        // Wrapping it in an `EntrypointsOperation` would create a root `pick_endpoint` operation
++        // per endpoint, each aggregating the whole emit graph below it, only to discard them.
++        let emit_operation = emit_all_output_assets_once_operation(
++            container,
++            app_dir_only,
++            has_deferred_entrypoints,
++        );
+         let filter = container.project().issue_filter().await?;
+         let (_, issues, effects) =
+-            strongly_consistent_catch_collectables(entrypoints_operation, &filter).await?;
++            strongly_consistent_catch_collectables(emit_operation, &filter).await?;
+         Ok(OperationResult { issues, effects }.cell())
+     }
+     .await;
+diff --git a/turbopack/crates/turbo-tasks/src/priority_runner.rs b/turbopack/crates/turbo-tasks/src/priority_runner.rs
+index ff174c6c..b37e169b 100644
+--- a/turbopack/crates/turbo-tasks/src/priority_runner.rs
++++ b/turbopack/crates/turbo-tasks/src/priority_runner.rs
+@@ -1,13 +1,15 @@
+ use std::{
++    cell::Cell,
+     collections::BinaryHeap,
+     fmt::Debug,
+     future::Future,
+-    hash::Hash,
++    hash::{BuildHasher, Hash},
++    ops::Deref,
+     pin::Pin,
+     ptr::drop_in_place,
+     sync::{
+         Arc,
+-        atomic::{AtomicBool, AtomicUsize, Ordering, fence},
++        atomic::{AtomicU64, AtomicUsize, Ordering, fence},
+     },
+     task::{Context, Poll},
+     time::{Duration, Instant},
+@@ -16,6 +18,7 @@ use std::{
+ use concurrent_queue::ConcurrentQueue;
+ use parking_lot::Mutex;
+ use pin_project_lite::pin_project;
++use rustc_hash::FxBuildHasher;
+ 
+ use crate::FxDashMap;
+ 
+@@ -81,14 +84,80 @@ impl<P: Ord, K> PartialOrd for HeapItem<P, K> {
+     }
+ }
+ 
++/// Aligns a value to its own cache lines so that neighbouring shards don't false-share.
++#[repr(align(128))]
++struct CachePadded<T>(T);
++
++impl<T> Deref for CachePadded<T> {
++    type Target = T;
++
++    fn deref(&self) -> &T {
++        &self.0
++    }
++}
++
++/// One shard of the heap band.
++type HeapShard<P, K> = CachePadded<Mutex<BinaryHeap<HeapItem<P, K>>>>;
++
++/// The heap band is split into at most this many shards, so that the set of non-empty shards fits
++/// into one [`AtomicU64`].
++const MAX_HEAP_SHARDS: usize = 64;
++
++/// How many shards the heap band is split into for a given number of workers.
++///
++/// Every push and pop of an item above the lowest priority locks the heap. In a build that is
++/// recomputing after a change, most queued items are above the lowest priority, and with dozens of
++/// workers one heap lock becomes the point they wait on. Sharding spreads those operations over
++/// independent locks; with few workers a single heap is contended little and keeps the priority
++/// order exact.
++fn heap_shard_count(target_workers: usize) -> usize {
++    if target_workers < 8 {
++        1
++    } else {
++        (target_workers / 4)
++            .next_power_of_two()
++            .min(MAX_HEAP_SHARDS)
++    }
++}
++
++thread_local! {
++    /// Per-thread rotating start, so that popping threads spread over the heap shards instead of
++    /// all looking at the first non-empty one.
++    static SHARD_CURSOR: Cell<u32> = const { Cell::new(u32::MAX) };
++}
++
++fn next_shard_cursor() -> u32 {
++    SHARD_CURSOR.with(|cursor| {
++        let mut value = cursor.get();
++        if value == u32::MAX {
++            // Seed each thread differently.
++            value = (FxBuildHasher.hash_one(std::thread::current().id()) >> 33) as u32;
++        }
++        cursor.set(value.wrapping_add(1));
++        value
++    })
++}
++
++/// The `n`-th set bit of `mask`, counting from bit `start` upwards and wrapping around. `mask`
++/// must not be zero.
++fn nth_set_bit_from(mask: u64, start: u32, n: u32) -> usize {
++    let rotated = mask.rotate_right(start % 64);
++    let mut rest = rotated;
++    for _ in 0..n % rotated.count_ones() {
++        rest &= rest - 1;
++    }
++    ((rest.trailing_zeros() + start) % 64) as usize
++}
++
+ /// The queue of items that are not scheduled yet.
+ ///
+ /// Items are split into two bands by priority:
+ /// - Items with the lowest priority (the bulk of the work, e.g. a from-scratch build) live in a
+ ///   lock-free MPMC `ConcurrentQueue`, so the hot push/pop path never takes a global queue mutex.
+ ///   All items in it have the same priority, so its FIFO order is the priority order.
+-/// - All other items share a `Mutex<BinaryHeap>` ordered by priority. It is always drained before
+-///   the lowest band.
++/// - All other items live in `Mutex<BinaryHeap>`s ordered by priority, one per shard, the shard
++///   chosen by the key's hash. They are always drained before the lowest band. A pop takes the top
++///   of the better of two non-empty shards, so across shards the order is approximate.
+ ///
+ /// Items are stored by value in the `claimable` map, at most one per key, and the bands only hold
+ /// their key. Pushing a key that is still queued replaces the queued item, which is then handed to
+@@ -98,27 +167,29 @@ impl<P: Ord, K> PartialOrd for HeapItem<P, K> {
+ /// item queued again with another priority. With the *same* priority it may take it early, which
+ /// only reorders equal-priority items; every queued item still executes at most once.
+ ///
+-/// Lock ordering: [`Queue::pop`] takes `claimable` shard locks while holding the `heap` mutex (to
+-/// resolve popped heap entries). Nothing takes the `heap` mutex while holding a `claimable` shard
+-/// lock: [`Queue::push`] finishes its `claimable` insert before it locks the heap, and
+-/// [`Queue::claim`] only touches `claimable`. So the order is always `heap`, then `claimable`.
++/// Lock ordering: [`Queue::pop`] takes `claimable` shard locks while holding a heap shard's mutex
++/// (to resolve popped heap entries). Nothing takes a heap mutex while holding a `claimable` shard
++/// lock: [`Queue::push`] finishes its `claimable` insert before it locks a heap, and
++/// [`Queue::claim`] only touches `claimable`. A thread holds at most one heap lock at a time
++/// (comparing two shards uses `try_lock` on the second). So the order is always a heap, then
++/// `claimable`.
+ struct Queue<P, T: Claimable> {
+     /// The lowest priority, see [`Executor::LOWEST_PRIORITY`].
+     lowest_priority: P,
+     /// The band for all items with `lowest_priority`.
+     lowest: ConcurrentQueue<T::Key>,
+-    /// The band for all items with a higher priority.
+-    heap: Mutex<BinaryHeap<HeapItem<P, T::Key>>>,
+-    /// Whether `heap` has any entry (tombstones included), so [`Queue::pop`] can skip the heap
+-    /// mutex entirely while the heap is empty, which is the common case.
++    /// The band for all items with a higher priority, in shards by key hash.
++    heaps: Box<[HeapShard<P, T::Key>]>,
++    /// One bit per heap shard that has any entry (tombstones included), so [`Queue::pop`] can skip
++    /// the heap mutexes entirely while every heap is empty, which is the common case.
+     ///
+-    /// Only written while holding the `heap` lock. A stale `true` only costs an unnecessary lock.
+-    /// A stale `false` can't hide a push that `pop` must observe: the push's `true` store is
+-    /// sequenced before the scheduler's `SeqCst` fence, and a retiring worker's re-checking `pop`
++    /// Bit `i` is only written while holding shard `i`'s lock. A stale set bit only costs an
++    /// unnecessary lock. A stale clear bit can't hide a push that `pop` must observe: the push's
++    /// bit is set before the scheduler's `SeqCst` fence, and a retiring worker's re-checking `pop`
+     /// is sequenced after its own fence (see [`PriorityRunner::schedule`]), so either that `pop`
+-    /// observes the `true` (or a later store), or the scheduler re-checks itself. `false` is only
+-    /// stored again once the heap was drained under the lock.
+-    heap_non_empty: AtomicBool,
++    /// observes the bit (or a later store), or the scheduler re-checks itself. A bit is only
++    /// cleared once its shard was drained under the lock.
++    heaps_non_empty: AtomicU64,
+     /// The queued items with their priority, by claim key. An item is removed when it is popped or
+     /// claimed, and replaced when another item with the same key is pushed.
+     ///
+@@ -131,12 +202,20 @@ struct Queue<P, T: Claimable> {
+ }
+ 
+ impl<P: Clone + Ord, T: Claimable> Queue<P, T> {
++    #[cfg(test)]
+     fn new(lowest_priority: P) -> Self {
++        Self::with_heap_shards(lowest_priority, 1)
++    }
++
++    fn with_heap_shards(lowest_priority: P, shards: usize) -> Self {
++        debug_assert!((1..=MAX_HEAP_SHARDS).contains(&shards));
+         Self {
+             lowest_priority,
+             lowest: ConcurrentQueue::unbounded(),
+-            heap: Mutex::new(BinaryHeap::with_capacity(HEAP_MIN_CAPACITY)),
+-            heap_non_empty: AtomicBool::new(false),
++            heaps: (0..shards)
++                .map(|_| CachePadded(Mutex::new(BinaryHeap::with_capacity(HEAP_MIN_CAPACITY))))
++                .collect(),
++            heaps_non_empty: AtomicU64::new(0),
+             claimable: FxDashMap::default(),
+             #[cfg(feature = "inline_execution_stats")]
+             pushes: std::sync::atomic::AtomicU64::new(0),
+@@ -147,7 +226,27 @@ impl<P: Clone + Ord, T: Claimable> Queue<P, T> {
+     /// tombstones of claimed items; popping is what cleans those up.
+     #[cfg(test)]
+     fn is_empty(&self) -> bool {
+-        self.lowest.is_empty() && self.heap.lock().is_empty()
++        self.lowest.is_empty() && self.heaps.iter().all(|heap| heap.lock().is_empty())
++    }
++
++    /// The first heap shard (the only one with fewer than 8 workers). Tests only.
++    #[cfg(test)]
++    fn heap(&self) -> &Mutex<BinaryHeap<HeapItem<P, T::Key>>> {
++        &self.heaps[0]
++    }
++
++    /// Whether any heap shard has an entry. Tests only.
++    #[cfg(test)]
++    fn heap_non_empty(&self) -> bool {
++        self.heaps_non_empty.load(Ordering::Acquire) != 0
++    }
++
++    fn heap_shard_of(&self, key: &T::Key) -> usize {
++        if self.heaps.len() == 1 {
++            0
++        } else {
++            (FxBuildHasher.hash_one(key) as usize) & (self.heaps.len() - 1)
++        }
+     }
+ 
+     /// Queues `task`. Returns the still-queued item with the same key that it replaced, if any:
+@@ -163,29 +262,31 @@ impl<P: Clone + Ord, T: Claimable> Queue<P, T> {
+             // unbounded queue: push only fails if closed, which never happens here
+             let _ = self.lowest.push(key);
+         } else {
+-            let mut heap = self.heap.lock();
++            let shard = self.heap_shard_of(&key);
++            let mut heap = self.heaps[shard].lock();
+             heap.push(HeapItem { priority, key });
+-            self.heap_non_empty.store(true, Ordering::Release);
++            self.heaps_non_empty.fetch_or(1 << shard, Ordering::Release);
+         }
+         replaced
+     }
+ 
+-    /// Queues all `items`, like calling [`Queue::push`] for each of them, but takes the heap mutex
+-    /// at most once for the whole batch and grows the heap with a single `reserve`. Each
+-    /// still-queued item that one of the pushes replaced is passed to `on_replaced`.
++    /// Queues all `items`, like calling [`Queue::push`] for each of them, but takes each heap
++    /// shard's mutex at most once for the whole batch and grows that heap with a single `reserve`.
++    /// Each still-queued item that one of the pushes replaced is passed to `on_replaced`.
+     ///
+-    /// `items` must report its exact length, which is used to size the heap allocation.
++    /// `items` must report its exact length, which is used to size the allocation that collects
++    /// the heap entries.
+     fn push_many(
+         &self,
+         items: impl IntoIterator<Item = (P, T), IntoIter: ExactSizeIterator>,
+         mut on_replaced: impl FnMut(P, T),
+     ) {
+         let mut items = items.into_iter();
+-        // The heap keys are collected first, so the heap mutex is only held for the heap pushes
+-        // themselves, not for the `claimable` inserts (which also keeps the lock ordering, see
+-        // [`Queue`]). Only allocated once the first heap item shows up, as batches of only
+-        // lowest priority items don't need it.
+-        let mut heap_items = Vec::new();
++        // The heap keys are collected first, with their shard, so a heap mutex is only held for
++        // the heap pushes themselves, not for the `claimable` inserts (which also keeps the lock
++        // ordering, see [`Queue`]). Only allocated once the first heap item shows up, as batches
++        // of only lowest priority items don't need it.
++        let mut heap_items: Vec<(usize, HeapItem<P, T::Key>)> = Vec::new();
+         while let Some((priority, task)) = items.next() {
+             #[cfg(feature = "inline_execution_stats")]
+             self.pushes.fetch_add(1, Ordering::Relaxed);
+@@ -200,40 +301,44 @@ impl<P: Clone + Ord, T: Claimable> Queue<P, T> {
+                     // This item plus at most all remaining ones go to the heap.
+                     heap_items.reserve(items.len() + 1);
+                 }
+-                heap_items.push(HeapItem { priority, key });
++                heap_items.push((self.heap_shard_of(&key), HeapItem { priority, key }));
+             }
+             if let Some((priority, task)) = replaced {
+                 on_replaced(priority, task);
+             }
+         }
+-        if !heap_items.is_empty() {
+-            let mut heap = self.heap.lock();
+-            heap.reserve(heap_items.len());
+-            heap.extend(heap_items);
+-            self.heap_non_empty.store(true, Ordering::Release);
++        if heap_items.is_empty() {
++            return;
++        }
++        // One lock per shard that gets items: sort the entries by shard and move each shard's run
++        // into its heap, from the last shard down.
++        if self.heaps.len() > 1 {
++            heap_items.sort_unstable_by_key(|(shard, _)| *shard);
++        }
++        while let Some(&(shard, _)) = heap_items.last() {
++            let start = heap_items.partition_point(|(other, _)| *other < shard);
++            let mut heap = self.heaps[shard].lock();
++            heap.reserve(heap_items.len() - start);
++            heap.extend(heap_items.drain(start..).map(|(_, item)| item));
++            self.heaps_non_empty.fetch_or(1 << shard, Ordering::Release);
+         }
+     }
+ 
+-    /// Pops the highest priority item, skipping tombstones. The heap mutex is only taken when the
+-    /// heap is non-empty.
++    /// Pops a highest priority item (exactly the highest with one heap shard), skipping
++    /// tombstones. A heap mutex is only taken when its shard is non-empty.
+     fn pop(&self) -> Option<(P, T)> {
+-        if self.heap_non_empty.load(Ordering::Acquire) {
+-            let mut heap = self.heap.lock();
+-            let mut popped = None;
+-            while let Some(HeapItem { priority, key }) = heap.pop() {
+-                if let Some(task) = self.take(&priority, &key) {
+-                    popped = Some((priority, task));
+-                    break;
++        let mut mask = self.heaps_non_empty.load(Ordering::Acquire);
++        if mask != 0 {
++            let cursor = next_shard_cursor();
++            let mut first = Some(self.pick_heap_shard(mask, cursor));
++            while mask != 0 {
++                let shard = first
++                    .take()
++                    .unwrap_or_else(|| nth_set_bit_from(mask, cursor, 0));
++                if let Some(popped) = self.pop_heap_shard(shard) {
++                    return Some(popped);
+                 }
+-            }
+-            if heap.is_empty() {
+-                self.heap_non_empty.store(false, Ordering::Relaxed);
+-                // The heap is expected to run empty regularly, so that is the only point where
+-                // it gives back memory, down to the initial capacity.
+-                heap.shrink_to(HEAP_MIN_CAPACITY);
+-            }
+-            if popped.is_some() {
+-                return popped;
++                mask &= !(1 << shard);
+             }
+         }
+         while let Ok(key) = self.lowest.pop() {
+@@ -244,6 +349,47 @@ impl<P: Clone + Ord, T: Claimable> Queue<P, T> {
+         None
+     }
+ 
++    /// Of two non-empty heap shards (the only one if there is one), the one whose top entry has the
++    /// higher priority. Both are only looked at through `try_lock`, and a shard whose lock is
++    /// taken is passed over for the other, so a pop does not queue behind a busy shard while
++    /// another one is free.
++    fn pick_heap_shard(&self, mask: u64, cursor: u32) -> usize {
++        let a = nth_set_bit_from(mask, cursor, 0);
++        if mask.count_ones() == 1 {
++            return a;
++        }
++        let b = nth_set_bit_from(mask, cursor, 1 + cursor % (mask.count_ones() - 1));
++        match (self.heaps[a].try_lock(), self.heaps[b].try_lock()) {
++            (Some(heap_a), Some(heap_b)) => match (heap_a.peek(), heap_b.peek()) {
++                (Some(top_a), Some(top_b)) if top_b.priority > top_a.priority => b,
++                (None, Some(_)) => b,
++                _ => a,
++            },
++            (None, Some(_)) => b,
++            _ => a,
++        }
++    }
++
++    /// Pops the top non-tombstone entry of one heap shard, clearing its bit once it is drained.
++    fn pop_heap_shard(&self, shard: usize) -> Option<(P, T)> {
++        let mut heap = self.heaps[shard].lock();
++        let mut popped = None;
++        while let Some(HeapItem { priority, key }) = heap.pop() {
++            if let Some(task) = self.take(&priority, &key) {
++                popped = Some((priority, task));
++                break;
++            }
++        }
++        if heap.is_empty() {
++            self.heaps_non_empty
++                .fetch_and(!(1 << shard), Ordering::Relaxed);
++            // The heap is expected to run empty regularly, so that is the only point where it
++            // gives back memory, down to the initial capacity.
++            heap.shrink_to(HEAP_MIN_CAPACITY);
++        }
++        popped
++    }
++
+     /// Resolves a popped band entry to its item, or `None` if it is a tombstone.
+     fn take(&self, priority: &P, key: &T::Key) -> Option<T> {
+         self.claimable
+@@ -293,7 +439,7 @@ impl<
+         Self {
+             executor,
+             target_workers,
+-            queue: Queue::new(E::LOWEST_PRIORITY),
++            queue: Queue::with_heap_shards(E::LOWEST_PRIORITY, heap_shard_count(target_workers)),
+             active_workers: AtomicUsize::new(0),
+             phantom: std::marker::PhantomData,
+         }
+@@ -881,7 +1027,7 @@ mod tests {
+         let (runner, executed) = queueing_runner::<u32>();
+         runner.schedule_many(&executed, std::iter::empty());
+         assert!(runner.queue.is_empty());
+-        assert!(!runner.queue.heap_non_empty.load(Ordering::Relaxed));
++        assert!(!runner.queue.heap_non_empty());
+         assert!(drain(&runner, &executed).is_empty());
+         assert!(take_discarded(&runner).is_empty());
+     }
+@@ -1447,23 +1593,159 @@ mod tests {
+     #[test]
+     fn heap_only_shrinks_when_empty() {
+         let q: Queue<u32, u32> = Queue::new(0);
+-        assert!(q.heap.lock().capacity() >= 128);
++        assert!(q.heap().lock().capacity() >= 128);
+ 
+         for task in 0..1000 {
+             assert!(q.push(1, task).is_none());
+         }
+-        let grown = q.heap.lock().capacity();
++        let grown = q.heap().lock().capacity();
+         assert!(grown >= 1000);
+ 
+         // Draining most of the heap doesn't shrink it.
+         for _ in 0..990 {
+             assert!(q.pop().is_some());
+         }
+-        assert_eq!(q.heap.lock().capacity(), grown);
++        assert_eq!(q.heap().lock().capacity(), grown);
+ 
+         // Draining it completely shrinks it to 128.
+         while q.pop().is_some() {}
+-        assert_eq!(q.heap.lock().capacity(), 128);
++        assert_eq!(q.heap().lock().capacity(), 128);
++    }
++
++    /// With several heap shards, every queued item is popped exactly once, a replaced key keeps
++    /// only its newest item, and claimed items are not popped.
++    #[test]
++    fn test_sharded_heap_pops_each_item_once() {
++        let q: Queue<u32, u32> = Queue::with_heap_shards(0, 8);
++        let mut expected = std::collections::BTreeMap::new();
++        for key in 0..2000u32 {
++            let priority = 1 + key % 7;
++            assert!(q.push(priority, key).is_none());
++            expected.insert(key, priority);
++        }
++        // Replace some keys with a different priority, and claim others.
++        for key in (0..2000u32).step_by(5) {
++            let replaced = q.push(9, key).expect("still queued");
++            assert_eq!(replaced, (1 + key % 7, key));
++            expected.insert(key, 9);
++        }
++        for key in (1..2000u32).step_by(11) {
++            if key % 5 != 0 {
++                assert_eq!(q.claim(&key), Some((1 + key % 7, key)));
++                expected.remove(&key);
++            }
++        }
++        assert_ne!(q.heaps_non_empty.load(Ordering::Relaxed), 0);
++        let mut popped = std::collections::BTreeMap::new();
++        while let Some((priority, key)) = q.pop() {
++            assert!(popped.insert(key, priority).is_none(), "{key} popped twice");
++        }
++        assert_eq!(popped, expected);
++        assert!(q.is_empty());
++        assert_eq!(q.heaps_non_empty.load(Ordering::Relaxed), 0);
++    }
++
++    /// A batch pushed into several heap shards: every item is popped exactly once, a key queued
++    /// twice in the batch or already queued keeps only its newest item, and every shard that got
++    /// an entry has its bit set.
++    #[test]
++    fn test_sharded_heap_push_many_pops_each_item_once() {
++        let q: Queue<u32, u32> = Queue::with_heap_shards(0, 8);
++        // Already queued, replaced by the batch.
++        assert!(q.push(3, 7).is_none());
++        let mut expected = std::collections::BTreeMap::new();
++        let mut items = Vec::new();
++        for key in 0..500u32 {
++            // Lowest priority items go to the lowest band, the others to the heap shards.
++            let priority = key % 5;
++            items.push((priority, key));
++            expected.insert(key, priority);
++        }
++        // The same key twice in one batch.
++        items.push((9, 11));
++        expected.insert(11, 9);
++        let mut replaced = Vec::new();
++        q.push_many(items, |priority, key| replaced.push((priority, key)));
++        replaced.sort_unstable();
++        assert_eq!(replaced, vec![(1, 11), (3, 7)]);
++        let shards_with_entries = (0..500u32)
++            .filter(|key| key % 5 != 0)
++            .fold(0u64, |mask, key| mask | (1 << q.heap_shard_of(&key)));
++        assert_eq!(
++            q.heaps_non_empty.load(Ordering::Relaxed),
++            shards_with_entries
++        );
++        assert!(shards_with_entries.count_ones() > 1);
++        let mut popped = std::collections::BTreeMap::new();
++        while let Some((priority, key)) = q.pop() {
++            assert!(popped.insert(key, priority).is_none(), "{key} popped twice");
++        }
++        assert_eq!(popped, expected);
++        assert!(q.is_empty());
++        assert_eq!(q.heaps_non_empty.load(Ordering::Relaxed), 0);
++    }
++
++    /// One heap shard keeps the exact priority order.
++    #[test]
++    fn test_single_heap_shard_is_exact() {
++        let q: Queue<u32, u32> = Queue::with_heap_shards(0, 1);
++        for key in 0..100u32 {
++            let _ = q.push(1 + (key * 37) % 50, key);
++        }
++        let mut last = u32::MAX;
++        while let Some((priority, _)) = q.pop() {
++            assert!(priority <= last);
++            last = priority;
++        }
++    }
++
++    /// A pop does not wait on a heap shard whose lock is taken while another shard has items.
++    #[test]
++    fn test_pop_passes_over_a_busy_heap_shard() {
++        let q: Queue<u32, u32> = Queue::with_heap_shards(0, 2);
++        // One item in each shard.
++        let mut keys = [None, None];
++        for key in 0..64u32 {
++            let shard = q.heap_shard_of(&key);
++            if keys[shard].is_none() {
++                keys[shard] = Some(key);
++                let _ = q.push(5, key);
++            }
++        }
++        let held = q.heaps[0].lock();
++        // Whichever shard a pop starts from, it picks the free one.
++        let mask = q.heaps_non_empty.load(Ordering::Relaxed);
++        assert_eq!(mask, 0b11);
++        for cursor in 0..64 {
++            assert_eq!(q.pick_heap_shard(mask, cursor), 1, "cursor {cursor}");
++        }
++        let (sender, receiver) = std::sync::mpsc::channel();
++        std::thread::scope(|scope| {
++            scope.spawn(|| sender.send(q.pop()).unwrap());
++            let popped = receiver.recv_timeout(Duration::from_secs(10));
++            // Let a pop that is waiting on the busy shard finish before asserting.
++            drop(held);
++            assert_eq!(
++                popped.expect("pop waited on the busy shard"),
++                Some((5, keys[1].unwrap()))
++            );
++        });
++    }
++
++    #[test]
++    fn test_nth_set_bit_from() {
++        let mask = 0b1011_0010u64; // bits 1, 4, 5, 7
++        assert_eq!(nth_set_bit_from(mask, 0, 0), 1);
++        assert_eq!(nth_set_bit_from(mask, 0, 1), 4);
++        assert_eq!(nth_set_bit_from(mask, 0, 3), 7);
++        assert_eq!(nth_set_bit_from(mask, 0, 4), 1);
++        assert_eq!(nth_set_bit_from(mask, 5, 0), 5);
++        assert_eq!(nth_set_bit_from(mask, 6, 0), 7);
++        assert_eq!(nth_set_bit_from(mask, 8, 1), 4);
++        assert_eq!(nth_set_bit_from(1 << 63, 3, 2), 63);
++        assert_eq!(heap_shard_count(4), 1);
++        assert_eq!(heap_shard_count(24), 8);
++        assert_eq!(heap_shard_count(192), 64);
+     }
+ 
+     /// With an empty heap, popping does not acquire the heap mutex, but still drains the lowest
+@@ -1472,7 +1754,7 @@ mod tests {
+     fn test_empty_heap_pop_does_not_wait_for_heap_lock() {
+         let (runner, executed) = queueing_runner::<u32>();
+         runner.schedule(&executed, 1, 0);
+-        let heap_guard = runner.queue.heap.lock();
++        let heap_guard = runner.queue.heap().lock();
+         let (sender, receiver) = std::sync::mpsc::channel();
+         let popper = {
+             let runner = runner.clone();
+@@ -1498,7 +1780,7 @@ mod tests {
+     #[test]
+     fn test_heap_flag_drain_refill_with_tombstones() {
+         let (runner, executed) = queueing_runner::<u32>();
+-        let flag = || runner.queue.heap_non_empty.load(Ordering::Acquire);
++        let flag = || runner.queue.heap_non_empty();
+         assert!(!flag());
+ 
+         // Lowest-band items never touch the heap or the flag.
+@@ -1619,7 +1901,7 @@ mod tests {
+         runner.schedule(&executed, 2, 0);
+         runner.schedule(&executed, 1, 0);
+         assert_eq!(drain(&runner, &executed), vec![2, 1]);
+-        assert!(!runner.queue.heap_non_empty.load(Ordering::Acquire));
++        assert!(!runner.queue.heap_non_empty());
+     }
+ 
+     /// Claiming and queueing the same key again at the same priority: the stale entry may take the
+@@ -1748,7 +2030,7 @@ mod tests {
+         assert!(runner.pop_future_from_worker(&counts).is_none());
+         assert!(runner.queue.claimable.is_empty());
+         assert!(runner.queue.is_empty());
+-        assert!(!runner.queue.heap_non_empty.load(Ordering::Acquire));
++        assert!(!runner.queue.heap_non_empty());
+         for (id, count) in counts.iter().enumerate() {
+             let executed = count.load(Ordering::Relaxed);
+             let discarded = runner.executor.discards[id].load(Ordering::Relaxed);
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/merged_modules.rs b/turbopack/crates/turbopack-core/src/module_graph/merged_modules.rs
+index c5ec3c21..bce4f1e2 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/merged_modules.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/merged_modules.rs
+@@ -90,21 +90,22 @@ fn intern_bitmaps<'a, K: Eq + Hash>(
+     (result, ids.len())
+ }
+ 
+-/// Merges maps of sets into one map. The result is exactly what extending an empty map with each
+-/// part in order gives (`result.entry(key).or_default().extend(set)`): keys in order of first
+-/// appearance, and each key's set extended part by part. Disjoint key shards are merged in
+-/// parallel, and the first set of each key is moved rather than copied. With a single shard, the
+-/// parts are merged serially into the first part instead.
+-fn merge_index_maps_of_sets<K, V>(
+-    parts: Vec<FxIndexMap<K, FxIndexSet<V>>>,
++/// Merges maps of sets (or of any collection `S` that can be extended with its own items, such as
++/// an index map) into one map. The result is exactly what extending an empty map with each part in
++/// order gives (`result.entry(key).or_default().extend(set)`): keys in order of first appearance,
++/// and each key's set extended part by part. Disjoint key shards are merged in parallel, and the
++/// first set of each key is moved rather than copied. With a single shard, the parts are merged
++/// serially into the first part instead.
++fn merge_index_maps_of_sets<K, S>(
++    parts: Vec<FxIndexMap<K, S>>,
+     shard_count: usize,
+-) -> FxIndexMap<K, FxIndexSet<V>>
++) -> FxIndexMap<K, S>
+ where
+     K: Hash + Eq + Send + Sync,
+-    V: Hash + Eq + Send + Sync,
++    S: IntoIterator + Extend<S::Item> + Send + Sync,
+ {
+     /// Entries of one shard from one part, with each key's position (part index, index in part).
+-    type Bucket<K, V> = Vec<((usize, usize), K, FxIndexSet<V>)>;
++    type Bucket<K, S> = Vec<((usize, usize), K, S)>;
+ 
+     let shard_count = shard_count.max(1);
+     if shard_count == 1 {
+@@ -132,10 +133,10 @@ where
+         |key: &K| ((FxBuildHasher.hash_one(key) as u128 * shard_count as u128) >> 64) as usize;
+ 
+     // Split every part into per-shard buckets.
+-    let bucketed: Vec<Vec<Bucket<K, V>>> = turbo_tasks::parallel::map_collect_owned(
++    let bucketed: Vec<Vec<Bucket<K, S>>> = turbo_tasks::parallel::map_collect_owned(
+         parts.into_iter().enumerate().collect::<Vec<_>>(),
+         |(part_idx, part)| {
+-            let mut buckets: Vec<Bucket<K, V>> = (0..shard_count).map(|_| Vec::new()).collect();
++            let mut buckets: Vec<Bucket<K, S>> = (0..shard_count).map(|_| Vec::new()).collect();
+             for (i, (key, set)) in part.into_iter().enumerate() {
+                 buckets[shard_of(&key)].push(((part_idx, i), key, set));
+             }
+@@ -144,7 +145,7 @@ where
+     );
+ 
+     // Regroup by shard, keeping the part order.
+-    let mut per_shard: Vec<Vec<Bucket<K, V>>> = (0..shard_count)
++    let mut per_shard: Vec<Vec<Bucket<K, S>>> = (0..shard_count)
+         .map(|_| Vec::with_capacity(bucketed.len()))
+         .collect();
+     for buckets in bucketed {
+@@ -154,9 +155,9 @@ where
+     }
+ 
+     // Merge each shard. A key's first position is where the serial merge would insert it.
+-    let merged: Vec<Bucket<K, V>> =
++    let merged: Vec<Bucket<K, S>> =
+         turbo_tasks::parallel::map_collect_owned(per_shard, |buckets| {
+-            let mut map: FxIndexMap<K, ((usize, usize), FxIndexSet<V>)> = FxIndexMap::default();
++            let mut map: FxIndexMap<K, ((usize, usize), S)> = FxIndexMap::default();
+             for bucket in buckets {
+                 for (pos, key, set) in bucket {
+                     if let Some((_, existing)) = map.get_mut(&key) {
+@@ -388,24 +389,16 @@ pub async fn compute_merged_modules(module_graph: Vc<ModuleGraph>) -> Result<Vc<
+ 
+         span.record("visit_count", visit_count);
+ 
+-        #[derive(Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+-        struct ListOccurrence {
+-            // The field order here is important, these structs will get ordered by the entry
+-            // index.
+-            entry: usize,
+-            list: usize,
+-            chunk_group: usize,
+-        }
++        /// Where a module occurs: `(chunk group, list) -> entry`, the module being
++        /// `lists[chunk group][list][entry]`. A module occurs at most once in a list.
++        type ListOccurrences = FxIndexMap<(usize, usize), usize>;
+ 
+         // A list of all different execution traces (orderings) of all modules, initially a union of
+         // the partition of each chunk's modules (one for each ESM subtree in each chunks), but
+         // further split up later on.
+         // This is a list (one per chunk group, initially) of lists (one per ESM subtree) of modules
+         let mut lists;
+-        let mut lists_reverse_indices: FxIndexMap<
+-            ResolvedVc<Box<dyn MergeableModule>>,
+-            FxIndexSet<ListOccurrence>,
+-        >;
++        let mut lists_reverse_indices: FxIndexMap<ResolvedVc<Box<dyn Module>>, ListOccurrences>;
+ 
+         // Once we do the reconciliation below, we need to insert new lists, but the lists are per
+         // chunk group, so we put them into this one.
+@@ -433,8 +426,7 @@ pub async fn compute_merged_modules(module_graph: Vc<ModuleGraph>) -> Result<Vc<
+                 first_chunk_group_idx: usize,
+                 #[allow(clippy::type_complexity)]
+                 list_lists: Vec<Vec<Vec<ResolvedVc<Box<dyn MergeableModule>>>>>,
+-                lists_reverse_indices:
+-                    FxIndexMap<ResolvedVc<Box<dyn MergeableModule>>, FxIndexSet<ListOccurrence>>,
++                lists_reverse_indices: FxIndexMap<ResolvedVc<Box<dyn Module>>, ListOccurrences>,
+                 #[allow(clippy::type_complexity)]
+                 intra_group_references_rev: FxIndexMap<
+                     ResolvedVc<Box<dyn Module>>,
+@@ -449,8 +441,8 @@ pub async fn compute_merged_modules(module_graph: Vc<ModuleGraph>) -> Result<Vc<
+                 |chunk| {
+                     let mut list_lists = vec![];
+                     let mut lists_reverse_indices: FxIndexMap<
+-                        ResolvedVc<Box<dyn MergeableModule>>,
+-                        FxIndexSet<ListOccurrence>,
++                        ResolvedVc<Box<dyn Module>>,
++                        ListOccurrences,
+                     > = FxIndexMap::default();
+                     #[allow(clippy::type_complexity)]
+                     let mut intra_group_references_rev: FxIndexMap<
+@@ -510,26 +502,21 @@ pub async fn compute_merged_modules(module_graph: Vc<ModuleGraph>) -> Result<Vc<
+                                             e.insert(idx);
+                                             lists.push(vec![mergeable_module]);
+                                             lists_reverse_indices
+-                                                .entry(mergeable_module)
++                                                .entry(module)
+                                                 .or_default()
+-                                                .insert(ListOccurrence {
+-                                                    chunk_group: chunk_group_idx,
+-                                                    list: idx,
+-                                                    entry: 0,
+-                                                });
++                                                .insert((chunk_group_idx, idx), 0);
+                                         }
+                                         Entry::Occupied(e) => {
+                                             let list_idx = *e.get();
+                                             let list = &mut lists[list_idx];
+                                             list.push(mergeable_module);
+                                             lists_reverse_indices
+-                                                .entry(mergeable_module)
++                                                .entry(module)
+                                                 .or_default()
+-                                                .insert(ListOccurrence {
+-                                                    chunk_group: chunk_group_idx,
+-                                                    list: list_idx,
+-                                                    entry: list.len() - 1,
+-                                                });
++                                                .insert(
++                                                    (chunk_group_idx, list_idx),
++                                                    list.len() - 1,
++                                                );
+                                         }
+                                     }
+                                 }
+@@ -592,8 +579,7 @@ pub async fn compute_merged_modules(module_graph: Vc<ModuleGraph>) -> Result<Vc<
+         let inner_span = tracing::info_span!("exposed computation").entered();
+ 
+         // We use list.pop() below, so reverse order using negation
+-        lists_reverse_indices
+-            .sort_by_cached_key(|_, b| b.iter().map(|o| o.entry).min().map(|v| -(v as i64)));
++        lists_reverse_indices.sort_by_cached_key(|_, b| b.values().min().map(|&v| -(v as i64)));
+ 
+         // Modules that are referenced from outside the group, so their exports need to be exposed.
+         // Initially these are set based on the bitmaps (and namespace imports), but more modules
+@@ -651,31 +637,54 @@ pub async fn compute_merged_modules(module_graph: Vc<ModuleGraph>) -> Result<Vc<
+ 
+         drop(inner_span);
+         let inner_span = tracing::info_span!("reconciliation").entered();
+-        while let Some((_, common_occurrences)) = lists_reverse_indices.pop() {
++        // The modules referencing each module inside its group (`intra_group_references`
++        // reversed).
++        #[allow(clippy::type_complexity)]
++        let mut intra_group_referrers: FxHashMap<
++            ResolvedVc<Box<dyn Module>>,
++            Vec<ResolvedVc<Box<dyn Module>>>,
++        > = FxHashMap::default();
++        for (&referrer, referenced) in &intra_group_references {
++            for &module in referenced {
++                intra_group_referrers
++                    .entry(module)
++                    .or_default()
++                    .push(referrer);
++            }
++        }
++        // Where each module that was already taken from `lists_reverse_indices` is: it occurs in
++        // exactly one list, `(chunk group, list, entry)`, and does not move anymore (only the
++        // modules after or in the common part of a split move, and their occurrences have to be
++        // in `lists_reverse_indices`).
++        let mut settled: FxHashMap<ResolvedVc<Box<dyn Module>>, (usize, usize, usize)> =
++            FxHashMap::default();
++
++        while let Some((module, common_occurrences)) = lists_reverse_indices.pop() {
+             if common_occurrences.len() < 2 {
+                 // Module exists only in one list, no need to split
++                if let Some((&(chunk_group, list), &entry)) = common_occurrences.first() {
++                    settled.insert(module, (chunk_group, list, entry));
++                }
+                 continue;
+             }
+             // The module occurs in multiple lists, which need to split up so that there is exactly
+             // one list containing the module.
+ 
+-            let first_occurrence = &common_occurrences[0];
++            let (&(first_chunk_group, first_list), &first_entry) = common_occurrences
++                .first()
++                .context("occurrences are not empty")?;
+ 
+             // Find the longest common sequence in the lists, starting from the given module.
+             let mut common_length = 2;
+             loop {
+-                let m = lists[first_occurrence.chunk_group][first_occurrence.list]
+-                    .get(first_occurrence.entry + common_length - 1);
++                let m = lists[first_chunk_group][first_list].get(first_entry + common_length - 1);
+                 if m.is_some()
+-                    && common_occurrences.iter().skip(1).all(
+-                        |ListOccurrence {
+-                             chunk_group,
+-                             list,
+-                             entry,
+-                         }| {
+-                            lists[*chunk_group][*list].get(*entry + common_length - 1) == m
+-                        },
+-                    )
++                    && common_occurrences
++                        .iter()
++                        .skip(1)
++                        .all(|(&(chunk_group, list), &entry)| {
++                            lists[chunk_group][list].get(entry + common_length - 1) == m
++                        })
+                 {
+                     common_length += 1;
+                     continue;
+@@ -690,119 +699,152 @@ pub async fn compute_merged_modules(module_graph: Vc<ModuleGraph>) -> Result<Vc<
+             // - "common" [occurrence.entry .. occurrence.entry + common_length) -- same for all
+             // - "before" [0 .. occurrence.entry)
+             // - "after"  [occurrence.entry + common_length .. ]
+-            let common_list = lists[first_occurrence.chunk_group][first_occurrence.list]
+-                [first_occurrence.entry..first_occurrence.entry + common_length]
++            let common_list = lists[first_chunk_group][first_list]
++                [first_entry..first_entry + common_length]
+                 .to_vec();
+ 
+             let common_list_index = lists[LISTS_COMMON_IDX].len();
+             lists[LISTS_COMMON_IDX].push(common_list.clone());
++            settled.insert(module, (LISTS_COMMON_IDX, common_list_index, 0));
+ 
+             // Insert occurrences for the "common" list, skip the first because that is now
+             // guaranteed to exist only once
+             for (i, &m) in common_list.iter().enumerate().skip(1) {
+                 let occurrences = lists_reverse_indices
+-                    .get_mut(&m)
++                    .get_mut(&ResolvedVc::upcast(m))
+                     .context("every module should have occurrences")?;
+                 // All occurrences of `m` are the ones in the common sequence, so they are all
+                 // replaced by the single new one. This holds because modules in one list share a
+                 // merge bitmap, so they are contained in the same chunk groups, and a module that
+                 // follows the popped module in every one of its lists has no other occurrences.
+                 debug_assert_eq!(occurrences.len(), common_occurrences.len());
+-                debug_assert!(common_occurrences.iter().all(|common_occurrence| {
+-                    occurrences.contains(&ListOccurrence {
+-                        chunk_group: common_occurrence.chunk_group,
+-                        list: common_occurrence.list,
+-                        entry: common_occurrence.entry + i,
+-                    })
+-                }));
++                debug_assert!(
++                    common_occurrences
++                        .iter()
++                        .all(|(key, &entry)| { occurrences.get(key) == Some(&(entry + i)) })
++                );
+                 occurrences.clear();
+-                occurrences.insert(ListOccurrence {
+-                    chunk_group: LISTS_COMMON_IDX,
+-                    list: common_list_index,
+-                    entry: i,
+-                });
++                occurrences.insert((LISTS_COMMON_IDX, common_list_index), i);
+             }
+ 
+-            for common_occurrence in &common_occurrences {
+-                let list = &mut lists[common_occurrence.chunk_group][common_occurrence.list];
+-                let after_list = list.split_off(common_occurrence.entry + common_length);
+-                list.truncate(common_occurrence.entry);
+-                let before_list = &*list;
+-
+-                // For all previously merged references (intra_group_references) that now cross
+-                // "before", "common" and "after", mark the referenced modules as
+-                // exposed.
+-                // Note that due to circular dependencies, there can be
+-                // references that go against execution order (e.g. from "before" to
+-                // "common").
+-                // Without a "before" and an "after" list, no reference can cross between them, so
+-                // there is nothing to expose.
+-                if !(before_list.is_empty() && after_list.is_empty()) {
+-                    let before_list =
+-                        FxHashSet::from_iter(before_list.iter().map(|m| ResolvedVc::upcast(*m)));
+-                    let common_list =
+-                        FxHashSet::from_iter(common_list.iter().map(|m| ResolvedVc::upcast(*m)));
+-                    let after_list =
+-                        FxHashSet::from_iter(after_list.iter().map(|m| ResolvedVc::upcast(*m)));
+-
+-                    let references_from_before = before_list
+-                        .iter()
+-                        .filter_map(|m| intra_group_references.get(m))
+-                        .flatten()
+-                        .copied()
+-                        .filter(|m| common_list.contains(m) || after_list.contains(m))
+-                        .collect::<FxHashSet<_>>();
+-                    let references_from_common = common_list
+-                        .iter()
+-                        .filter_map(|m| intra_group_references.get(m))
+-                        .flatten()
+-                        .filter(|m| before_list.contains(m) || after_list.contains(m))
+-                        .collect::<FxHashSet<_>>();
+-                    let references_from_after = after_list
++            let common_set = common_list
++                .iter()
++                .map(|&m| ResolvedVc::upcast::<Box<dyn Module>>(m))
++                .collect::<FxHashSet<_>>();
++
++            // For all previously merged references (intra_group_references) that now cross
++            // "before", "common" and "after" of one of the lists, mark the referenced modules as
++            // exposed.
++            // Note that due to circular dependencies, there can be
++            // references that go against execution order (e.g. from "before" to
++            // "common").
++            //
++            // Such a reference has an end in "common" or "after", so only the references of those
++            // modules are looked at. Where the other end is in a list is looked up in its
++            // occurrences (or, for a module already taken from `lists_reverse_indices`, its
++            // settled position) instead of collecting "before", which can be long. A module that
++            // is already exposed does not need to be looked up again.
++
++            // A reference between a module in "common" and one outside of it crosses the split in
++            // every list that holds both. (A list without a "before" and an "after" part holds no
++            // module outside of "common".)
++            let in_any_split_list = |m: ResolvedVc<Box<dyn Module>>| -> bool {
++                if let Some(occurrences) = lists_reverse_indices.get(&m) {
++                    if occurrences.len() < common_occurrences.len() {
++                        occurrences
++                            .keys()
++                            .any(|key| common_occurrences.contains_key(key))
++                    } else {
++                        common_occurrences
++                            .keys()
++                            .any(|key| occurrences.contains_key(key))
++                    }
++                } else if let Some(&(chunk_group, list, _)) = settled.get(&m) {
++                    common_occurrences.contains_key(&(chunk_group, list))
++                } else {
++                    false
++                }
++            };
++            for &m in &common_list {
++                let m = ResolvedVc::upcast::<Box<dyn Module>>(m);
++                if !exposed_modules_imported.contains(&m)
++                    && let Some(referrers) = intra_group_referrers.get(&m)
++                    && referrers
+                         .iter()
+-                        .filter_map(|m| intra_group_references.get(m))
+-                        .flatten()
+-                        .copied()
+-                        .filter(|m| before_list.contains(m) || common_list.contains(m))
+-                        .collect::<FxHashSet<_>>();
++                        .any(|&r| !common_set.contains(&r) && in_any_split_list(r))
++                {
++                    exposed_modules_imported.insert(m);
++                }
++                if let Some(referenced) = intra_group_references.get(&m) {
++                    for &r in referenced {
++                        if !exposed_modules_imported.contains(&r)
++                            && !common_set.contains(&r)
++                            && in_any_split_list(r)
++                        {
++                            exposed_modules_imported.insert(r);
++                        }
++                    }
++                }
++            }
+ 
+-                    let modules_to_expose = before_list
+-                        .iter()
+-                        .chain(common_list.iter())
+-                        .chain(after_list.iter())
+-                        .copied()
+-                        .filter(|m| {
+-                            references_from_before.contains(m)
+-                                || references_from_common.contains(m)
+-                                || references_from_after.contains(m)
+-                        });
+-
+-                    exposed_modules_imported.extend(modules_to_expose);
++            for (&(chunk_group, list), &entry) in &common_occurrences {
++                let after_list = lists[chunk_group][list].split_off(entry + common_length);
++                lists[chunk_group][list].truncate(entry);
++
++                // A reference between a module in "after" and one in "before" or "common" of this
++                // list.
++                {
++                    let before_or_common = |m: ResolvedVc<Box<dyn Module>>| -> bool {
++                        if common_set.contains(&m) {
++                            return true;
++                        }
++                        let m_entry = if let Some(occurrences) = lists_reverse_indices.get(&m) {
++                            occurrences.get(&(chunk_group, list)).copied()
++                        } else {
++                            settled
++                                .get(&m)
++                                .and_then(|&(m_chunk_group, m_list, m_entry)| {
++                                    ((m_chunk_group, m_list) == (chunk_group, list))
++                                        .then_some(m_entry)
++                                })
++                        };
++                        m_entry.is_some_and(|m_entry| m_entry < entry)
++                    };
++                    for &m in &after_list {
++                        let m = ResolvedVc::upcast::<Box<dyn Module>>(m);
++                        if !exposed_modules_imported.contains(&m)
++                            && let Some(referrers) = intra_group_referrers.get(&m)
++                            && referrers.iter().any(|&r| before_or_common(r))
++                        {
++                            exposed_modules_imported.insert(m);
++                        }
++                        if let Some(referenced) = intra_group_references.get(&m) {
++                            for &r in referenced {
++                                if !exposed_modules_imported.contains(&r) && before_or_common(r) {
++                                    exposed_modules_imported.insert(r);
++                                }
++                            }
++                        }
++                    }
+                 }
+ 
+                 // The occurrences for the "before" list (`list`) are still valid, need to update
+                 // the occurrences for the "after" list
+                 if !after_list.is_empty() {
+                     let after_index = lists[LISTS_COMMON_IDX].len();
+-                    lists[LISTS_COMMON_IDX].push(after_list.clone());
+                     for (i, &m) in after_list.iter().enumerate() {
+-                        let Some(occurrences) = lists_reverse_indices.get_mut(&m) else {
++                        let Some(occurrences) =
++                            lists_reverse_indices.get_mut(&ResolvedVc::upcast(m))
++                        else {
+                             bail!("Couldn't find module in reverse list");
+                         };
+ 
+-                        let removed = occurrences.swap_remove(&ListOccurrence {
+-                            chunk_group: common_occurrence.chunk_group,
+-                            list: common_occurrence.list,
+-                            entry: common_occurrence.entry + common_length + i,
+-                        });
+-                        debug_assert!(removed);
+-
+-                        occurrences.insert(ListOccurrence {
+-                            chunk_group: LISTS_COMMON_IDX,
+-                            list: after_index,
+-                            entry: i,
+-                        });
++                        let removed = occurrences.swap_remove(&(chunk_group, list));
++                        debug_assert_eq!(removed, Some(entry + common_length + i));
++
++                        occurrences.insert((LISTS_COMMON_IDX, after_index), i);
+                     }
++                    lists[LISTS_COMMON_IDX].push(after_list);
+                 }
+             }
+         }

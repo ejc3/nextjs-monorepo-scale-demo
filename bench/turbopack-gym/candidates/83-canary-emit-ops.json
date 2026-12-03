@@ -1,0 +1,7 @@
+{
+  "description": "59 on v16.6.0-canary.1 (applies unchanged): the build's emit step collects issues and effects from the emit operation instead of wrapping it in EntrypointsOperation::new",
+  "patch": "bench/turbopack-gym/candidates/83-canary-emit-ops.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "requires": [],
+  "climb": false
+}

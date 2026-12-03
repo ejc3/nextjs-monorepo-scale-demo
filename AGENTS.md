@@ -566,7 +566,7 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
   - `setup.mjs` (`make gym-setup`): clone next.js, check `gym/base` is the tag's commit,
     build the base binding through `build.mjs` and a frame-pointer one, (re)generate and
     install the `monolith` and 401-route `quick` apps and their vizdash counterparts
-    `vizdash` and `vizdash-quick` whenever their tree differs from the generator's; `--host` sets up the apps and ships the base binding to another machine.
+    `vizdash` and `vizdash-quick` whenever their tree differs from the generator's; `--host` sets up the apps and ships the base binding to another machine. `--tag <release>` builds another Next.js release (the apps install that version; `build.mjs` passes the cargo features that release's `next-napi-bindings` declares) and `--apps monolith,quick` limits the apps, since vizdash's lockfile pins one release.
   - Bindings (`bindings.mjs`): an immutable store, `bindings/.store/<module hash>/`
     (module, `candidate.diff` against `gym/base` including untracked files,
     `source.json`), and `bindings/<name>` a symlink flipped by `rename()`; a run resolves a
@@ -579,7 +579,11 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
     words are normalized everywhere, so a change confined to them is not detected; plus the
     exact hash), the app tree hash with installed next/react/@next/swc versions,
     binding provenance (source head, diff hash, module hash), machine fields (instance
-    type from EC2 metadata; a hashed boot id kept out of records).
+    type from EC2 metadata; a hashed boot id kept out of records). `GYM_TASK_STATS=1` has
+    Turbopack write its per-function task counts (cache hits, misses, executions) for the
+    build to `task-stats.json` in the run directory, on a release that counts executions
+    (v16.6.0-canary.1 does); the counters cost time, so `run.json` records `taskStats: true`
+    and such a build is compared only with others like it.
   - `ab.mjs`: A and B concurrently on a lane pair (two CPU lists, equal, disjoint, online,
     one NUMA node each); lanes swap every rep and launch order every two reps; both sides
     are hashed before either launches; verdict on the geometric mean over reps below
@@ -594,7 +598,15 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
     the stack by `drift.mjs` instead, such as upstream's u1, which replaces 22's runner), `scaling.mjs` (`make gym-scaling`: lane sizes
     one build at a time holding the box, bindings interleaved, a completion manifest in
     `sweeps.jsonl`), `profile.mjs` (`perf` on-CPU and `sched_switch` on the profiled CPUs,
-    phase `--time` windows), `show.mjs` (a run's CPU timeline), `depth.mjs` (longest import
+    phase `--time` windows), `warm-profile.mjs` (the same for one warm build: a cold seed
+    build, its reflink snapshot restored, `drift.mjs`'s edit of N modules, then the build
+    under `perf`; `perf-attrib.py` turns `perf script` output into CPU-seconds, wall span
+    and cores busy per analysis, per turbo-tasks function and per serial stretch), `canary-record.mjs` (a record of
+    drift sweeps taken on another release than v16.4.0, where `record.mjs`'s binding checks do
+    not apply: it runs on the box that measured, refuses sweeps of more than one boot or app
+    tree, and reads each binding's patch list from `bench/turbopack-gym/canary-bindings.json`, which
+    also pins the source diff hash each list was measured as: a run of another source is refused),
+    `show.mjs` (a run's CPU timeline), `depth.mjs` (longest import
     chain).
   - `drift.mjs`: the persistent build cache against source drift (the second observation
     of #98043). Edits its own app copy (`--app`, never `monolith`/`quick`; generate one
@@ -1210,7 +1222,28 @@ bench/turbopack-gym/cache-drift.md against the records.
 `bench/turbopack-gym/upstream-readiness.json` (bench/turbopack-gym/upstream-readiness.md)
 records the upstream checks of patches 11 and 22 against v16.4.0 (Rust checks, Turbopack
 integration runs, a `next dev` correctness check) and whether the heap tie-break flip changes
-the output; their timings ran on a shared box and are left out. `chart.mjs`
+the output; their timings ran on a shared box and are left out.
+`bench/turbopack-canary-union.json` and `bench/turbopack-canary-graph.json` are the gym on
+v16.6.0-canary.1 (`setup.mjs --tag`), each from one boot of a dedicated 96-vCPU i8g.24xlarge
+and assembled from the raw logs by a one-off script, since `record.mjs` checks v16.4.0's
+binding names: canary against the six un-landed patches ported onto it (candidates 80 to 84),
+and candidates 85 and 86 on those six, with warm profiles and, in the second, a sweep with
+task counts. `bench/turbopack-canary-upstream.json` is a third boot, a dedicated 192-vCPU
+i8g.48xlarge (two NUMA nodes), in four sweeps: on 24 CPUs at 1, 10 and 1,000 imports, canary,
+82, 83, 84, 86 each alone, 82 + 84 + 86 and all six; on all 192 CPUs at 1 and 1,000 imports,
+canary, 81, 82 + 84 + 86 and all six; on 24 CPUs at 1 and 10 imports, 87 (the first half of
+82) against 82; and on 192 CPUs at 1,000 imports, 83 alone and on 82 + 84 + 86.
+`bench/turbopack-canary-close.json` (`canary-record.mjs`) is a fourth boot of that machine
+type: on 192 CPUs at 1,000 imports, 82 + 84 + 86 with 83, with 81 and with both; on 24 CPUs,
+candidate 85 against 85 with a delay (88) under task counters, and vercel/next.js#101627 as
+posted (89) against canary; and cold profiles of canary on 24 and on 192 CPUs.
+`bench/turbopack-canary-cascade.json` holds no timings: it is the file-by-file comparison of
+the app's build output before and after one import edit (the stock `next@16.6.0-canary.1`
+package), with three controls (small-chunk merging off, a label-only edit, and the gym's
+canary binding with and without #101627); the scripts that made it are in
+`bench/turbopack-gym/tools/cascade/`. No doc cites these records yet, and numbers from
+different boots are not compared with each other.
+`chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from
 the plotted points so no record can draw past the frame, the shared grey data footer,

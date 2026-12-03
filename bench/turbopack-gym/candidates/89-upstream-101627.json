@@ -1,0 +1,6 @@
+{
+  "description": "vercel/next.js#101627 (open draft, head 2f484ed2ab), as posted: compute_chunk_group_info numbers chunk groups by merge depth and identity string, not in traversal order, so an import that reorders the traversal does not renumber groups whose set is unchanged. Measured to see whether it removes the chunk lists that change order after one new import",
+  "patch": "bench/turbopack-gym/candidates/89-upstream-101627.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}

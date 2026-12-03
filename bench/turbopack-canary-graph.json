@@ -1,0 +1,4951 @@
+{
+ "generator": "scripts/turbopack-gym: drift.mjs, warm-profile.mjs and perf-attrib.py on one box; medians with [min, max] over the reps; assembled from the raw logs by a one-off script (not record.mjs, whose binding names are v16.4.0's)",
+ "next": "16.6.0-canary.1 (vercel/next.js v16.6.0-canary.1; canary 0de0a339 has no Rust difference from it)",
+ "bindingBuild": "next-napi-bindings, cargo --release, CARGO_PROFILE_RELEASE_LTO=false, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, features tracing/release_max_level_trace; *-fp add -Cforce-frame-pointers=yes",
+ "machine": {
+  "arch": "arm64",
+  "cpuModel": "Neoverse-V2",
+  "cores": 96,
+  "numaNodes": 1,
+  "memGiB": 742,
+  "instanceType": "i8g.24xlarge",
+  "node": "v22.23.3",
+  "sharedBox": false
+ },
+ "app": {
+  "generator": "scripts/monolith-gen.mjs defaults",
+  "next": "16.6.0-canary.1",
+  "react": "19.2.7",
+  "routes": 2071,
+  "pages": 1709,
+  "handlers": 362,
+  "tsFiles": 16068,
+  "seed": 98043,
+  "treeHash": "723db2cc713f425f"
+ },
+ "env": {
+  "TURBO_ENGINE_IGNORE_DIRTY": "1"
+ },
+ "candidates": {
+  "union": [
+   "80-canary-union.patch"
+  ],
+  "graph": [
+   "80-canary-union.patch",
+   "85-canary-graph-spawned-traversal.patch"
+  ],
+  "uctl": [
+   "80-canary-union.patch",
+   "86-canary-client-reference-source-groups.patch"
+  ],
+  "gctl": [
+   "80-canary-union.patch",
+   "85-canary-graph-spawned-traversal.patch",
+   "86-canary-client-reference-source-groups.patch"
+  ]
+ },
+ "bindings": {
+  "base": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": null,
+   "diffBytes": 0,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "union": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "6dd8eb034e268a37",
+   "diffBytes": 70750,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "graph": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "60d51d62e1014a84",
+   "diffBytes": 103636,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "uctl": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "5fd5ae3e3d732275",
+   "diffBytes": 72827,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "gctl": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "ecb5637c606226a7",
+   "diffBytes": 105713,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "union-fp": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "6dd8eb034e268a37",
+   "diffBytes": 70750,
+   "cargo": null,
+   "features": null,
+   "framePointers": true
+  },
+  "graph-fp": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "60d51d62e1014a84",
+   "diffBytes": 103636,
+   "cargo": null,
+   "features": null,
+   "framePointers": true
+  }
+ },
+ "sweeps": {
+  "canary-graph": {
+   "sweep": "drift-mx71bqio-ffde",
+   "edit": "import",
+   "app": "drift-monolith",
+   "cpus": "0-23",
+   "points": [
+    0,
+    1,
+    10,
+    1000
+   ],
+   "modes": [
+    "warm",
+    "cold"
+   ],
+   "reps": 3,
+   "completed": true,
+   "mismatches": 0,
+   "attempts": 1,
+   "cells": [
+    {
+     "n": 0,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 22.339,
+      "min": 22.239,
+      "max": 22.439
+     },
+     "cores": {
+      "median": 16.48,
+      "min": 16.46,
+      "max": 16.59
+     },
+     "memPeakGiB": {
+      "median": 5.5,
+      "min": 5.49,
+      "max": 5.6
+     },
+     "turbopack": {
+      "median": 19.958,
+      "min": 19.854,
+      "max": 20.097
+     },
+     "graph": {
+      "median": 2.948,
+      "min": 2.896,
+      "max": 2.953
+     },
+     "entrypoints": {
+      "median": 14.506,
+      "min": 14.389,
+      "max": 14.561
+     },
+     "emit": {
+      "median": 4.59,
+      "min": 4.514,
+      "max": 4.793
+     },
+     "persistence": {
+      "median": 1.621,
+      "min": 1.611,
+      "max": 1.934
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 330.797,
+      "min": 327.194,
+      "max": 331.103,
+      "runs": [
+       331.1,
+       327.2,
+       330.8
+      ]
+     },
+     "turbopackRuns": [
+      19.958,
+      19.854,
+      20.097
+     ],
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "cold",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 18.434,
+      "min": 18.135,
+      "max": 18.835
+     },
+     "cores": {
+      "median": 18.18,
+      "min": 18.13,
+      "max": 18.22
+     },
+     "memPeakGiB": {
+      "median": 5.49,
+      "min": 5.45,
+      "max": 5.49
+     },
+     "turbopack": {
+      "median": 16.413,
+      "min": 16.138,
+      "max": 16.428
+     },
+     "graph": {
+      "median": 2.875,
+      "min": 2.827,
+      "max": 2.894
+     },
+     "entrypoints": {
+      "median": 13.47,
+      "min": 13.21,
+      "max": 13.487
+     },
+     "emit": {
+      "median": 2.105,
+      "min": 2.105,
+      "max": 2.119
+     },
+     "persistence": {
+      "median": 1.385,
+      "min": 1.372,
+      "max": 1.838
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 298.661,
+      "min": 292.582,
+      "max": 299.045,
+      "runs": [
+       298.7,
+       292.6,
+       299
+      ]
+     },
+     "turbopackRuns": [
+      16.428,
+      16.138,
+      16.413
+     ],
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 17.434,
+      "min": 17.333,
+      "max": 17.835
+     },
+     "cores": {
+      "median": 17.9,
+      "min": 17.87,
+      "max": 17.97
+     },
+     "memPeakGiB": {
+      "median": 5.46,
+      "min": 5.41,
+      "max": 5.49
+     },
+     "turbopack": {
+      "median": 15.317,
+      "min": 15.282,
+      "max": 15.381
+     },
+     "graph": {
+      "median": 2.909,
+      "min": 2.898,
+      "max": 2.965
+     },
+     "entrypoints": {
+      "median": 12.436,
+      "min": 12.386,
+      "max": 12.466
+     },
+     "emit": {
+      "median": 2.084,
+      "min": 2.07,
+      "max": 2.093
+     },
+     "persistence": {
+      "median": 1.403,
+      "min": 1.393,
+      "max": 1.828
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 274.174,
+      "min": 273.089,
+      "max": 276.397,
+      "runs": [
+       274.2,
+       273.1,
+       276.4
+      ]
+     },
+     "turbopackRuns": [
+      15.317,
+      15.282,
+      15.381
+     ],
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 5.023,
+      "min": 4.622,
+      "max": 5.126
+     },
+     "cores": {
+      "median": 3.35,
+      "min": 3.23,
+      "max": 3.41
+     },
+     "memPeakGiB": {
+      "median": 2.65,
+      "min": 2.63,
+      "max": 2.7
+     },
+     "turbopack": {
+      "median": 2.145,
+      "min": 2.121,
+      "max": 2.501
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.306,
+      "min": 0.304,
+      "max": 0.308
+     },
+     "persistence": {
+      "median": 0.201,
+      "min": 0.06,
+      "max": 0.332
+     },
+     "compaction": {
+      "median": 0.836,
+      "min": 0.834,
+      "max": 0.837
+     },
+     "turbopackCpuS": {
+      "median": 7.314,
+      "min": 7.105,
+      "max": 8.078,
+      "runs": [
+       7.3,
+       8.1,
+       7.1
+      ]
+     },
+     "turbopackRuns": [
+      2.145,
+      2.501,
+      2.121
+     ],
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "warm",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 4.826,
+      "min": 4.821,
+      "max": 5.524
+     },
+     "cores": {
+      "median": 3.4,
+      "min": 3.36,
+      "max": 3.42
+     },
+     "memPeakGiB": {
+      "median": 2.64,
+      "min": 2.6,
+      "max": 2.71
+     },
+     "turbopack": {
+      "median": 2.127,
+      "min": 2.111,
+      "max": 2.137
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.311,
+      "min": 0.31,
+      "max": 0.314
+     },
+     "persistence": {
+      "median": 0.371,
+      "min": 0.213,
+      "max": 0.941
+     },
+     "compaction": {
+      "median": 0.824,
+      "min": 0.804,
+      "max": 0.838
+     },
+     "turbopackCpuS": {
+      "median": 7.22,
+      "min": 7.147,
+      "max": 7.266,
+      "runs": [
+       7.1,
+       7.3,
+       7.2
+      ]
+     },
+     "turbopackRuns": [
+      2.127,
+      2.137,
+      2.111
+     ],
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 4.822,
+      "min": 4.622,
+      "max": 5.823
+     },
+     "cores": {
+      "median": 3.51,
+      "min": 3.44,
+      "max": 3.52
+     },
+     "memPeakGiB": {
+      "median": 2.6,
+      "min": 2.57,
+      "max": 2.65
+     },
+     "turbopack": {
+      "median": 2.079,
+      "min": 2.072,
+      "max": 2.091
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.311,
+      "min": 0.311,
+      "max": 0.311
+     },
+     "persistence": {
+      "median": 0.385,
+      "min": 0.259,
+      "max": 1.264
+     },
+     "compaction": {
+      "median": 0.82,
+      "min": 0.815,
+      "max": 0.848
+     },
+     "turbopackCpuS": {
+      "median": 7.273,
+      "min": 7.152,
+      "max": 7.36,
+      "runs": [
+       7.3,
+       7.2,
+       7.4
+      ]
+     },
+     "turbopackRuns": [
+      2.072,
+      2.079,
+      2.091
+     ],
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 22.439,
+      "min": 22.153,
+      "max": 22.539
+     },
+     "cores": {
+      "median": 16.44,
+      "min": 16.38,
+      "max": 16.49
+     },
+     "memPeakGiB": {
+      "median": 5.59,
+      "min": 5.53,
+      "max": 5.6
+     },
+     "turbopack": {
+      "median": 20.107,
+      "min": 19.895,
+      "max": 20.122
+     },
+     "graph": {
+      "median": 2.974,
+      "min": 2.883,
+      "max": 3.04
+     },
+     "entrypoints": {
+      "median": 14.504,
+      "min": 14.319,
+      "max": 14.581
+     },
+     "emit": {
+      "median": 4.582,
+      "min": 4.54,
+      "max": 4.728
+     },
+     "persistence": {
+      "median": 1.793,
+      "min": 1.451,
+      "max": 1.901
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 329.353,
+      "min": 328.069,
+      "max": 330.806,
+      "runs": [
+       328.1,
+       329.4,
+       330.8
+      ]
+     },
+     "turbopackRuns": [
+      19.895,
+      20.107,
+      20.122
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 18.335,
+      "min": 18.334,
+      "max": 18.536
+     },
+     "cores": {
+      "median": 18.18,
+      "min": 18.11,
+      "max": 18.21
+     },
+     "memPeakGiB": {
+      "median": 5.57,
+      "min": 5.56,
+      "max": 5.59
+     },
+     "turbopack": {
+      "median": 16.39,
+      "min": 16.175,
+      "max": 16.408
+     },
+     "graph": {
+      "median": 2.858,
+      "min": 2.824,
+      "max": 2.889
+     },
+     "entrypoints": {
+      "median": 13.421,
+      "min": 13.246,
+      "max": 13.447
+     },
+     "emit": {
+      "median": 2.101,
+      "min": 2.088,
+      "max": 2.121
+     },
+     "persistence": {
+      "median": 1.515,
+      "min": 1.32,
+      "max": 1.53
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 297.149,
+      "min": 294.062,
+      "max": 298.462,
+      "runs": [
+       294.1,
+       298.5,
+       297.1
+      ]
+     },
+     "turbopackRuns": [
+      16.175,
+      16.39,
+      16.408
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 17.734,
+      "min": 17.435,
+      "max": 17.735
+     },
+     "cores": {
+      "median": 17.96,
+      "min": 17.92,
+      "max": 18.04
+     },
+     "memPeakGiB": {
+      "median": 5.52,
+      "min": 5.51,
+      "max": 5.56
+     },
+     "turbopack": {
+      "median": 15.342,
+      "min": 15.339,
+      "max": 15.609
+     },
+     "graph": {
+      "median": 2.903,
+      "min": 2.896,
+      "max": 2.919
+     },
+     "entrypoints": {
+      "median": 12.443,
+      "min": 12.44,
+      "max": 12.691
+     },
+     "emit": {
+      "median": 2.084,
+      "min": 2.08,
+      "max": 2.093
+     },
+     "persistence": {
+      "median": 1.514,
+      "min": 1.42,
+      "max": 1.791
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 275.488,
+      "min": 274.929,
+      "max": 281.586,
+      "runs": [
+       281.6,
+       275.5,
+       274.9
+      ]
+     },
+     "turbopackRuns": [
+      15.609,
+      15.339,
+      15.342
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 13.233,
+      "min": 13.23,
+      "max": 13.531
+     },
+     "cores": {
+      "median": 7.59,
+      "min": 7.31,
+      "max": 7.62
+     },
+     "memPeakGiB": {
+      "median": 3.77,
+      "min": 3.77,
+      "max": 3.83
+     },
+     "turbopack": {
+      "median": 10.009,
+      "min": 9.676,
+      "max": 10.063
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.76,
+      "min": 0.755,
+      "max": 0.781
+     },
+     "persistence": {
+      "median": 0.825,
+      "min": 0.75,
+      "max": 0.831
+     },
+     "compaction": {
+      "median": 0.926,
+      "min": 0.908,
+      "max": 0.942
+     },
+     "turbopackCpuS": {
+      "median": 75.968,
+      "min": 70.732,
+      "max": 76.68,
+      "runs": [
+       76.7,
+       70.7,
+       76
+      ]
+     },
+     "turbopackRuns": [
+      10.063,
+      9.676,
+      10.009
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 10.327,
+      "min": 10.027,
+      "max": 10.328
+     },
+     "cores": {
+      "median": 6.68,
+      "min": 6.46,
+      "max": 8.66
+     },
+     "memPeakGiB": {
+      "median": 3.79,
+      "min": 3.66,
+      "max": 3.91
+     },
+     "turbopack": {
+      "median": 6.842,
+      "min": 6.755,
+      "max": 7.161
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.713,
+      "min": 0.618,
+      "max": 0.721
+     },
+     "persistence": {
+      "median": 0.656,
+      "min": 0.65,
+      "max": 0.825
+     },
+     "compaction": {
+      "median": 0.926,
+      "min": 0.916,
+      "max": 0.954
+     },
+     "turbopackCpuS": {
+      "median": 46.26,
+      "min": 45.705,
+      "max": 58.498,
+      "runs": [
+       46.3,
+       45.7,
+       58.5
+      ]
+     },
+     "turbopackRuns": [
+      7.161,
+      6.842,
+      6.755
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 10.727,
+      "min": 10.631,
+      "max": 10.828
+     },
+     "cores": {
+      "median": 5.97,
+      "min": 5.95,
+      "max": 5.99
+     },
+     "memPeakGiB": {
+      "median": 3.87,
+      "min": 3.81,
+      "max": 3.89
+     },
+     "turbopack": {
+      "median": 7.546,
+      "min": 7.515,
+      "max": 7.576
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.729,
+      "min": 0.726,
+      "max": 0.732
+     },
+     "persistence": {
+      "median": 0.627,
+      "min": 0.599,
+      "max": 0.627
+     },
+     "compaction": {
+      "median": 0.901,
+      "min": 0.894,
+      "max": 0.99
+     },
+     "turbopackCpuS": {
+      "median": 45.077,
+      "min": 44.865,
+      "max": 45.201,
+      "runs": [
+       45.2,
+       44.9,
+       45.1
+      ]
+     },
+     "turbopackRuns": [
+      7.546,
+      7.515,
+      7.576
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 22.554,
+      "min": 22.053,
+      "max": 22.838
+     },
+     "cores": {
+      "median": 16.56,
+      "min": 16.38,
+      "max": 16.62
+     },
+     "memPeakGiB": {
+      "median": 5.53,
+      "min": 5.53,
+      "max": 5.58
+     },
+     "turbopack": {
+      "median": 20.265,
+      "min": 19.879,
+      "max": 20.444
+     },
+     "graph": {
+      "median": 2.878,
+      "min": 2.872,
+      "max": 2.901
+     },
+     "entrypoints": {
+      "median": 14.532,
+      "min": 14.398,
+      "max": 14.564
+     },
+     "emit": {
+      "median": 4.738,
+      "min": 4.664,
+      "max": 4.826
+     },
+     "persistence": {
+      "median": 1.571,
+      "min": 1.458,
+      "max": 1.892
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 334.873,
+      "min": 330.389,
+      "max": 335.588,
+      "runs": [
+       335.6,
+       330.4,
+       334.9
+      ]
+     },
+     "turbopackRuns": [
+      20.265,
+      19.879,
+      20.444
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "cold",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 18.335,
+      "min": 18.235,
+      "max": 18.935
+     },
+     "cores": {
+      "median": 18.05,
+      "min": 17.91,
+      "max": 18.15
+     },
+     "memPeakGiB": {
+      "median": 5.48,
+      "min": 5.46,
+      "max": 5.53
+     },
+     "turbopack": {
+      "median": 16.311,
+      "min": 16.133,
+      "max": 16.638
+     },
+     "graph": {
+      "median": 2.851,
+      "min": 2.829,
+      "max": 2.852
+     },
+     "entrypoints": {
+      "median": 13.225,
+      "min": 13.197,
+      "max": 13.499
+     },
+     "emit": {
+      "median": 2.101,
+      "min": 2.082,
+      "max": 2.11
+     },
+     "persistence": {
+      "median": 1.436,
+      "min": 1.418,
+      "max": 1.624
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 292.814,
+      "min": 292.13,
+      "max": 300.316,
+      "runs": [
+       300.3,
+       292.1,
+       292.8
+      ]
+     },
+     "turbopackRuns": [
+      16.638,
+      16.311,
+      16.133
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 17.634,
+      "min": 17.233,
+      "max": 17.648
+     },
+     "cores": {
+      "median": 17.74,
+      "min": 17.67,
+      "max": 17.86
+     },
+     "memPeakGiB": {
+      "median": 5.44,
+      "min": 5.44,
+      "max": 5.5
+     },
+     "turbopack": {
+      "median": 15.535,
+      "min": 15.185,
+      "max": 15.625
+     },
+     "graph": {
+      "median": 2.899,
+      "min": 2.864,
+      "max": 2.909
+     },
+     "entrypoints": {
+      "median": 12.407,
+      "min": 12.287,
+      "max": 12.459
+     },
+     "emit": {
+      "median": 2.092,
+      "min": 2.085,
+      "max": 2.116
+     },
+     "persistence": {
+      "median": 1.419,
+      "min": 1.404,
+      "max": 1.497
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 275.591,
+      "min": 271.204,
+      "max": 276.094,
+      "runs": [
+       271.2,
+       275.6,
+       276.1
+      ]
+     },
+     "turbopackRuns": [
+      15.185,
+      15.535,
+      15.625
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 16.135,
+      "min": 16.133,
+      "max": 16.434
+     },
+     "cores": {
+      "median": 10.01,
+      "min": 10,
+      "max": 10.08
+     },
+     "memPeakGiB": {
+      "median": 4.37,
+      "min": 4.32,
+      "max": 4.37
+     },
+     "turbopack": {
+      "median": 12.792,
+      "min": 12.753,
+      "max": 13.273
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.011,
+      "min": 0.001,
+      "max": 0.011
+     },
+     "emit": {
+      "median": 2.38,
+      "min": 2.274,
+      "max": 2.574
+     },
+     "persistence": {
+      "median": 0.672,
+      "min": 0.667,
+      "max": 0.787
+     },
+     "compaction": {
+      "median": 0.935,
+      "min": 0.923,
+      "max": 0.963
+     },
+     "turbopackCpuS": {
+      "median": 128.943,
+      "min": 127.658,
+      "max": 132.73,
+      "runs": [
+       128.9,
+       127.7,
+       132.7
+      ]
+     },
+     "turbopackRuns": [
+      12.792,
+      12.753,
+      13.273
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 11.93,
+      "min": 10.828,
+      "max": 13.531
+     },
+     "cores": {
+      "median": 11.56,
+      "min": 9.32,
+      "max": 13.94
+     },
+     "memPeakGiB": {
+      "median": 4.25,
+      "min": 4.09,
+      "max": 4.35
+     },
+     "turbopack": {
+      "median": 7.78,
+      "min": 7.145,
+      "max": 10.21
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.011,
+      "min": 0.01,
+      "max": 0.022
+     },
+     "emit": {
+      "median": 0.738,
+      "min": 0.707,
+      "max": 0.748
+     },
+     "persistence": {
+      "median": 1.012,
+      "min": 0.617,
+      "max": 1.549
+     },
+     "compaction": {
+      "median": 0.919,
+      "min": 0.913,
+      "max": 0.953
+     },
+     "turbopackCpuS": {
+      "median": 89.937,
+      "min": 66.591,
+      "max": 142.327,
+      "runs": [
+       142.3,
+       66.6,
+       89.9
+      ]
+     },
+     "turbopackRuns": [
+      10.21,
+      7.145,
+      7.78
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 11.629,
+      "min": 11.33,
+      "max": 11.733
+     },
+     "cores": {
+      "median": 8.39,
+      "min": 8.28,
+      "max": 8.59
+     },
+     "memPeakGiB": {
+      "median": 4.1,
+      "min": 4.1,
+      "max": 4.13
+     },
+     "turbopack": {
+      "median": 7.979,
+      "min": 7.792,
+      "max": 8.091
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.011,
+      "min": 0.01,
+      "max": 0.022
+     },
+     "emit": {
+      "median": 0.712,
+      "min": 0.706,
+      "max": 0.722
+     },
+     "persistence": {
+      "median": 0.959,
+      "min": 0.719,
+      "max": 1.432
+     },
+     "compaction": {
+      "median": 0.929,
+      "min": 0.922,
+      "max": 0.954
+     },
+     "turbopackCpuS": {
+      "median": 66.944,
+      "min": 66.933,
+      "max": 66.993,
+      "runs": [
+       66.9,
+       67,
+       66.9
+      ]
+     },
+     "turbopackRuns": [
+      7.792,
+      8.091,
+      7.979
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 22.739,
+      "min": 22.453,
+      "max": 22.841
+     },
+     "cores": {
+      "median": 16.31,
+      "min": 16.2,
+      "max": 16.56
+     },
+     "memPeakGiB": {
+      "median": 5.59,
+      "min": 5.5,
+      "max": 5.68
+     },
+     "turbopack": {
+      "median": 20.247,
+      "min": 20.073,
+      "max": 20.642
+     },
+     "graph": {
+      "median": 2.97,
+      "min": 2.915,
+      "max": 3.017
+     },
+     "entrypoints": {
+      "median": 14.545,
+      "min": 14.541,
+      "max": 14.66
+     },
+     "emit": {
+      "median": 4.702,
+      "min": 4.693,
+      "max": 4.744
+     },
+     "persistence": {
+      "median": 1.718,
+      "min": 1.598,
+      "max": 1.82
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 332.409,
+      "min": 330.229,
+      "max": 334.4,
+      "runs": [
+       330.2,
+       332.4,
+       334.4
+      ]
+     },
+     "turbopackRuns": [
+      20.247,
+      20.073,
+      20.642
+     ],
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "cold",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 18.537,
+      "min": 18.435,
+      "max": 18.635
+     },
+     "cores": {
+      "median": 18.04,
+      "min": 18,
+      "max": 18.15
+     },
+     "memPeakGiB": {
+      "median": 5.53,
+      "min": 5.43,
+      "max": 5.56
+     },
+     "turbopack": {
+      "median": 16.306,
+      "min": 16.288,
+      "max": 16.452
+     },
+     "graph": {
+      "median": 2.801,
+      "min": 2.795,
+      "max": 2.845
+     },
+     "entrypoints": {
+      "median": 13.319,
+      "min": 13.22,
+      "max": 13.342
+     },
+     "emit": {
+      "median": 2.115,
+      "min": 2.099,
+      "max": 2.12
+     },
+     "persistence": {
+      "median": 1.594,
+      "min": 1.339,
+      "max": 1.72
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 295.627,
+      "min": 293.508,
+      "max": 296.794,
+      "runs": [
+       296.8,
+       293.5,
+       295.6
+      ]
+     },
+     "turbopackRuns": [
+      16.452,
+      16.306,
+      16.288
+     ],
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 17.835,
+      "min": 17.635,
+      "max": 18.535
+     },
+     "cores": {
+      "median": 17.71,
+      "min": 17.55,
+      "max": 18
+     },
+     "memPeakGiB": {
+      "median": 5.49,
+      "min": 5.44,
+      "max": 5.5
+     },
+     "turbopack": {
+      "median": 15.663,
+      "min": 15.472,
+      "max": 15.87
+     },
+     "graph": {
+      "median": 2.899,
+      "min": 2.852,
+      "max": 2.983
+     },
+     "entrypoints": {
+      "median": 12.539,
+      "min": 12.384,
+      "max": 12.714
+     },
+     "emit": {
+      "median": 2.116,
+      "min": 2.114,
+      "max": 2.12
+     },
+     "persistence": {
+      "median": 1.669,
+      "min": 1.385,
+      "max": 2.021
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 278.496,
+      "min": 274.886,
+      "max": 281.058,
+      "runs": [
+       278.5,
+       281.1,
+       274.9
+      ]
+     },
+     "turbopackRuns": [
+      15.472,
+      15.87,
+      15.663
+     ],
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 18.738,
+      "min": 18.538,
+      "max": 18.838
+     },
+     "cores": {
+      "median": 10.13,
+      "min": 10.11,
+      "max": 10.24
+     },
+     "memPeakGiB": {
+      "median": 4.81,
+      "min": 4.76,
+      "max": 4.81
+     },
+     "turbopack": {
+      "median": 14.978,
+      "min": 14.781,
+      "max": 15.112
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0,
+      "min": 0,
+      "max": 0.001
+     },
+     "emit": {
+      "median": 2.54,
+      "min": 2.482,
+      "max": 2.611
+     },
+     "persistence": {
+      "median": 0.897,
+      "min": 0.886,
+      "max": 1.107
+     },
+     "compaction": {
+      "median": 0.99,
+      "min": 0.971,
+      "max": 1.065
+     },
+     "turbopackCpuS": {
+      "median": 153.085,
+      "min": 149.436,
+      "max": 153.375,
+      "runs": [
+       153.4,
+       149.4,
+       153.1
+      ]
+     },
+     "turbopackRuns": [
+      14.978,
+      14.781,
+      15.112
+     ],
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "warm",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 12.938,
+      "min": 12.533,
+      "max": 13.13
+     },
+     "cores": {
+      "median": 10.48,
+      "min": 10.2,
+      "max": 10.56
+     },
+     "memPeakGiB": {
+      "median": 4.68,
+      "min": 4.67,
+      "max": 4.68
+     },
+     "turbopack": {
+      "median": 9.098,
+      "min": 8.967,
+      "max": 9.363
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.01,
+      "min": 0.01,
+      "max": 0.01
+     },
+     "emit": {
+      "median": 0.806,
+      "min": 0.806,
+      "max": 0.808
+     },
+     "persistence": {
+      "median": 1.116,
+      "min": 1.012,
+      "max": 1.17
+     },
+     "compaction": {
+      "median": 0.96,
+      "min": 0.947,
+      "max": 0.968
+     },
+     "turbopackCpuS": {
+      "median": 95.347,
+      "min": 94.692,
+      "max": 95.503,
+      "runs": [
+       94.7,
+       95.5,
+       95.3
+      ]
+     },
+     "turbopackRuns": [
+      8.967,
+      9.363,
+      9.098
+     ],
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 13.433,
+      "min": 13.135,
+      "max": 13.435
+     },
+     "cores": {
+      "median": 9.43,
+      "min": 9.31,
+      "max": 9.89
+     },
+     "memPeakGiB": {
+      "median": 4.69,
+      "min": 4.66,
+      "max": 4.69
+     },
+     "turbopack": {
+      "median": 9.94,
+      "min": 9.542,
+      "max": 9.96
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.01,
+      "min": 0.01,
+      "max": 0.011
+     },
+     "emit": {
+      "median": 0.839,
+      "min": 0.809,
+      "max": 0.843
+     },
+     "persistence": {
+      "median": 0.887,
+      "min": 0.823,
+      "max": 0.921
+     },
+     "compaction": {
+      "median": 0.97,
+      "min": 0.964,
+      "max": 0.979
+     },
+     "turbopackCpuS": {
+      "median": 93.734,
+      "min": 92.728,
+      "max": 94.37,
+      "runs": [
+       94.4,
+       92.7,
+       93.7
+      ]
+     },
+     "turbopackRuns": [
+      9.542,
+      9.96,
+      9.94
+     ],
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    }
+   ]
+  },
+  "canary-graph-96": {
+   "sweep": "drift-mx72hcz3-1795",
+   "edit": "import",
+   "app": "drift-monolith",
+   "cpus": "0-95",
+   "points": [
+    1
+   ],
+   "modes": [
+    "warm",
+    "cold"
+   ],
+   "reps": 3,
+   "completed": true,
+   "mismatches": 0,
+   "attempts": 1,
+   "cells": [
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 19.969,
+      "min": 19.868,
+      "max": 20.271
+     },
+     "cores": {
+      "median": 32.29,
+      "min": 31.65,
+      "max": 33.87
+     },
+     "memPeakGiB": {
+      "median": 6.39,
+      "min": 6.39,
+      "max": 6.43
+     },
+     "turbopack": {
+      "median": 18.233,
+      "min": 17.813,
+      "max": 18.723
+     },
+     "graph": {
+      "median": 2.337,
+      "min": 2.321,
+      "max": 2.347
+     },
+     "entrypoints": {
+      "median": 11.086,
+      "min": 10.977,
+      "max": 11.519
+     },
+     "emit": {
+      "median": 5.811,
+      "min": 5.691,
+      "max": 6.372
+     },
+     "persistence": {
+      "median": 0.932,
+      "min": 0.881,
+      "max": 1.454
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 592.583,
+      "min": 588.744,
+      "max": 603.326,
+      "runs": [
+       588.7,
+       592.6,
+       603.3
+      ]
+     },
+     "turbopackRuns": [
+      18.233,
+      18.723,
+      17.813
+     ],
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 15.564,
+      "min": 15.561,
+      "max": 16.46
+     },
+     "cores": {
+      "median": 36.71,
+      "min": 35.53,
+      "max": 41.73
+     },
+     "memPeakGiB": {
+      "median": 6.27,
+      "min": 6.23,
+      "max": 6.27
+     },
+     "turbopack": {
+      "median": 14.005,
+      "min": 13.731,
+      "max": 14.765
+     },
+     "graph": {
+      "median": 2.033,
+      "min": 1.97,
+      "max": 2.049
+     },
+     "entrypoints": {
+      "median": 9.811,
+      "min": 9.81,
+      "max": 10.024
+     },
+     "emit": {
+      "median": 3.311,
+      "min": 3.048,
+      "max": 3.856
+     },
+     "persistence": {
+      "median": 0.989,
+      "min": 0.845,
+      "max": 1.119
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 524.6,
+      "min": 514.124,
+      "max": 572.995,
+      "runs": [
+       573,
+       514.1,
+       524.6
+      ]
+     },
+     "turbopackRuns": [
+      13.731,
+      14.005,
+      14.765
+     ],
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 15.759,
+      "min": 15.461,
+      "max": 16.161
+     },
+     "cores": {
+      "median": 35.42,
+      "min": 34.12,
+      "max": 36.64
+     },
+     "memPeakGiB": {
+      "median": 6.29,
+      "min": 6.28,
+      "max": 6.31
+     },
+     "turbopack": {
+      "median": 13.937,
+      "min": 13.837,
+      "max": 14.493
+     },
+     "graph": {
+      "median": 2.29,
+      "min": 2.286,
+      "max": 2.308
+     },
+     "entrypoints": {
+      "median": 9.96,
+      "min": 9.834,
+      "max": 10.228
+     },
+     "emit": {
+      "median": 3.219,
+      "min": 3.039,
+      "max": 3.394
+     },
+     "persistence": {
+      "median": 0.993,
+      "min": 0.924,
+      "max": 1.078
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 494.501,
+      "min": 493.649,
+      "max": 506.988,
+      "runs": [
+       494.5,
+       493.6,
+       507
+      ]
+     },
+     "turbopackRuns": [
+      14.493,
+      13.937,
+      13.837
+     ],
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 14.041,
+      "min": 13.94,
+      "max": 14.14
+     },
+     "cores": {
+      "median": 8.8,
+      "min": 8.79,
+      "max": 9.07
+     },
+     "memPeakGiB": {
+      "median": 4.32,
+      "min": 4.28,
+      "max": 4.33
+     },
+     "turbopack": {
+      "median": 10.473,
+      "min": 10.367,
+      "max": 10.521
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.788,
+      "min": 0.787,
+      "max": 0.792
+     },
+     "persistence": {
+      "median": 0.545,
+      "min": 0.544,
+      "max": 0.675
+     },
+     "compaction": {
+      "median": 0.904,
+      "min": 0.896,
+      "max": 1.079
+     },
+     "turbopackCpuS": {
+      "median": 92.585,
+      "min": 92.058,
+      "max": 94.029,
+      "runs": [
+       94,
+       92.6,
+       92.1
+      ]
+     },
+     "turbopackRuns": [
+      10.367,
+      10.521,
+      10.473
+     ],
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 10.735,
+      "min": 10.336,
+      "max": 10.936
+     },
+     "cores": {
+      "median": 13.27,
+      "min": 12.11,
+      "max": 13.39
+     },
+     "memPeakGiB": {
+      "median": 4.49,
+      "min": 4.47,
+      "max": 4.54
+     },
+     "turbopack": {
+      "median": 7.444,
+      "min": 7.161,
+      "max": 7.646
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.71,
+      "min": 0.693,
+      "max": 0.711
+     },
+     "persistence": {
+      "median": 0.577,
+      "min": 0.573,
+      "max": 0.725
+     },
+     "compaction": {
+      "median": 0.94,
+      "min": 0.93,
+      "max": 0.946
+     },
+     "turbopackCpuS": {
+      "median": 95.886,
+      "min": 92.593,
+      "max": 98.782,
+      "runs": [
+       98.8,
+       92.6,
+       95.9
+      ]
+     },
+     "turbopackRuns": [
+      7.444,
+      7.646,
+      7.161
+     ],
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 11.738,
+      "min": 11.436,
+      "max": 12.037
+     },
+     "cores": {
+      "median": 7.19,
+      "min": 7.12,
+      "max": 7.53
+     },
+     "memPeakGiB": {
+      "median": 4.29,
+      "min": 4.26,
+      "max": 4.35
+     },
+     "turbopack": {
+      "median": 8.114,
+      "min": 7.799,
+      "max": 8.15
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.71,
+      "min": 0.705,
+      "max": 0.714
+     },
+     "persistence": {
+      "median": 0.58,
+      "min": 0.572,
+      "max": 0.791
+     },
+     "compaction": {
+      "median": 0.955,
+      "min": 0.955,
+      "max": 0.958
+     },
+     "turbopackCpuS": {
+      "median": 58.599,
+      "min": 57.772,
+      "max": 58.726,
+      "runs": [
+       57.8,
+       58.7,
+       58.6
+      ]
+     },
+     "turbopackRuns": [
+      8.114,
+      7.799,
+      8.15
+     ],
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    }
+   ]
+  },
+  "canary-ctl": {
+   "sweep": "drift-mx72xoia-b614",
+   "edit": "import",
+   "app": "drift-monolith",
+   "cpus": "0-23",
+   "points": [
+    1
+   ],
+   "modes": [
+    "warm",
+    "cold"
+   ],
+   "reps": 3,
+   "completed": true,
+   "mismatches": 0,
+   "attempts": 1,
+   "cells": [
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "gctl",
+     "reps": 3,
+     "wall": {
+      "median": 16.232,
+      "min": 15.933,
+      "max": 16.233
+     },
+     "cores": {
+      "median": 17.04,
+      "min": 17.03,
+      "max": 17.24
+     },
+     "memPeakGiB": {
+      "median": 5.49,
+      "min": 5.49,
+      "max": 5.54
+     },
+     "turbopack": {
+      "median": 13.816,
+      "min": 13.783,
+      "max": 14.23
+     },
+     "graph": {
+      "median": 2.82,
+      "min": 2.795,
+      "max": 2.822
+     },
+     "entrypoints": {
+      "median": 10.871,
+      "min": 10.842,
+      "max": 11.304
+     },
+     "emit": {
+      "median": 2.103,
+      "min": 2.093,
+      "max": 2.13
+     },
+     "persistence": {
+      "median": 1.499,
+      "min": 1.373,
+      "max": 1.744
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 235.286,
+      "min": 234.862,
+      "max": 245.325,
+      "runs": [
+       245.3,
+       235.3,
+       234.9
+      ]
+     },
+     "turbopackRuns": [
+      14.23,
+      13.816,
+      13.783
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 18.836,
+      "min": 18.535,
+      "max": 19.134
+     },
+     "cores": {
+      "median": 18.03,
+      "min": 17.84,
+      "max": 18.14
+     },
+     "memPeakGiB": {
+      "median": 5.52,
+      "min": 5.48,
+      "max": 5.56
+     },
+     "turbopack": {
+      "median": 16.493,
+      "min": 16.213,
+      "max": 16.687
+     },
+     "graph": {
+      "median": 2.917,
+      "min": 2.868,
+      "max": 2.936
+     },
+     "entrypoints": {
+      "median": 13.293,
+      "min": 13.291,
+      "max": 13.576
+     },
+     "emit": {
+      "median": 2.096,
+      "min": 2.093,
+      "max": 2.156
+     },
+     "persistence": {
+      "median": 1.703,
+      "min": 1.674,
+      "max": 1.78
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 294.235,
+      "min": 294.104,
+      "max": 300.867,
+      "runs": [
+       300.9,
+       294.2,
+       294.1
+      ]
+     },
+     "turbopackRuns": [
+      16.687,
+      16.493,
+      16.213
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "uctl",
+     "reps": 3,
+     "wall": {
+      "median": 16.434,
+      "min": 16.433,
+      "max": 17.132
+     },
+     "cores": {
+      "median": 17.14,
+      "min": 17.14,
+      "max": 17.35
+     },
+     "memPeakGiB": {
+      "median": 5.43,
+      "min": 5.41,
+      "max": 5.56
+     },
+     "turbopack": {
+      "median": 14.554,
+      "min": 14.192,
+      "max": 14.665
+     },
+     "graph": {
+      "median": 2.945,
+      "min": 2.914,
+      "max": 3.007
+     },
+     "entrypoints": {
+      "median": 11.431,
+      "min": 11.088,
+      "max": 11.572
+     },
+     "emit": {
+      "median": 2.119,
+      "min": 2.102,
+      "max": 2.13
+     },
+     "persistence": {
+      "median": 1.652,
+      "min": 1.282,
+      "max": 1.803
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 251.358,
+      "min": 243.251,
+      "max": 252.512,
+      "runs": [
+       251.4,
+       252.5,
+       243.3
+      ]
+     },
+     "turbopackRuns": [
+      14.665,
+      14.554,
+      14.192
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 17.736,
+      "min": 17.733,
+      "max": 17.834
+     },
+     "cores": {
+      "median": 18.01,
+      "min": 17.99,
+      "max": 18.02
+     },
+     "memPeakGiB": {
+      "median": 5.57,
+      "min": 5.46,
+      "max": 5.58
+     },
+     "turbopack": {
+      "median": 15.549,
+      "min": 15.54,
+      "max": 15.582
+     },
+     "graph": {
+      "median": 2.92,
+      "min": 2.902,
+      "max": 2.929
+     },
+     "entrypoints": {
+      "median": 12.632,
+      "min": 12.58,
+      "max": 12.642
+     },
+     "emit": {
+      "median": 2.115,
+      "min": 2.081,
+      "max": 2.117
+     },
+     "persistence": {
+      "median": 1.552,
+      "min": 1.466,
+      "max": 1.677
+     },
+     "compaction": null,
+     "turbopackCpuS": {
+      "median": 280.193,
+      "min": 279.565,
+      "max": 280.632,
+      "runs": [
+       280.6,
+       280.2,
+       279.6
+      ]
+     },
+     "turbopackRuns": [
+      15.582,
+      15.549,
+      15.54
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "gctl",
+     "reps": 3,
+     "wall": {
+      "median": 10.328,
+      "min": 10.028,
+      "max": 10.727
+     },
+     "cores": {
+      "median": 7.68,
+      "min": 6.78,
+      "max": 8.43
+     },
+     "memPeakGiB": {
+      "median": 3.97,
+      "min": 3.64,
+      "max": 3.98
+     },
+     "turbopack": {
+      "median": 6.872,
+      "min": 6.814,
+      "max": 7.254
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.622,
+      "min": 0.622,
+      "max": 0.625
+     },
+     "persistence": {
+      "median": 0.799,
+      "min": 0.658,
+      "max": 0.8
+     },
+     "compaction": {
+      "median": 0.919,
+      "min": 0.902,
+      "max": 0.958
+     },
+     "turbopackCpuS": {
+      "median": 55.711,
+      "min": 46.592,
+      "max": 57.442,
+      "runs": [
+       55.7,
+       57.4,
+       46.6
+      ]
+     },
+     "turbopackRuns": [
+      7.254,
+      6.814,
+      6.872
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "graph",
+     "reps": 3,
+     "wall": {
+      "median": 10.828,
+      "min": 10.643,
+      "max": 11.829
+     },
+     "cores": {
+      "median": 8.02,
+      "min": 7.86,
+      "max": 9.41
+     },
+     "memPeakGiB": {
+      "median": 3.83,
+      "min": 3.81,
+      "max": 3.83
+     },
+     "turbopack": {
+      "median": 7.389,
+      "min": 7.371,
+      "max": 7.626
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.7,
+      "min": 0.619,
+      "max": 0.707
+     },
+     "persistence": {
+      "median": 0.612,
+      "min": 0.596,
+      "max": 1.765
+     },
+     "compaction": {
+      "median": 0.956,
+      "min": 0.953,
+      "max": 0.967
+     },
+     "turbopackCpuS": {
+      "median": 59.94,
+      "min": 59.115,
+      "max": 69.53,
+      "runs": [
+       69.5,
+       59.9,
+       59.1
+      ]
+     },
+     "turbopackRuns": [
+      7.389,
+      7.626,
+      7.371
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "uctl",
+     "reps": 3,
+     "wall": {
+      "median": 10.629,
+      "min": 10.628,
+      "max": 11.029
+     },
+     "cores": {
+      "median": 6.24,
+      "min": 5.8,
+      "max": 6.34
+     },
+     "memPeakGiB": {
+      "median": 3.83,
+      "min": 3.66,
+      "max": 3.83
+     },
+     "turbopack": {
+      "median": 7.309,
+      "min": 7.246,
+      "max": 7.931
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.724,
+      "min": 0.712,
+      "max": 0.734
+     },
+     "persistence": {
+      "median": 0.772,
+      "min": 0.627,
+      "max": 0.817
+     },
+     "compaction": {
+      "median": 0.955,
+      "min": 0.933,
+      "max": 0.966
+     },
+     "turbopackCpuS": {
+      "median": 45.94,
+      "min": 45.608,
+      "max": 46,
+      "runs": [
+       45.6,
+       45.9,
+       46
+      ]
+     },
+     "turbopackRuns": [
+      7.309,
+      7.246,
+      7.931
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 11.332,
+      "min": 11.328,
+      "max": 11.428
+     },
+     "cores": {
+      "median": 5.67,
+      "min": 5.65,
+      "max": 5.71
+     },
+     "memPeakGiB": {
+      "median": 3.74,
+      "min": 3.66,
+      "max": 3.75
+     },
+     "turbopack": {
+      "median": 8.085,
+      "min": 8.067,
+      "max": 8.092
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.718,
+      "min": 0.712,
+      "max": 0.723
+     },
+     "persistence": {
+      "median": 0.743,
+      "min": 0.603,
+      "max": 0.762
+     },
+     "compaction": {
+      "median": 0.929,
+      "min": 0.909,
+      "max": 1.156
+     },
+     "turbopackCpuS": {
+      "median": 45.882,
+      "min": 45.68,
+      "max": 46.063,
+      "runs": [
+       45.9,
+       45.7,
+       46.1
+      ]
+     },
+     "turbopackRuns": [
+      8.092,
+      8.085,
+      8.067
+     ],
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    }
+   ]
+  },
+  "canary-graph-n10": {
+   "sweep": "drift-mx74fhon-90fe",
+   "edit": "import",
+   "app": "drift-monolith",
+   "cpus": "0-23",
+   "points": [
+    10
+   ],
+   "modes": [
+    "warm"
+   ],
+   "reps": 8,
+   "completed": true,
+   "mismatches": 0,
+   "attempts": 1,
+   "cells": [
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "gctl",
+     "reps": 8,
+     "wall": {
+      "median": 11.479,
+      "min": 10.828,
+      "max": 11.729
+     },
+     "cores": {
+      "median": 9.695,
+      "min": 9.09,
+      "max": 10.68
+     },
+     "memPeakGiB": {
+      "median": 4.275,
+      "min": 4.09,
+      "max": 4.29
+     },
+     "turbopack": {
+      "median": 7.784,
+      "min": 7.431,
+      "max": 8.077
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.01,
+      "min": 0.01,
+      "max": 0.023
+     },
+     "emit": {
+      "median": 0.704,
+      "min": 0.7,
+      "max": 0.75
+     },
+     "persistence": {
+      "median": 0.867,
+      "min": 0.698,
+      "max": 1.196
+     },
+     "compaction": {
+      "median": 0.929,
+      "min": 0.923,
+      "max": 0.932
+     },
+     "turbopackCpuS": {
+      "median": 76.733,
+      "min": 67.771,
+      "max": 82.599,
+      "runs": [
+       67.8,
+       76.1,
+       77.7,
+       76.8,
+       81.6,
+       82.6,
+       68,
+       76.6
+      ]
+     },
+     "turbopackRuns": [
+      7.431,
+      7.892,
+      8.077,
+      7.714,
+      7.834,
+      7.734,
+      7.481,
+      7.86
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "graph",
+     "reps": 8,
+     "wall": {
+      "median": 11.378,
+      "min": 10.728,
+      "max": 11.828
+     },
+     "cores": {
+      "median": 10.175,
+      "min": 9.24,
+      "max": 11.43
+     },
+     "memPeakGiB": {
+      "median": 4.295,
+      "min": 4.11,
+      "max": 4.32
+     },
+     "turbopack": {
+      "median": 7.912,
+      "min": 7.301,
+      "max": 8.217
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.017,
+      "min": 0.01,
+      "max": 0.023
+     },
+     "emit": {
+      "median": 0.713,
+      "min": 0.691,
+      "max": 0.754
+     },
+     "persistence": {
+      "median": 0.772,
+      "min": 0.596,
+      "max": 1.276
+     },
+     "compaction": {
+      "median": 0.933,
+      "min": 0.928,
+      "max": 0.937
+     },
+     "turbopackCpuS": {
+      "median": 81.638,
+      "min": 67.68,
+      "max": 91.373,
+      "runs": [
+       68,
+       90.5,
+       67.7,
+       91.4,
+       91,
+       82.4,
+       80.8,
+       67.8
+      ]
+     },
+     "turbopackRuns": [
+      7.359,
+      7.92,
+      7.301,
+      8.217,
+      8.1,
+      8.145,
+      7.903,
+      7.309
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "uctl",
+     "reps": 8,
+     "wall": {
+      "median": 11.68,
+      "min": 11.228,
+      "max": 12.03
+     },
+     "cores": {
+      "median": 8.3,
+      "min": 8.11,
+      "max": 8.5
+     },
+     "memPeakGiB": {
+      "median": 4.14,
+      "min": 4.12,
+      "max": 4.35
+     },
+     "turbopack": {
+      "median": 8.261,
+      "min": 8.045,
+      "max": 8.312
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.01,
+      "min": 0.01,
+      "max": 0.023
+     },
+     "emit": {
+      "median": 0.705,
+      "min": 0.692,
+      "max": 0.714
+     },
+     "persistence": {
+      "median": 0.74,
+      "min": 0.589,
+      "max": 0.98
+     },
+     "compaction": {
+      "median": 0.937,
+      "min": 0.931,
+      "max": 0.941
+     },
+     "turbopackCpuS": {
+      "median": 68.155,
+      "min": 67.076,
+      "max": 70.584,
+      "runs": [
+       68.1,
+       67.1,
+       68.2,
+       67.2,
+       67.3,
+       69.3,
+       70.6,
+       68.8
+      ]
+     },
+     "turbopackRuns": [
+      8.045,
+      8.2,
+      8.253,
+      8.27,
+      8.3,
+      8.312,
+      8.304,
+      8.221
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 8,
+     "wall": {
+      "median": 11.579,
+      "min": 11.328,
+      "max": 11.829
+     },
+     "cores": {
+      "median": 8.43,
+      "min": 8.35,
+      "max": 8.53
+     },
+     "memPeakGiB": {
+      "median": 4.155,
+      "min": 4.13,
+      "max": 4.19
+     },
+     "turbopack": {
+      "median": 7.965,
+      "min": 7.885,
+      "max": 8.034
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.023,
+      "min": 0.01,
+      "max": 0.024
+     },
+     "emit": {
+      "median": 0.713,
+      "min": 0.699,
+      "max": 0.744
+     },
+     "persistence": {
+      "median": 0.82,
+      "min": 0.656,
+      "max": 1.109
+     },
+     "compaction": {
+      "median": 0.938,
+      "min": 0.935,
+      "max": 1.111
+     },
+     "turbopackCpuS": {
+      "median": 67.299,
+      "min": 66.751,
+      "max": 67.496,
+      "runs": [
+       67.3,
+       67.4,
+       67.5,
+       66.8,
+       67.4,
+       67.2,
+       67.1,
+       67.3
+      ]
+     },
+     "turbopackRuns": [
+      8.026,
+      7.993,
+      7.95,
+      7.956,
+      7.953,
+      7.974,
+      8.034,
+      7.885
+     ],
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    }
+   ]
+  }
+ },
+ "profiles": {
+  "union-fp": {
+   "build": "warm, import edit of 1 module(s), cpus 0-23",
+   "wall": 11.527,
+   "turbopack": {
+    "s": 8.028,
+    "at": 1.525,
+    "cores": 5.92,
+    "sysShare": 0.132
+   },
+   "emit": {
+    "s": 0.642,
+    "at": 8.161,
+    "cores": 2.23,
+    "sysShare": 0.09
+   },
+   "cpuS": 46.53,
+   "coresBusy": 5.8,
+   "phases": {
+    "next-build": {
+     "wallS": 11.098,
+     "cpuS": 58.74,
+     "cores": 5.29,
+     "atS": -1.299
+    },
+    "run-turbopack": {
+     "wallS": 8.028,
+     "cpuS": 46.53,
+     "cores": 5.8,
+     "atS": 0
+    },
+    "turbopack-emit": {
+     "wallS": 0.642,
+     "cpuS": 1.45,
+     "cores": 2.25,
+     "atS": 6.636
+    },
+    "turbopack-persistence": {
+     "wallS": 0.663,
+     "cpuS": 2.56,
+     "cores": 3.86,
+     "atS": 8.038
+    },
+    "turbopack-compaction": {
+     "wallS": 1.089,
+     "cpuS": 7.95,
+     "cores": 7.3,
+     "atS": 8.702
+    }
+   },
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 1.07,
+     "threads": 1,
+     "fromS": 1.57,
+     "toS": 2.68,
+     "spanS": 1.11,
+     "ownCoresInSpan": 0.94,
+     "buildCoresInSpan": 5.76
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.53,
+     "threads": 7,
+     "fromS": 0.88,
+     "toS": 3.06,
+     "spanS": 2.18,
+     "ownCoresInSpan": 0.24,
+     "buildCoresInSpan": 5.78
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 9.36,
+     "threads": 28,
+     "fromS": 1.85,
+     "toS": 4.37,
+     "spanS": 2.52,
+     "ownCoresInSpan": 3.64,
+     "buildCoresInSpan": 8.1
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 4.11,
+     "threads": 26,
+     "fromS": 3.52,
+     "toS": 4.38,
+     "spanS": 0.86,
+     "ownCoresInSpan": 4.7,
+     "buildCoresInSpan": 7.14
+    },
+    {
+     "name": "module batches",
+     "cpuS": 1.42,
+     "threads": 26,
+     "fromS": 2.78,
+     "toS": 3.87,
+     "spanS": 1.09,
+     "ownCoresInSpan": 1.28,
+     "buildCoresInSpan": 12.45
+    },
+    {
+     "name": "async module info",
+     "cpuS": 0.16,
+     "threads": 27,
+     "fromS": 1.85,
+     "toS": 5.64,
+     "spanS": 3.79,
+     "ownCoresInSpan": 0.04,
+     "buildCoresInSpan": 8.18
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.05,
+     "threads": 1,
+     "fromS": 3.24,
+     "toS": 3.29,
+     "spanS": 0.05,
+     "ownCoresInSpan": 1,
+     "buildCoresInSpan": 23.54
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 4.24,
+     "threads": 24,
+     "fromS": 5.43,
+     "toS": 5.65,
+     "spanS": 0.21,
+     "ownCoresInSpan": 19.4,
+     "buildCoresInSpan": 22.93
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 8.6,
+     "threads": 28,
+     "fromS": 2.76,
+     "toS": 3.85,
+     "spanS": 1.08,
+     "ownCoresInSpan": 7.77,
+     "buildCoresInSpan": 12.28
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 11.46,
+     "threads": 36,
+     "fromS": 0.61,
+     "toS": 7.25,
+     "spanS": 6.63,
+     "ownCoresInSpan": 1.69,
+     "buildCoresInSpan": 6.4
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 12.29,
+     "threads": 32,
+     "fromS": 0.62,
+     "toS": 6.58,
+     "spanS": 5.96,
+     "ownCoresInSpan": 2.02,
+     "buildCoresInSpan": 6.85
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 4.47,
+     "threads": 28,
+     "fromS": 1.04,
+     "toS": 4.38,
+     "spanS": 3.34,
+     "ownCoresInSpan": 1.31,
+     "buildCoresInSpan": 7.32
+    },
+    {
+     "name": "code generation",
+     "cpuS": 0.64,
+     "threads": 26,
+     "fromS": 0.94,
+     "toS": 5.34,
+     "spanS": 4.4,
+     "ownCoresInSpan": 0.14,
+     "buildCoresInSpan": 6.76
+    },
+    {
+     "name": "minify",
+     "cpuS": 0.61,
+     "threads": 24,
+     "fromS": 5.11,
+     "toS": 5.34,
+     "spanS": 0.23,
+     "ownCoresInSpan": 2.61,
+     "buildCoresInSpan": 18.03
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 0.1,
+     "threads": 23,
+     "fromS": 0.88,
+     "toS": 5.33,
+     "spanS": 4.45,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 6.69
+    },
+    {
+     "name": "resolve",
+     "cpuS": 0.13,
+     "threads": 26,
+     "fromS": 0.88,
+     "toS": 5.84,
+     "spanS": 4.96,
+     "ownCoresInSpan": 0.03,
+     "buildCoresInSpan": 7.52
+    },
+    {
+     "name": "source maps",
+     "cpuS": 0.06,
+     "threads": 22,
+     "fromS": 0.94,
+     "toS": 5.34,
+     "spanS": 4.4,
+     "ownCoresInSpan": 0.01,
+     "buildCoresInSpan": 6.76
+    },
+    {
+     "name": "hashing",
+     "cpuS": 0.12,
+     "threads": 24,
+     "fromS": 0.81,
+     "toS": 6.51,
+     "spanS": 5.7,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 6.86
+    }
+   ],
+   "byTaskFunction": [
+    {
+     "name": "(none)",
+     "cpuS": 21.06,
+     "share": 0.453
+    },
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 4.1,
+     "share": 0.088
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 1.75,
+     "share": 0.038
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 1.39,
+     "share": 0.03
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 1.3,
+     "share": 0.028
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<<next_api::project::Project>::project_feature_usage",
+     "cpuS": 1.22,
+     "share": 0.026
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::Pass, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 1.12,
+     "share": 0.024
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 1.07,
+     "share": 0.023
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, next_api::nft::traced_modules_for_entries",
+     "cpuS": 1,
+     "share": 0.021
+    },
+    {
+     "name": "<futures_util::stream::futures_ordered::OrderWrapper<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 0.98,
+     "share": 0.021
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 0.86,
+     "share": 0.018
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 0.8,
+     "share": 0.017
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+     "cpuS": 0.78,
+     "share": 0.017
+    },
+    {
+     "name": "<<turbopack_browser::ecmascript::content::EcmascriptBrowserChunkContent>::code",
+     "cpuS": 0.74,
+     "share": 0.016
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 0.61,
+     "share": 0.013
+    },
+    {
+     "name": "<turbopack_core::chunk::chunking::chunk_items_with_info",
+     "cpuS": 0.58,
+     "share": 0.012
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.49,
+     "share": 0.011
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<(), core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ClientReferencesGraph>::get_client_references_for_endpoint",
+     "cpuS": 0.45,
+     "share": 0.01
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 0.44,
+     "share": 0.01
+    },
+    {
+     "name": "<turbopack_core::reference::all_assets_from_entries",
+     "cpuS": 0.34,
+     "share": 0.007
+    }
+   ],
+   "byLeaf": [
+    {
+     "name": "[unknown]",
+     "cpuS": 7.17,
+     "share": 0.154
+    },
+    {
+     "name": "ZSTD_decompressSequences_default.constprop.0",
+     "cpuS": 3.04,
+     "share": 0.065
+    },
+    {
+     "name": "<dashmap::DashMap<turbo_tasks::id::TaskId, alloc::boxed::Box<turbo_tasks_backend::backend::storage_schema::TaskStorage>, core::hash::BuildHasherDefault<rustc_hash::FxHasher>>>::_entry",
+     "cpuS": 2.45,
+     "share": 0.053
+    },
+    {
+     "name": "<hashbrown::map::HashMap<turbopack_core::module_graph::GraphNodeIndex, (), rustc_hash::FxBuildHasher>>::contains_key::<turbopack_core::module_graph::GraphNodeIndex>",
+     "cpuS": 1.49,
+     "share": 0.032
+    },
+    {
+     "name": "__aarch64_cas8_acq",
+     "cpuS": 1.19,
+     "share": 0.026
+    },
+    {
+     "name": "HUF_decompress4X1_usingDTable_internal_fast_c_loop",
+     "cpuS": 0.93,
+     "share": 0.02
+    },
+    {
+     "name": "<dashmap::util::RwLockWriteGuardDetached<dashmap::lock::RawRwLock> as core::ops::drop::Drop>::drop",
+     "cpuS": 0.86,
+     "share": 0.018
+    },
+    {
+     "name": "__aarch64_ldadd8_rel",
+     "cpuS": 0.74,
+     "share": 0.016
+    },
+    {
+     "name": "<hashbrown::map::HashMap<turbopack_core::module_graph::GraphNodeIndex, (), rustc_hash::FxBuildHasher>>::insert",
+     "cpuS": 0.72,
+     "share": 0.015
+    },
+    {
+     "name": "__aarch64_ldadd8_relax",
+     "cpuS": 0.71,
+     "share": 0.015
+    },
+    {
+     "name": "<turbo_tasks_backend::backend::operation::ExecuteContext>::open_task",
+     "cpuS": 0.67,
+     "share": 0.014
+    },
+    {
+     "name": "mi_umalloc_small",
+     "cpuS": 0.66,
+     "share": 0.014
+    },
+    {
+     "name": "__aarch64_cas8_rel",
+     "cpuS": 0.65,
+     "share": 0.014
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, turbopack_core::module_graph::merged_modules::compute_merged_modules::{closure#0}::{closure#0}::{closure#8}::{closure#0}, turbopack_core::module_graph::merged_modules::compute_merged_modules::{closure#0}::{closure#0}::{closure#8}::{closure#1}>",
+     "cpuS": 0.64,
+     "share": 0.014
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint_turbo_tasks_function_inline::{closure#0}::{closure#0}::{closure#0}, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint_turbo_tasks_function_inline::{closure#0}::{closure#0}::{closure#1}>",
+     "cpuS": 0.58,
+     "share": 0.012
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 4.4,
+     "toS": 5.1,
+     "wallS": 0.7,
+     "cores": 0.92,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.64,
+       "share": 1
+      }
+     ]
+    },
+    {
+     "fromS": 5.75,
+     "toS": 6.45,
+     "wallS": 0.7,
+     "cores": 1,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.7,
+       "share": 1
+      }
+     ]
+    },
+    {
+     "fromS": 0,
+     "toS": 0.6,
+     "wallS": 0.6,
+     "cores": 0.2,
+     "top": [
+      {
+       "name": "<<next_api::project::ProjectContainer>::project",
+       "cpuS": 0.08,
+       "share": 0.69
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.04,
+       "share": 0.31
+      }
+     ]
+    },
+    {
+     "fromS": 2.1,
+     "toS": 2.7,
+     "wallS": 0.6,
+     "cores": 1.09,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 0.57,
+       "share": 0.88
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+       "cpuS": 0.05,
+       "share": 0.08
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.03,
+       "share": 0.05
+      },
+      {
+       "name": "<<turbopack_core::output::OutputAssetsWithReferenced>::expand_all_assets",
+       "cpuS": 0,
+       "share": 0
+      }
+     ]
+    },
+    {
+     "fromS": 6.65,
+     "toS": 7.1,
+     "wallS": 0.45,
+     "cores": 1.14,
+     "top": [
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 0.31,
+       "share": 0.6
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.08,
+       "share": 0.16
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.08,
+       "share": 0.15
+      },
+      {
+       "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::emit::emit_assets",
+       "cpuS": 0.02,
+       "share": 0.04
+      }
+     ]
+    },
+    {
+     "fromS": 3.9,
+     "toS": 4.25,
+     "wallS": 0.35,
+     "cores": 1,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 0.35,
+       "share": 1
+      }
+     ]
+    }
+   ],
+   "serialTotalS": 3.4,
+   "timelineBucketS": 0.05,
+   "timeline": [
+    0.8,
+    0.1,
+    0.2,
+    0.1,
+    0.2,
+    0.2,
+    0.2,
+    0.1,
+    0.1,
+    0.1,
+    0.3,
+    0.1,
+    3.5,
+    2.2,
+    5.6,
+    3.7,
+    6.6,
+    2.2,
+    2.9,
+    2.5,
+    5.4,
+    6.9,
+    6.4,
+    6.4,
+    6.6,
+    3.2,
+    5.9,
+    1.9,
+    1,
+    1.3,
+    3,
+    2.5,
+    3,
+    2.8,
+    2.8,
+    7.2,
+    15,
+    21.7,
+    20.3,
+    16.2,
+    6.6,
+    17.8,
+    2,
+    1.2,
+    1,
+    0.9,
+    0.9,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1.2,
+    3.6,
+    4.2,
+    5.8,
+    2,
+    4.9,
+    20.9,
+    23.1,
+    23.7,
+    24,
+    23.8,
+    23.9,
+    19.6,
+    2.1,
+    1.4,
+    2.1,
+    6.4,
+    2,
+    22.8,
+    19.9,
+    14.3,
+    2,
+    2,
+    16.9,
+    7.2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    6.6,
+    14.4,
+    10.7,
+    0.8,
+    0.6,
+    0.7,
+    0.7,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    11.4,
+    10,
+    23.4,
+    22,
+    20.2,
+    11.2,
+    10,
+    23,
+    23.1,
+    22.8,
+    23,
+    15.5,
+    15.8,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    13.1,
+    10.1,
+    15.6,
+    2.6,
+    2,
+    1.2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2.6,
+    6.7,
+    6.4,
+    3.7,
+    3.7,
+    3.5,
+    3.9,
+    4.3,
+    5.6,
+    5.7,
+    6.2,
+    7.6,
+    7.7,
+    7.7,
+    7.7,
+    7.8,
+    2.1,
+    1.1,
+    0.6
+   ]
+  },
+  "graph-fp": {
+   "build": "warm, import edit of 1 module(s), cpus 0-23",
+   "wall": 10.829,
+   "turbopack": {
+    "s": 7.59,
+    "at": 1.532,
+    "cores": 6.21,
+    "sysShare": 0.145
+   },
+   "emit": {
+    "s": 0.635,
+    "at": 7.549,
+    "cores": 2.17,
+    "sysShare": 0.086
+   },
+   "cpuS": 46.56,
+   "coresBusy": 6.13,
+   "phases": {
+    "next-build": {
+     "wallS": 10.467,
+     "cpuS": 58.39,
+     "cores": 5.58,
+     "atS": -1.302
+    },
+    "run-turbopack": {
+     "wallS": 7.59,
+     "cpuS": 46.56,
+     "cores": 6.13,
+     "atS": 0
+    },
+    "turbopack-emit": {
+     "wallS": 0.635,
+     "cpuS": 1.37,
+     "cores": 2.16,
+     "atS": 6.017
+    },
+    "turbopack-persistence": {
+     "wallS": 0.623,
+     "cpuS": 2.54,
+     "cores": 4.07,
+     "atS": 7.601
+    },
+    "turbopack-compaction": {
+     "wallS": 0.934,
+     "cpuS": 7.57,
+     "cores": 8.11,
+     "atS": 8.224
+    }
+   },
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 0.09,
+     "threads": 11,
+     "fromS": 1.7,
+     "toS": 2.05,
+     "spanS": 0.36,
+     "ownCoresInSpan": 0.23,
+     "buildCoresInSpan": 13.32
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.65,
+     "threads": 9,
+     "fromS": 1.04,
+     "toS": 2.48,
+     "spanS": 1.44,
+     "ownCoresInSpan": 0.44,
+     "buildCoresInSpan": 8.29
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 9.47,
+     "threads": 27,
+     "fromS": 1.93,
+     "toS": 3.8,
+     "spanS": 1.87,
+     "ownCoresInSpan": 4.96,
+     "buildCoresInSpan": 10.51
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 4.24,
+     "threads": 26,
+     "fromS": 2.91,
+     "toS": 3.8,
+     "spanS": 0.89,
+     "ownCoresInSpan": 4.68,
+     "buildCoresInSpan": 7.05
+    },
+    {
+     "name": "module batches",
+     "cpuS": 1.52,
+     "threads": 25,
+     "fromS": 2.14,
+     "toS": 3.27,
+     "spanS": 1.12,
+     "ownCoresInSpan": 1.33,
+     "buildCoresInSpan": 12.57
+    },
+    {
+     "name": "async module info",
+     "cpuS": 0.16,
+     "threads": 26,
+     "fromS": 1.92,
+     "toS": 5,
+     "spanS": 3.09,
+     "ownCoresInSpan": 0.05,
+     "buildCoresInSpan": 9.79
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.05,
+     "threads": 1,
+     "fromS": 2.66,
+     "toS": 2.71,
+     "spanS": 0.05,
+     "ownCoresInSpan": 1,
+     "buildCoresInSpan": 23.71
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 4.2,
+     "threads": 24,
+     "fromS": 4.8,
+     "toS": 5.01,
+     "spanS": 0.21,
+     "ownCoresInSpan": 19.3,
+     "buildCoresInSpan": 23.03
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 8.78,
+     "threads": 26,
+     "fromS": 2.12,
+     "toS": 3.25,
+     "spanS": 1.13,
+     "ownCoresInSpan": 7.64,
+     "buildCoresInSpan": 12.4
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 11.22,
+     "threads": 49,
+     "fromS": 0.58,
+     "toS": 6.62,
+     "spanS": 6.04,
+     "ownCoresInSpan": 1.82,
+     "buildCoresInSpan": 6.94
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 11.67,
+     "threads": 31,
+     "fromS": 0.74,
+     "toS": 5.96,
+     "spanS": 5.22,
+     "ownCoresInSpan": 2.19,
+     "buildCoresInSpan": 7.74
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 3.46,
+     "threads": 27,
+     "fromS": 1.2,
+     "toS": 3.8,
+     "spanS": 2.6,
+     "ownCoresInSpan": 1.3,
+     "buildCoresInSpan": 9.2
+    },
+    {
+     "name": "code generation",
+     "cpuS": 0.63,
+     "threads": 24,
+     "fromS": 1.09,
+     "toS": 4.71,
+     "spanS": 3.62,
+     "ownCoresInSpan": 0.17,
+     "buildCoresInSpan": 8.03
+    },
+    {
+     "name": "minify",
+     "cpuS": 0.58,
+     "threads": 24,
+     "fromS": 4.48,
+     "toS": 4.71,
+     "spanS": 0.23,
+     "ownCoresInSpan": 2.49,
+     "buildCoresInSpan": 17.3
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 0.11,
+     "threads": 24,
+     "fromS": 1.05,
+     "toS": 4.71,
+     "spanS": 3.66,
+     "ownCoresInSpan": 0.03,
+     "buildCoresInSpan": 7.97
+    },
+    {
+     "name": "resolve",
+     "cpuS": 0.13,
+     "threads": 23,
+     "fromS": 1.02,
+     "toS": 4.89,
+     "spanS": 3.87,
+     "ownCoresInSpan": 0.03,
+     "buildCoresInSpan": 8.36
+    },
+    {
+     "name": "source maps",
+     "cpuS": 0.05,
+     "threads": 17,
+     "fromS": 1.1,
+     "toS": 5.85,
+     "spanS": 4.75,
+     "ownCoresInSpan": 0.01,
+     "buildCoresInSpan": 7.86
+    },
+    {
+     "name": "hashing",
+     "cpuS": 0.12,
+     "threads": 25,
+     "fromS": 0.93,
+     "toS": 6.52,
+     "spanS": 5.59,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 7.22
+    }
+   ],
+   "byTaskFunction": [
+    {
+     "name": "(none)",
+     "cpuS": 22.69,
+     "share": 0.487
+    },
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 4.06,
+     "share": 0.087
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 1.74,
+     "share": 0.037
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 1.39,
+     "share": 0.03
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 1.31,
+     "share": 0.028
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<<next_api::project::Project>::project_feature_usage",
+     "cpuS": 1.26,
+     "share": 0.027
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::Pass, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 1.17,
+     "share": 0.025
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, next_api::nft::traced_modules_for_entries",
+     "cpuS": 1.02,
+     "share": 0.022
+    },
+    {
+     "name": "<futures_util::stream::futures_ordered::OrderWrapper<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 0.93,
+     "share": 0.02
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 0.9,
+     "share": 0.019
+    },
+    {
+     "name": "<<turbopack_browser::ecmascript::content::EcmascriptBrowserChunkContent>::code",
+     "cpuS": 0.88,
+     "share": 0.019
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+     "cpuS": 0.81,
+     "share": 0.017
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 0.59,
+     "share": 0.013
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.47,
+     "share": 0.01
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<(), core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ClientReferencesGraph>::get_client_references_for_endpoint",
+     "cpuS": 0.44,
+     "share": 0.01
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 0.42,
+     "share": 0.009
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 0.42,
+     "share": 0.009
+    },
+    {
+     "name": "<turbopack_core::reference::all_assets_from_entries",
+     "cpuS": 0.33,
+     "share": 0.007
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::module_batches",
+     "cpuS": 0.32,
+     "share": 0.007
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+     "cpuS": 0.3,
+     "share": 0.007
+    }
+   ],
+   "byLeaf": [
+    {
+     "name": "[unknown]",
+     "cpuS": 7.81,
+     "share": 0.168
+    },
+    {
+     "name": "ZSTD_decompressSequences_default.constprop.0",
+     "cpuS": 3.02,
+     "share": 0.065
+    },
+    {
+     "name": "<dashmap::DashMap<turbo_tasks::id::TaskId, alloc::boxed::Box<turbo_tasks_backend::backend::storage_schema::TaskStorage>, core::hash::BuildHasherDefault<rustc_hash::FxHasher>>>::_entry",
+     "cpuS": 2.49,
+     "share": 0.053
+    },
+    {
+     "name": "<hashbrown::map::HashMap<turbopack_core::module_graph::GraphNodeIndex, (), rustc_hash::FxBuildHasher>>::contains_key::<turbopack_core::module_graph::GraphNodeIndex>",
+     "cpuS": 1.56,
+     "share": 0.034
+    },
+    {
+     "name": "__aarch64_cas8_acq",
+     "cpuS": 1.13,
+     "share": 0.024
+    },
+    {
+     "name": "HUF_decompress4X1_usingDTable_internal_fast_c_loop",
+     "cpuS": 0.92,
+     "share": 0.02
+    },
+    {
+     "name": "<dashmap::util::RwLockWriteGuardDetached<dashmap::lock::RawRwLock> as core::ops::drop::Drop>::drop",
+     "cpuS": 0.85,
+     "share": 0.018
+    },
+    {
+     "name": "__aarch64_ldadd8_rel",
+     "cpuS": 0.79,
+     "share": 0.017
+    },
+    {
+     "name": "__aarch64_ldadd8_relax",
+     "cpuS": 0.75,
+     "share": 0.016
+    },
+    {
+     "name": "<hashbrown::map::HashMap<turbopack_core::module_graph::GraphNodeIndex, (), rustc_hash::FxBuildHasher>>::insert",
+     "cpuS": 0.69,
+     "share": 0.015
+    },
+    {
+     "name": "mi_umalloc_small",
+     "cpuS": 0.66,
+     "share": 0.014
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint_turbo_tasks_function_inline::{closure#0}::{closure#0}::{closure#0}, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint_turbo_tasks_function_inline::{closure#0}::{closure#0}::{closure#1}>",
+     "cpuS": 0.59,
+     "share": 0.013
+    },
+    {
+     "name": "__aarch64_cas8_rel",
+     "cpuS": 0.58,
+     "share": 0.012
+    },
+    {
+     "name": "<turbo_tasks_backend::backend::operation::ExecuteContext>::open_task",
+     "cpuS": 0.56,
+     "share": 0.012
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<turbopack_core::module_graph::module_batches::compute_module_batches::{closure#0}::{closure#0}::{closure#0}>::{closure#0}, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<turbopack_core::module_graph::module_batches::compute_module_batches::{closure#0}::{closure#0}::{closure#0}>::{closure#1}>::{closure#0}>>",
+     "cpuS": 0.55,
+     "share": 0.012
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 0,
+     "toS": 0.75,
+     "wallS": 0.75,
+     "cores": 0.28,
+     "top": [
+      {
+       "name": "<<next_api::project::ProjectContainer>::project",
+       "cpuS": 0.1,
+       "share": 0.5
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.1,
+       "share": 0.5
+      }
+     ]
+    },
+    {
+     "fromS": 5.1,
+     "toS": 5.8,
+     "wallS": 0.7,
+     "cores": 1.01,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.7,
+       "share": 1
+      },
+      {
+       "name": "<futures_util::stream::futures_ordered::OrderWrapper<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+       "cpuS": 0,
+       "share": 0
+      }
+     ]
+    },
+    {
+     "fromS": 3.85,
+     "toS": 4.45,
+     "wallS": 0.6,
+     "cores": 0.93,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.56,
+       "share": 1
+      }
+     ]
+    },
+    {
+     "fromS": 6,
+     "toS": 6.5,
+     "wallS": 0.5,
+     "cores": 1.19,
+     "top": [
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 0.33,
+       "share": 0.56
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.1,
+       "share": 0.17
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.09,
+       "share": 0.16
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.04,
+       "share": 0.06
+      }
+     ]
+    },
+    {
+     "fromS": 3.3,
+     "toS": 3.7,
+     "wallS": 0.4,
+     "cores": 1.09,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 0.4,
+       "share": 0.91
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.04,
+       "share": 0.09
+      }
+     ]
+    }
+   ],
+   "serialTotalS": 2.95,
+   "timelineBucketS": 0.05,
+   "timeline": [
+    0.8,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.1,
+    0.2,
+    0.3,
+    0.2,
+    0.2,
+    0.2,
+    0.1,
+    0.8,
+    3.8,
+    4.1,
+    5.5,
+    6.8,
+    0.6,
+    2.4,
+    3.2,
+    2.8,
+    4.8,
+    6.3,
+    6.9,
+    6.9,
+    7.4,
+    1.5,
+    5.8,
+    1.2,
+    1,
+    1.3,
+    1.9,
+    9.3,
+    9,
+    9.1,
+    11.1,
+    15.3,
+    22,
+    17.7,
+    17.5,
+    5.4,
+    6,
+    2,
+    2,
+    3.6,
+    20.3,
+    22.9,
+    23.8,
+    24,
+    24,
+    23.9,
+    23.8,
+    8.1,
+    2,
+    3.4,
+    5.8,
+    6.5,
+    24,
+    17.1,
+    12,
+    2,
+    2.6,
+    16.2,
+    7.3,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1.7,
+    13.8,
+    15.6,
+    2.9,
+    0.7,
+    0.7,
+    0.8,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    8.4,
+    8.7,
+    18.6,
+    19.9,
+    21.5,
+    16.5,
+    5.2,
+    23.1,
+    23.1,
+    23.1,
+    22.9,
+    15.1,
+    19.4,
+    1.1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    7.8,
+    14.5,
+    14.3,
+    8.8,
+    2.4,
+    1.5,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    5,
+    6.4,
+    5.2,
+    3.2,
+    3.3,
+    3.6,
+    4.3,
+    4.9,
+    5.9,
+    4.6,
+    5.3,
+    4.9,
+    5.7,
+    5.2,
+    5.1,
+    6,
+    6.2,
+    7.2,
+    6.9,
+    3,
+    1.2,
+    0.9
+   ]
+  }
+ },
+ "taskCounts": {
+  "sweep": "drift-mx759lzx-c1e5",
+  "note": "GYM_TASK_STATS=1: Turbopack's task counters are on, which costs time; compare these builds only with each other",
+  "edit": "import",
+  "app": "drift-monolith",
+  "cpus": "0-23",
+  "points": [
+   1,
+   10
+  ],
+  "reps": 8,
+  "completed": true,
+  "mismatches": 0,
+  "functions": {
+   "graphNewWithEntries": "turbopack_core::module_graph::SingleModuleGraph::new_with_entries",
+   "clientReferencesForEndpoint": "next_api::module_graph::ClientReferencesGraph::get_client_references_for_endpoint",
+   "nextDynamicImportsForEndpoint": "next_api::module_graph::NextDynamicGraph::get_next_dynamic_imports_for_endpoint",
+   "serverActionsForEndpoint": "next_api::module_graph::ServerActionsGraph::get_server_actions_for_endpoint",
+   "appEntryChunks": "next_api::app::AppEndpoint::app_entry_chunks",
+   "appClientReferencesChunks": "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+   "appEndpointOutput": "next_api::app::AppEndpoint::output"
+  },
+  "builds": [
+   {
+    "n": 1,
+    "binding": "union",
+    "rep": 0,
+    "turbopack": 8.185,
+    "turbopackCpuS": 49,
+    "executionsTotal": 64298,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 1,
+    "binding": "graph",
+    "rep": 0,
+    "turbopack": 7.559,
+    "turbopackCpuS": 50.3,
+    "executionsTotal": 64413,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 10,
+    "binding": "graph",
+    "rep": 0,
+    "turbopack": 8.441,
+    "turbopackCpuS": 105.8,
+    "executionsTotal": 219957,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2236,
+     "nextDynamicImportsForEndpoint": 2231,
+     "serverActionsForEndpoint": 2223,
+     "appEntryChunks": 300,
+     "appClientReferencesChunks": 300,
+     "appEndpointOutput": 2230
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 10,
+    "binding": "union",
+    "rep": 0,
+    "turbopack": 8.704,
+    "turbopackCpuS": 77.3,
+    "executionsTotal": 219928,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2103
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 1,
+    "binding": "union",
+    "rep": 1,
+    "turbopack": 7.984,
+    "turbopackCpuS": 50.2,
+    "executionsTotal": 65476,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 1,
+    "binding": "graph",
+    "rep": 1,
+    "turbopack": 7.567,
+    "turbopackCpuS": 64.5,
+    "executionsTotal": 64321,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2197,
+     "nextDynamicImportsForEndpoint": 2196,
+     "serverActionsForEndpoint": 2196,
+     "appEntryChunks": 124,
+     "appClientReferencesChunks": 146,
+     "appEndpointOutput": 22
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 10,
+    "binding": "graph",
+    "rep": 1,
+    "turbopack": 7.643,
+    "turbopackCpuS": 77,
+    "executionsTotal": 218905,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2096
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 10,
+    "binding": "union",
+    "rep": 1,
+    "turbopack": 8.742,
+    "turbopackCpuS": 77.4,
+    "executionsTotal": 218954,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2113
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 1,
+    "binding": "union",
+    "rep": 2,
+    "turbopack": 8.551,
+    "turbopackCpuS": 47.8,
+    "executionsTotal": 64389,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 1,
+    "binding": "graph",
+    "rep": 2,
+    "turbopack": 7.34,
+    "turbopackCpuS": 49.8,
+    "executionsTotal": 64475,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 10,
+    "binding": "graph",
+    "rep": 2,
+    "turbopack": 7.592,
+    "turbopackCpuS": 76,
+    "executionsTotal": 218894,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2107
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 10,
+    "binding": "union",
+    "rep": 2,
+    "turbopack": 8.662,
+    "turbopackCpuS": 76.9,
+    "executionsTotal": 218891,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2073
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 1,
+    "binding": "union",
+    "rep": 3,
+    "turbopack": 8.278,
+    "turbopackCpuS": 50.3,
+    "executionsTotal": 64616,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 1,
+    "binding": "graph",
+    "rep": 3,
+    "turbopack": 6.911,
+    "turbopackCpuS": 63.2,
+    "executionsTotal": 64672,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2196,
+     "nextDynamicImportsForEndpoint": 2196,
+     "serverActionsForEndpoint": 2200,
+     "appEntryChunks": 123,
+     "appClientReferencesChunks": 145,
+     "appEndpointOutput": 22
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 10,
+    "binding": "graph",
+    "rep": 3,
+    "turbopack": 8.395,
+    "turbopackCpuS": 89.8,
+    "executionsTotal": 219389,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2173,
+     "nextDynamicImportsForEndpoint": 2166,
+     "serverActionsForEndpoint": 2112,
+     "appEntryChunks": 108,
+     "appClientReferencesChunks": 122,
+     "appEndpointOutput": 2107
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 10,
+    "binding": "union",
+    "rep": 3,
+    "turbopack": 8.79,
+    "turbopackCpuS": 77.9,
+    "executionsTotal": 218984,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2107
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 1,
+    "binding": "union",
+    "rep": 4,
+    "turbopack": 7.631,
+    "turbopackCpuS": 50.5,
+    "executionsTotal": 66898,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 1,
+    "binding": "graph",
+    "rep": 4,
+    "turbopack": 7.096,
+    "turbopackCpuS": 50.2,
+    "executionsTotal": 63691,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 10,
+    "binding": "graph",
+    "rep": 4,
+    "turbopack": 7.962,
+    "turbopackCpuS": 91.9,
+    "executionsTotal": 219516,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2194,
+     "nextDynamicImportsForEndpoint": 2199,
+     "serverActionsForEndpoint": 2198,
+     "appEntryChunks": 131,
+     "appClientReferencesChunks": 152,
+     "appEndpointOutput": 2132
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 10,
+    "binding": "union",
+    "rep": 4,
+    "turbopack": 8.713,
+    "turbopackCpuS": 76.4,
+    "executionsTotal": 218902,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2110
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 1,
+    "binding": "union",
+    "rep": 5,
+    "turbopack": 8.306,
+    "turbopackCpuS": 51.2,
+    "executionsTotal": 65480,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 1,
+    "binding": "graph",
+    "rep": 5,
+    "turbopack": 7.139,
+    "turbopackCpuS": 50,
+    "executionsTotal": 64600,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 10,
+    "binding": "graph",
+    "rep": 5,
+    "turbopack": 7.983,
+    "turbopackCpuS": 91.7,
+    "executionsTotal": 219607,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2188,
+     "nextDynamicImportsForEndpoint": 2191,
+     "serverActionsForEndpoint": 2196,
+     "appEntryChunks": 124,
+     "appClientReferencesChunks": 137,
+     "appEndpointOutput": 2128
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 10,
+    "binding": "union",
+    "rep": 5,
+    "turbopack": 8.669,
+    "turbopackCpuS": 76.5,
+    "executionsTotal": 218928,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2092
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 1,
+    "binding": "union",
+    "rep": 6,
+    "turbopack": 8.147,
+    "turbopackCpuS": 48.8,
+    "executionsTotal": 64136,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 1,
+    "binding": "graph",
+    "rep": 6,
+    "turbopack": 7.127,
+    "turbopackCpuS": 73.8,
+    "executionsTotal": 64540,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2203,
+     "nextDynamicImportsForEndpoint": 2202,
+     "serverActionsForEndpoint": 2202,
+     "appEntryChunks": 255,
+     "appClientReferencesChunks": 255,
+     "appEndpointOutput": 126
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 10,
+    "binding": "graph",
+    "rep": 6,
+    "turbopack": 7.756,
+    "turbopackCpuS": 78.3,
+    "executionsTotal": 218946,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2087,
+     "nextDynamicImportsForEndpoint": 2088,
+     "serverActionsForEndpoint": 2085,
+     "appEntryChunks": 13,
+     "appClientReferencesChunks": 13,
+     "appEndpointOutput": 2111
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 10,
+    "binding": "union",
+    "rep": 6,
+    "turbopack": 8.724,
+    "turbopackCpuS": 77,
+    "executionsTotal": 218943,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2088
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 1,
+    "binding": "union",
+    "rep": 7,
+    "turbopack": 8.338,
+    "turbopackCpuS": 50.9,
+    "executionsTotal": 64380,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 1,
+    "binding": "graph",
+    "rep": 7,
+    "turbopack": 7.357,
+    "turbopackCpuS": 50,
+    "executionsTotal": 64399,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 0
+    },
+    "output": "25cc6634b6a27e16"
+   },
+   {
+    "n": 10,
+    "binding": "graph",
+    "rep": 7,
+    "turbopack": 14.674,
+    "turbopackCpuS": 239.6,
+    "executionsTotal": 233740,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 6367,
+     "nextDynamicImportsForEndpoint": 5785,
+     "serverActionsForEndpoint": 4146,
+     "appEntryChunks": 1721,
+     "appClientReferencesChunks": 1772,
+     "appEndpointOutput": 2166
+    },
+    "output": "827150fc326f3d2f"
+   },
+   {
+    "n": 10,
+    "binding": "union",
+    "rep": 7,
+    "turbopack": 8.806,
+    "turbopackCpuS": 78,
+    "executionsTotal": 219942,
+    "executions": {
+     "graphNewWithEntries": 1,
+     "clientReferencesForEndpoint": 2073,
+     "nextDynamicImportsForEndpoint": 2073,
+     "serverActionsForEndpoint": 2073,
+     "appEntryChunks": 0,
+     "appClientReferencesChunks": 0,
+     "appEndpointOutput": 2114
+    },
+    "output": "827150fc326f3d2f"
+   }
+  ]
+ },
+ "coldProfiles": {
+  "sampleHz": 499,
+  "build": "cold, drift-monolith, cpus 0-23, TURBO_ENGINE_IGNORE_DIRTY=1, perf record with frame pointers",
+  "builds": [
+   {
+    "binding": "union-fp",
+    "build": 1,
+    "phases": {
+     "turbopack-module-graph": 2.929,
+     "turbopack-write-entrypoints": 12.685,
+     "turbopack-emit": 2.111,
+     "run-turbopack": 15.609,
+     "turbopack-persistence": 1.712,
+     "next-build": 17.549
+    },
+    "cpuS": {
+     "runTurbopack": 277.5,
+     "derivedIsolatedMergedGroups": 126.9,
+     "itsHashInserts": 46.9,
+     "itsOwnFrames": 31.4,
+     "everythingElse": 150.6
+    }
+   },
+   {
+    "binding": "union-fp",
+    "build": 2,
+    "phases": {
+     "turbopack-module-graph": 3.021,
+     "turbopack-write-entrypoints": 12.873,
+     "turbopack-emit": 2.069,
+     "run-turbopack": 15.74,
+     "turbopack-persistence": 1.378,
+     "next-build": 17.342
+    }
+   },
+   {
+    "binding": "graph-fp",
+    "build": 1,
+    "phases": {
+     "turbopack-module-graph": 2.816,
+     "turbopack-write-entrypoints": 13.498,
+     "turbopack-emit": 2.118,
+     "run-turbopack": 16.41,
+     "turbopack-persistence": 1.71,
+     "next-build": 18.353
+    },
+    "cpuS": {
+     "runTurbopack": 298.2,
+     "derivedIsolatedMergedGroups": 148.9,
+     "itsHashInserts": 69.2,
+     "itsOwnFrames": 30.6,
+     "everythingElse": 149.3
+    }
+   },
+   {
+    "binding": "graph-fp",
+    "build": 2,
+    "phases": {
+     "turbopack-module-graph": 2.861,
+     "turbopack-write-entrypoints": 13.523,
+     "turbopack-emit": 2.099,
+     "run-turbopack": 16.428,
+     "turbopack-persistence": 1.41,
+     "next-build": 18.069
+    }
+   }
+  ]
+ }
+}

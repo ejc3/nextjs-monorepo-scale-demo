@@ -61,6 +61,25 @@ const check = (ok, what) => {
   if (!ok) failed++;
 };
 
+// The tests of Next.js's JavaScript patches (next-ab.mjs, route-stats.mjs) compile the
+// vendored v16.4.0 sources over the quick app's installed next. On a gym set up for another
+// release (setup.mjs --tag) they do not apply; each prints why instead of running.
+const quickNext = (() => {
+  try {
+    return JSON.parse(
+      readFileSync(join(APPS, "quick", "node_modules", "next", "package.json"), "utf8"),
+    ).version;
+  } catch {
+    return null;
+  }
+})();
+const VENDORED_NEXT = (await import("./next-ab.mjs")).SOURCES_NEXT;
+const vendored = quickNext === null || quickNext === VENDORED_NEXT;
+const notApplicable = (what) =>
+  console.log(
+    `n/a  ${what} (the quick app has next ${quickNext}; the vendored sources are ${VENDORED_NEXT})`,
+  );
+
 // --- locks ------------------------------------------------------------------------
 const scratch = mkdtempSync(join(tmpdir(), "gym-selftest-"));
 const env = { ...process.env, GYM_LOCKS: join(scratch, "locks") };
@@ -662,6 +681,183 @@ rmSync(scratch, { recursive: true, force: true });
   rmSync(root, { recursive: true, force: true });
 }
 
+// --- canary-record.mjs ---------------------------------------------------------------
+// On a synthetic sweep of one binding: the record counts each point's finishing attempt only,
+// and refuses runs of one binding name built from different code, a build with task counters
+// in a timing sweep, an attempt on another machine boot, and an app tree that is not the
+// sweep's pristine one. perf-attrib.py refuses a window without samples.
+{
+  const { appTreeHash } = await import("./bench.mjs");
+  const root = mkdtempSync(join(tmpdir(), "gym-selftest-canary-record-"));
+  const appDir = join(root, "apps", "drift-t");
+  const machine = { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" };
+  let lastErr = "";
+  const canaryMap = JSON.parse(
+    readFileSync(
+      new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const attempt = (tamper = () => {}) => {
+    for (const d of ["runs", "results", "apps"])
+      rmSync(join(root, d), { recursive: true, force: true });
+    mkdirSync(join(root, "results"), { recursive: true });
+    mkdirSync(join(appDir, "app"), { recursive: true });
+    writeFileSync(join(appDir, "monolith.json"), JSON.stringify({ next: "0", routes: 1 }));
+    writeFileSync(join(appDir, "app", "page.tsx"), "export default () => null;\n");
+    const plan = {
+      sweep: "drift-t",
+      tag: "t",
+      edit: "import",
+      app: "drift-t",
+      bindings: ["base"],
+      modes: ["warm"],
+      points: [1],
+      reps: 2,
+      cpus: "0-0",
+      pristine: appTreeHash(appDir),
+      mismatches: [],
+    };
+    const lines = [
+      { attempt: "a1", rep: -2, n: 0, mode: "attempt", machine },
+      { attempt: "a1", id: "seed", rep: -1, n: 0, mode: "seed" },
+      { attempt: "a1", id: "w0", rep: 0, n: 1, mode: "warm" },
+      { attempt: "a1", rep: 0, n: 1, mode: "point" },
+      { attempt: "a1", id: "w1", rep: 1, n: 1, mode: "warm" },
+      { attempt: "a1", rep: 1, n: 1, mode: "point" },
+    ];
+    const runs = {};
+    for (const l of lines.filter((l) => l.id))
+      runs[l.id] = {
+        id: l.id,
+        binding: "base",
+        cpus: "0-0",
+        appHash: l.n ? "edited" : plan.pristine,
+        env: { TURBO_ENGINE_IGNORE_DIRTY: "1" }, // a new object per run: a case edits one
+        machine: { ...machine, buildNode: "v0" },
+        bindingSource: { head: canaryMap.head, diffSha256: canaryMap.bindings.base.diffSha256 },
+        wall: 10,
+        memPeakGiB: 1,
+        turbopack: { s: 6, at: 1, cores: 2 },
+        output: { sha: "o" },
+      };
+    tamper(lines, runs, plan);
+    for (const l of lines) Object.assign(l, { sweep: plan.sweep, binding: l.id && "base" });
+    for (const r of Object.values(runs)) {
+      mkdirSync(join(root, "runs", r.id), { recursive: true });
+      writeFileSync(join(root, "runs", r.id, "run.json"), JSON.stringify(r));
+    }
+    const jsonl = (f, xs) =>
+      writeFileSync(join(root, "results", f), xs.map((x) => JSON.stringify(x)).join("\n") + "\n");
+    jsonl("drift.jsonl", lines);
+    jsonl("drift-plans.jsonl", [plan]);
+    jsonl("drift-sweeps.jsonl", [plan]);
+    const r = spawnSync(
+      "node",
+      [
+        new URL("./canary-record.mjs", import.meta.url).pathname,
+        "--out",
+        join(root, "out.json"),
+        "--tags",
+        "t",
+      ],
+      {
+        env: { ...process.env, GYM_ROOT: root, GYM_RESULTS: join(root, "results") },
+        stdio: ["ignore", "ignore", "pipe"],
+      },
+    );
+    if (process.env.GYM_SELFTEST_VERBOSE) process.stderr.write(r.stderr);
+    lastErr = String(r.stderr);
+    return r.status;
+  };
+  const cell = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).sweeps.t.cells[0];
+  check(attempt() === 0 && cell().reps === 2, "canary record publishes a consistent sweep");
+  // a lost attempt a0 built (0, 1) in 50 s and never finished the point; a1 did
+  const lost = (lines, runs) => {
+    lines.splice(2, 0, { attempt: "a0", id: "lost", rep: 0, n: 1, mode: "warm" });
+    runs.lost = { ...runs.w0, id: "lost", turbopack: { s: 50, at: 1, cores: 2 } };
+  };
+  check(
+    attempt(lost) === 0 && cell().reps === 2 && cell().turbopack.max === 6,
+    "canary record counts the attempt that finished each point",
+  );
+  check(
+    attempt((_, runs) => (runs.w1.bindingSource = { ...runs.w1.bindingSource, head: "other" })) !==
+      0,
+    "canary record refuses one binding name built from two sources",
+  );
+  // a binding rebuilt under its name with other edits: every run agrees, none is the map's diff
+  const rebuilt = (_, runs) => {
+    for (const r of Object.values(runs))
+      r.bindingSource = { ...r.bindingSource, diffSha256: "0000000000000000" };
+  };
+  check(
+    attempt(rebuilt) !== 0 && /not the source canary-bindings\.json lists/.test(lastErr),
+    "canary record refuses a binding whose source is not the one its patches are listed for",
+  );
+  check(
+    attempt((_, runs) => (runs.w1.env.CIRCLE_NODE_TOTAL = "1")) !== 0 &&
+      /page-data workers/.test(lastErr),
+    "canary record refuses a build whose page-data workers are not the plan's",
+  );
+  check(
+    attempt((_, runs) => (runs.w1.taskStats = true)) !== 0,
+    "canary record refuses a build with task counters in a timing sweep",
+  );
+  check(
+    attempt((lines) => (lines[0].machine = { ...machine, boot: "other" })) !== 0,
+    "canary record refuses an attempt on another machine boot",
+  );
+  check(
+    attempt(() => writeFileSync(join(appDir, "app", "extra.tsx"), "export {};\n")) !== 0,
+    "canary record refuses an app tree that is not the sweep's pristine one",
+  );
+  check(
+    attempt((lines) => lines.shift()) !== 0 && /has no attempt line/.test(lastErr),
+    "canary record names a sweep that logged no attempt",
+  );
+  rmSync(root, { recursive: true, force: true });
+
+  const winDir = mkdtempSync(join(tmpdir(), "gym-selftest-attrib-"));
+  // as profile.mjs prints a window: "from,to"
+  writeFileSync(join(winDir, "w.json"), JSON.stringify({ "run-turbopack": "10.0,11.0" }));
+  const attrib = (stdin) =>
+    spawnSync(
+      "python3",
+      [new URL("./perf-attrib.py", import.meta.url).pathname, "--windows", join(winDir, "w.json")],
+      { input: stdin, encoding: "utf8" },
+    );
+  const noSamples = attrib("");
+  check(
+    noSamples.status !== 0 && /no cpu-clock sample/.test(noSamples.stderr),
+    "perf-attrib.py refuses a window without samples",
+  );
+  const one = "tokio-rt-worker 7 [000] 10.500: cpu-clock:\n\tffff compute_module_batches\n\n";
+  const got = attrib(one);
+  check(
+    got.status === 0 &&
+      JSON.parse(got.stdout).groups.every(
+        (g) => g.ownCoresInSpan === null || g.ownCoresInSpan < 1e3,
+      ),
+    "perf-attrib.py reports no core count for a group seen in one sample",
+  );
+  rmSync(winDir, { recursive: true, force: true });
+  // contracts of scripts that only run on a measurement box, pinned at the source
+  const src = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
+  check(
+    /\["monolith", "quick"\]\.includes\(appName\)/.test(src("./warm-profile.mjs")),
+    "warm-profile.mjs refuses the shared apps",
+  );
+  check(
+    /perf record failed \(exit/.test(src("./warm-profile.mjs")),
+    "warm-profile.mjs checks perf's exit status",
+  );
+  check(
+    /a\.apps \? \["--apps", a\.apps\]/.test(src("./setup.mjs")),
+    "setup.mjs --host passes --apps on",
+  );
+}
+
 // --- page-data workers -------------------------------------------------------------
 // "match" sizes Next's page-data pool to the build's CPUs through CIRCLE_NODE_TOTAL; the
 // default leaves Next's own (every CPU of the machine) and an unknown mode is refused.
@@ -918,6 +1114,58 @@ function reportWith(keys, extra = {}, args = []) {
   );
 }
 
+// --- a build's wall time ends when its scope is gone ------------------------------------
+{
+  // In an A/B, the build that finishes second was timed when this process got round to its
+  // exit, which was after it had fingerprinted the first build's output (seconds).
+  const { readSamples } = await import("./bench.mjs");
+  const t = 1_700_000_000_000;
+  const out = `${t} 10 1 100\n${t + 100} 20 2 300\n${t + 200} 30 3 200\nend ${t + 300}\n`;
+  const r = readSamples(out, t + 4000);
+  check(
+    r.endMs === t + 300 && r.samples.length === 3 && r.memPeak === 300,
+    `a build's wall time ends when the sampler saw its scope gone, not when this process handled its exit (end ${r.endMs - t} ms, ${r.samples.length} samples)`,
+  );
+  // The sampler itself, on a directory standing in for the scope's cgroup: a read that fails
+  // once while the scope lives (its cpu.stat taken away, then put back) is not the end.
+  const { SAMPLER } = await import("./bench.mjs");
+  const cg = mkdtempSync(join(tmpdir(), "gym-selftest-sampler-"));
+  const put = () => {
+    writeFileSync(join(cg, "cpu.stat"), "usage_usec 1\nsystem_usec 1\n");
+    writeFileSync(join(cg, "memory.peak"), "1\n");
+  };
+  put();
+  const sp = spawn("python3", ["-c", SAMPLER, cg, "0.01"], { stdio: ["pipe", "pipe", "inherit"] });
+  let got = "";
+  let onLine = () => {};
+  sp.stdout.on("data", (d) => {
+    got += d;
+    onLine();
+  });
+  const lines = () => got.split("\n").filter(Boolean).length;
+  const nextLine = () => {
+    const n = lines();
+    return new Promise((r) => (onLine = () => lines() > n && r()));
+  };
+  await nextLine(); // the sampler has seen the scope
+  rmSync(join(cg, "cpu.stat"));
+  // the one timed step: long enough for a sampler polling every 10 ms to read the gap
+  await new Promise((r) => setTimeout(r, 300));
+  put();
+  await nextLine(); // it reads the scope again
+  const lastSeen = Number(got.trim().split("\n").at(-1).split(" ")[0]);
+  rmSync(cg, { recursive: true, force: true });
+  sp.stdin.end();
+  await new Promise((r) => sp.on("close", r));
+  const sampledEnd = readSamples(got, 0).endMs;
+  check(
+    sampledEnd >= lastSeen,
+    `the sampler's end is after its last sample, not at a read that failed mid-build (${sampledEnd - lastSeen} ms)`,
+  );
+  // a sampler stopped before it saw the scope go leaves the caller's clock
+  check(readSamples(`${t} 10 1 100\n`, t + 50).endMs === t + 50, "wall end without an end line");
+}
+
 // --- route-stats.mjs paths ---------------------------------------------------------
 {
   // a relative --patch must be found although `patch -d` runs in another directory: the run
@@ -1064,7 +1312,8 @@ function reportWith(keys, extra = {}, args = []) {
   // on the quick app (its own typescript and next): candidate 62 replaces the app's
   // dist/server/config-shared.js, base and candidate compiled from the vendored source
   const quick = join(APPS, "quick");
-  if (existsSync(join(quick, "node_modules", "typescript"))) {
+  if (!vendored) notApplicable("next-ab.mjs overlay of candidate 62");
+  else if (existsSync(join(quick, "node_modules", "typescript"))) {
     const work = mkdtempSync(join(tmpdir(), "gym-selftest-next-ab-"));
     try {
       const { overlays, sources } = buildOverlays({
@@ -1380,7 +1629,8 @@ if (a.builds) {
 }
 
 // --- route-stats.mjs -----------------------------------------------------------------
-if (a.builds) {
+if (a.builds && !vendored) notApplicable("route-stats.mjs on a kept build (candidate 60)");
+if (a.builds && vendored) {
   // on a kept build of the quick app: candidate 60 writes the build's own stats file, and a
   // patch that changes the stats is refused
   const { bench } = await import("./bench.mjs");
@@ -1439,7 +1689,8 @@ if (a.builds) {
 }
 
 // --- next-ab.mjs ---------------------------------------------------------------------
-if (a.builds) {
+if (a.builds && !vendored) notApplicable("next-ab.mjs A/B of candidate 62");
+if (a.builds && vendored) {
   // candidate 62 on the quick app: with the reference (base told the worker count the
   // candidate computes) the outputs match; against base's default count they do not, and the
   // run is refused

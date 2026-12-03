@@ -1,0 +1,838 @@
+diff --git a/turbopack/crates/turbo-tasks-backend/tests/spawned_traversal.rs b/turbopack/crates/turbo-tasks-backend/tests/spawned_traversal.rs
+new file mode 100644
+index 00000000..5aa9f33a
+--- /dev/null
++++ b/turbopack/crates/turbo-tasks-backend/tests/spawned_traversal.rs
+@@ -0,0 +1,277 @@
++#![feature(arbitrary_self_types)]
++#![feature(arbitrary_self_types_pointers)]
++#![allow(clippy::needless_return)] // tokio macro-generated code doesn't respect this
++
++use std::{
++    collections::HashSet,
++    future::Future,
++    pin::Pin,
++    sync::{Arc, Condvar, Mutex},
++    thread::{self, ThreadId},
++    time::Duration,
++};
++
++use anyhow::{Result, bail};
++use rustc_hash::FxHashMap;
++use turbo_tasks::{
++    Vc,
++    graph::{AdjacencyMap, GraphTraversal, SpawnedVisit, VisitControlFlow},
++};
++use turbo_tasks_testing::{Registration, register, run_once};
++
++static REGISTRATION: Registration = register!();
++
++const NODES: u32 = 5000;
++
++/// The children of `node` in a graph of [`NODES`] nodes where every node is reachable from node
++/// 0, most nodes have several parents, and the frontier is hundreds of nodes wide.
++#[turbo_tasks::value(transparent)]
++struct Children(Vec<u32>);
++
++#[turbo_tasks::function]
++fn children(node: u32) -> Vc<Children> {
++    let mut children = Vec::new();
++    for child in [
++        node * 5 + 1,
++        node * 5 + 2,
++        node * 5 + 3,
++        node * 7 + 11,
++        node / 3,
++    ] {
++        if child < NODES && child != node {
++            children.push(child);
++        }
++    }
++    Vc::cell(children)
++}
++
++fn control_flow(node: u32) -> VisitControlFlow {
++    if node % 11 == 5 {
++        VisitControlFlow::Exclude
++    } else if node % 7 == 3 {
++        VisitControlFlow::Skip
++    } else {
++        VisitControlFlow::Continue
++    }
++}
++
++/// The edges of `node` with the edge data `(node, index of the edge)`, read from a task.
++async fn edges_of(node: u32) -> Result<Vec<(u32, (u32, usize))>> {
++    Ok(children(node)
++        .await?
++        .iter()
++        .enumerate()
++        .map(|(i, &child)| (child, (node, i)))
++        .collect())
++}
++
++type EdgesFuture = Pin<Box<dyn Future<Output = Result<(u32, Vec<(u32, (u32, usize))>)>> + Send>>;
++
++/// Records the data of every node, which is the node's own id.
++#[derive(Default)]
++struct RecordingVisit {
++    data: FxHashMap<u32, u32>,
++}
++
++impl SpawnedVisit<u32, (u32, usize)> for RecordingVisit {
++    type Data = u32;
++    type EdgesFuture = EdgesFuture;
++
++    fn visit(&mut self, node: &u32, _edge: Option<&(u32, usize)>) -> VisitControlFlow {
++        control_flow(*node)
++    }
++
++    fn edges(&mut self, node: &u32) -> Self::EdgesFuture {
++        let node = *node;
++        Box::pin(async move { Ok((node, edges_of(node).await?)) })
++    }
++
++    fn data(&mut self, node: &u32, data: u32) {
++        assert!(
++            self.data.insert(*node, data).is_none(),
++            "data of node {node} reported twice"
++        );
++    }
++}
++
++struct ByRef<'a>(&'a mut RecordingVisit);
++
++impl SpawnedVisit<u32, (u32, usize)> for ByRef<'_> {
++    type Data = u32;
++    type EdgesFuture = EdgesFuture;
++
++    fn visit(&mut self, node: &u32, edge: Option<&(u32, usize)>) -> VisitControlFlow {
++        self.0.visit(node, edge)
++    }
++
++    fn edges(&mut self, node: &u32) -> Self::EdgesFuture {
++        self.0.edges(node)
++    }
++
++    fn data(&mut self, node: &u32, data: u32) {
++        self.0.data(node, data)
++    }
++}
++
++struct SerialVisit;
++
++impl turbo_tasks::graph::Visit<u32, (u32, usize)> for SerialVisit {
++    type EdgesIntoIter = Vec<(u32, (u32, usize))>;
++    type EdgesFuture = Pin<Box<dyn Future<Output = Result<Self::EdgesIntoIter>> + Send>>;
++
++    fn visit(&mut self, node: &u32, _edge: Option<&(u32, usize)>) -> VisitControlFlow {
++        control_flow(*node)
++    }
++
++    fn edges(&mut self, node: &u32) -> Self::EdgesFuture {
++        Box::pin(edges_of(*node))
++    }
++}
++
++#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
++async fn visit_spawned_builds_the_map_of_visit() -> Result<()> {
++    run_once(&REGISTRATION, async || {
++        builds_the_map_of_visit().read_strongly_consistent().await?;
++        Ok(())
++    })
++    .await
++}
++
++#[turbo_tasks::function(operation, root)]
++async fn builds_the_map_of_visit() -> Result<Vc<()>> {
++    {
++        let roots = vec![0, 2, 0, 17];
++        let serial = AdjacencyMap::new()
++            .visit(roots.clone(), SerialVisit)
++            .await
++            .completed()?;
++        let entered = serial.len();
++        let expected = serial.into_breadth_first_edges().collect::<Vec<_>>();
++        assert!(entered > 2000, "the graph should be large, got {entered}");
++
++        for workers in [1, 2, 4, 8] {
++            let mut visit = RecordingVisit::default();
++            let spawned =
++                AdjacencyMap::visit_spawned(roots.clone(), ByRef(&mut visit), workers).await?;
++            assert_eq!(spawned.len(), entered, "{workers} workers");
++            assert_eq!(visit.data.len(), entered, "{workers} workers");
++            assert!(visit.data.iter().all(|(node, data)| node == data));
++            let edges = spawned.into_breadth_first_edges().collect::<Vec<_>>();
++            assert!(edges == expected, "{workers} workers: the maps differ");
++        }
++    }
++    Ok(Vc::cell(()))
++}
++
++/// The threads that polled an `edges` future, and whether a future gave up waiting for a second
++/// one.
++#[derive(Default)]
++struct PollingThreads {
++    threads: HashSet<ThreadId>,
++    gave_up: bool,
++}
++
++/// Blocks every `edges` future on its first poll until futures have been polled on two threads.
++struct TwoThreadsVisit {
++    threads: Arc<(Mutex<PollingThreads>, Condvar)>,
++}
++
++impl SpawnedVisit<u32, ()> for TwoThreadsVisit {
++    type Data = ();
++    type EdgesFuture = Pin<Box<dyn Future<Output = Result<((), Vec<(u32, ())>)>> + Send>>;
++
++    fn edges(&mut self, _node: &u32) -> Self::EdgesFuture {
++        let threads = self.threads.clone();
++        Box::pin(async move {
++            let (state, changed) = &*threads;
++            let mut state = state.lock().unwrap();
++            state.threads.insert(thread::current().id());
++            changed.notify_all();
++            // A hang guard, not a timing assumption: it only ends the wait when no second thread
++            // ever polls a future. The first future that gives up releases the others.
++            let (mut state, _) = changed
++                .wait_timeout_while(state, Duration::from_secs(60), |state| {
++                    state.threads.len() < 2 && !state.gave_up
++                })
++                .unwrap();
++            if state.threads.len() < 2 {
++                state.gave_up = true;
++                changed.notify_all();
++                bail!("every edges future was polled on one thread");
++            }
++            Ok(((), Vec::new()))
++        })
++    }
++
++    fn data(&mut self, _node: &u32, _data: ()) {}
++}
++
++#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
++async fn visit_spawned_polls_a_large_frontier_on_several_threads() -> Result<()> {
++    run_once(&REGISTRATION, async || {
++        polls_a_large_frontier_on_several_threads()
++            .read_strongly_consistent()
++            .await?;
++        Ok(())
++    })
++    .await
++}
++
++#[turbo_tasks::function(operation, root)]
++async fn polls_a_large_frontier_on_several_threads() -> Result<Vc<()>> {
++    let visit = TwoThreadsVisit {
++        threads: Default::default(),
++    };
++    let map = AdjacencyMap::visit_spawned((0..256).collect(), visit, 4).await?;
++    assert_eq!(map.len(), 256);
++    Ok(Vc::cell(()))
++}
++
++struct FailingVisit;
++
++impl SpawnedVisit<u32, ()> for FailingVisit {
++    type Data = ();
++    type EdgesFuture = Pin<Box<dyn Future<Output = Result<((), Vec<(u32, ())>)>> + Send>>;
++
++    fn edges(&mut self, node: &u32) -> Self::EdgesFuture {
++        let node = *node;
++        Box::pin(async move {
++            if node == 300 {
++                bail!("node 300 has no edges");
++            }
++            Ok((
++                (),
++                if node < 200 {
++                    vec![(node + 200, ())]
++                } else {
++                    Vec::new()
++                },
++            ))
++        })
++    }
++
++    fn data(&mut self, _node: &u32, _data: ()) {}
++}
++
++#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
++async fn visit_spawned_returns_the_error_of_an_edges_future() -> Result<()> {
++    run_once(&REGISTRATION, async || {
++        returns_the_error_of_an_edges_future()
++            .read_strongly_consistent()
++            .await?;
++        Ok(())
++    })
++    .await
++}
++
++#[turbo_tasks::function(operation, root)]
++async fn returns_the_error_of_an_edges_future() -> Result<Vc<()>> {
++    for workers in [1, 4] {
++        let Err(err) = AdjacencyMap::visit_spawned((0..200).collect(), FailingVisit, workers).await
++        else {
++            bail!("expected an error with {workers} workers");
++        };
++        assert_eq!(err.to_string(), "node 300 has no edges");
++    }
++    Ok(Vc::cell(()))
++}
+diff --git a/turbopack/crates/turbo-tasks/src/graph/mod.rs b/turbopack/crates/turbo-tasks/src/graph/mod.rs
+index ca272fed..404fc6be 100644
+--- a/turbopack/crates/turbo-tasks/src/graph/mod.rs
++++ b/turbopack/crates/turbo-tasks/src/graph/mod.rs
+@@ -3,6 +3,7 @@ mod control_flow;
+ mod graph_store;
+ mod graph_traversal;
+ mod non_deterministic;
++mod spawned_traversal;
+ mod visit;
+ mod with_future;
+ 
+@@ -11,4 +12,5 @@ pub use control_flow::VisitControlFlow;
+ pub use graph_store::GraphStore;
+ pub use graph_traversal::{GraphTraversal, GraphTraversalResult, VisitedNodes};
+ pub use non_deterministic::NonDeterministic;
++pub use spawned_traversal::{SpawnedVisit, spawned_traversal_workers};
+ pub use visit::Visit;
+diff --git a/turbopack/crates/turbo-tasks/src/graph/spawned_traversal.rs b/turbopack/crates/turbo-tasks/src/graph/spawned_traversal.rs
+new file mode 100644
+index 00000000..aecd0003
+--- /dev/null
++++ b/turbopack/crates/turbo-tasks/src/graph/spawned_traversal.rs
+@@ -0,0 +1,252 @@
++use std::{future::Future, hash::Hash, num::NonZeroUsize, task::Poll};
++
++use anyhow::Result;
++use futures::{StreamExt, channel::mpsc, future::poll_fn, select_biased, stream::FuturesUnordered};
++use tracing::Span;
++
++use super::{AdjacencyMap, VisitControlFlow, graph_store::GraphStore, with_future::With};
++use crate::{manager::spawn_in_current_task, parallel::available_parallelism};
++
++/// A visitor for [`AdjacencyMap::visit_spawned`]. It is [`Visit`][super::Visit] with two
++/// differences: the future `edges` returns owns everything it needs, so it can be polled on
++/// another thread, and it resolves to a value for the node next to the node's edges, which is
++/// handed to `data` on the calling task.
++pub trait SpawnedVisit<Node, Edge>: Send {
++    /// What an `edges` future resolves to for its node, next to the node's edges.
++    type Data: Send + 'static;
++    type EdgesFuture: Future<Output = Result<(Self::Data, Vec<(Node, Edge)>)>> + Send + 'static;
++
++    /// See [`Visit::visit`][super::Visit::visit].
++    fn visit(&mut self, node: &Node, edge: Option<&Edge>) -> VisitControlFlow {
++        let _ = node;
++        let _ = edge;
++        VisitControlFlow::Continue
++    }
++
++    /// Returns a future that resolves to the data and the outgoing edges of `node`. It is called
++    /// once per node that is visited, on the calling task; the future may be polled on another
++    /// thread.
++    fn edges(&mut self, node: &Node) -> Self::EdgesFuture;
++
++    /// Receives what the `edges` future of `node` resolved to. Called on the calling task.
++    fn data(&mut self, node: &Node, data: Self::Data);
++
++    /// Returns a [Span] for the given `node`, under which its edges are resolved and processed.
++    fn span(&mut self, _node: &Node, _edge: Option<&Edge>) -> Span {
++        Span::none()
++    }
++}
++
++/// Fewer nodes than this are not worth a worker: their `edges` futures are polled by the calling
++/// task, as [`GraphTraversal::visit`][super::GraphTraversal::visit] does for every node.
++const MIN_BATCH: usize = 16;
++
++/// The most nodes handed to one worker at a time, so that a large frontier is spread over all of
++/// them and the nodes found meanwhile do not wait long for a free worker.
++const MAX_BATCH: usize = 256;
++
++/// The maximum number of workers [`spawned_traversal_workers`] returns. Every read in an `edges`
++/// future is recorded as a dependency of the one calling task, which locks that task, so more
++/// workers mostly wait for that lock (see `CAPTURE_EFFECTS_MAX_WORKERS`, which measured it).
++const MAX_WORKERS: usize = 8;
++
++/// The number of workers [`AdjacencyMap::visit_spawned`] should use on this machine.
++pub fn spawned_traversal_workers() -> usize {
++    available_parallelism()
++        .map_or(1, NonZeroUsize::get)
++        .min(MAX_WORKERS)
++}
++
++enum Message<Node, Edge, Data> {
++    /// The `edges` future of a node finished.
++    Edges(Node, Span, Result<(Data, Vec<(Node, Edge)>)>),
++    /// A batch has polled all of its futures: it is finished or waits for the rest.
++    Waiting,
++}
++
++impl<Node, Edge> AdjacencyMap<Node, Edge>
++where
++    Node: Eq + Hash + Clone + Send + 'static,
++    Edge: Send + 'static,
++{
++    /// Builds the same map as [`GraphTraversal::visit`][super::GraphTraversal::visit] on an empty
++    /// [`AdjacencyMap`], but polls the `edges` futures of large frontiers on up to `workers`
++    /// other threads.
++    ///
++    /// `visit` polls every `edges` future in the calling task, so all of their reads happen on
++    /// one thread. On a warm build each of those reads restores a task from the persistent cache,
++    /// synchronously on the reading thread, and a traversal of many nodes spends most of its
++    /// time there. Here the futures run as part of the current task on other threads (see
++    /// [`spawn_in_current_task`]), so their reads are still tracked as the task's own
++    /// dependencies. Nodes are handed out in batches of 16 to 256; while a batch polls its
++    /// futures for the first time it counts as one of the `workers`. Fewer than 16 nodes, and
++    /// everything when `workers` is 1, are polled by the calling task.
++    ///
++    /// The map does not depend on which thread resolved a node or on the order the futures
++    /// finish in: a node's edges are inserted in the order its future returned them.
++    ///
++    /// After an error no further node is visited, and the first error is returned once the
++    /// futures that were already started have finished.
++    ///
++    /// Must be called from within a task execution.
++    pub async fn visit_spawned<VisitImpl>(
++        root_nodes: Vec<Node>,
++        mut visit: VisitImpl,
++        workers: usize,
++    ) -> Result<Self>
++    where
++        VisitImpl: SpawnedVisit<Node, Edge>,
++    {
++        let mut store = AdjacencyMap::new();
++        // Nodes that were entered and whose `edges` future was not handed to anyone yet.
++        let mut pending = Vec::new();
++        for node in root_nodes {
++            add_node(&mut store, &mut visit, &mut pending, None, node);
++        }
++
++        let (sender, mut receiver) = mpsc::unbounded();
++        // `edges` futures polled by this task.
++        let mut local = FuturesUnordered::new();
++        // The spawned batches.
++        let mut batches = FuturesUnordered::new();
++        // The number of batches that have not reported `Message::Waiting` yet.
++        let mut busy_workers = 0;
++        // The number of nodes handed to a batch or to `local` whose edges were not reported yet.
++        let mut outstanding = 0;
++        let mut result = Ok(());
++        loop {
++            if result.is_err() {
++                pending.clear();
++            }
++            while workers > 1 && pending.len() >= MIN_BATCH && busy_workers < workers {
++                let size = pending
++                    .len()
++                    .div_ceil(workers - busy_workers)
++                    .clamp(MIN_BATCH, MAX_BATCH);
++                let batch = pending.split_off(pending.len() - size);
++                outstanding += size;
++                busy_workers += 1;
++                batches.push(spawn_in_current_task(run_batch(batch, sender.clone())));
++            }
++            // A small frontier is polled here, unless a busy worker is about to report more
++            // nodes that could fill a batch together with it.
++            if !pending.is_empty() && (workers <= 1 || busy_workers == 0) {
++                outstanding += pending.len();
++                local.extend(pending.drain(..));
++            }
++            if outstanding == 0 && pending.is_empty() {
++                break;
++            }
++
++            let (node, span, edges) = select_biased! {
++                message = receiver.select_next_some() => match message {
++                    Message::Edges(node, span, edges) => (node, span, edges),
++                    Message::Waiting => {
++                        busy_workers -= 1;
++                        continue;
++                    }
++                },
++                item = local.select_next_some() => item,
++                // A batch only returns after it reported all of its nodes. Awaiting it here
++                // resumes its panic, if it panicked.
++                () = batches.select_next_some() => continue,
++            };
++            outstanding -= 1;
++            match edges {
++                Ok((data, edges)) => {
++                    if result.is_ok() {
++                        visit.data(&node, data);
++                        let _guard = span.enter();
++                        for (child, edge) in edges {
++                            add_node(
++                                &mut store,
++                                &mut visit,
++                                &mut pending,
++                                Some((&node, edge)),
++                                child,
++                            );
++                        }
++                    }
++                }
++                Err(err) => {
++                    if result.is_ok() {
++                        result = Err(err);
++                    }
++                }
++            }
++        }
++        // Every node was reported, so the batches are about to return. Wait for them, so none of
++        // them still runs as part of this task when this returns.
++        while batches.next().await.is_some() {}
++        result.map(|()| store)
++    }
++}
++
++/// Inserts `node` (reached from `from`, or a root) into `store` as
++/// [`GraphTraversal::visit`][super::GraphTraversal::visit] does, and adds its `edges` future to
++/// `pending` when the node is entered.
++fn add_node<Node, Edge, VisitImpl>(
++    store: &mut AdjacencyMap<Node, Edge>,
++    visit: &mut VisitImpl,
++    pending: &mut Vec<With<VisitImpl::EdgesFuture, Node>>,
++    from: Option<(&Node, Edge)>,
++    node: Node,
++) where
++    Node: Eq + Hash + Clone + Send + 'static,
++    Edge: Send + 'static,
++    VisitImpl: SpawnedVisit<Node, Edge>,
++{
++    let edge = from.as_ref().map(|(_, edge)| edge);
++    match visit.visit(&node, edge) {
++        VisitControlFlow::Continue => {
++            if let Some(handle) = store.try_enter(&node) {
++                let span = visit.span(&node, edge);
++                pending.push(With::new(visit.edges(&node), span, handle));
++            }
++            store.insert(from, node);
++        }
++        VisitControlFlow::Skip => {
++            store.insert(from, node);
++        }
++        VisitControlFlow::Exclude => {
++            // do nothing
++        }
++    }
++}
++
++/// Polls the `edges` futures of `batch` and reports each one to `sender` as it finishes, then
++/// [`Message::Waiting`] once: when all futures have been polled and some are not finished, or
++/// when all of them are finished.
++async fn run_batch<Node, Edge, Data, EdgesFuture>(
++    batch: Vec<With<EdgesFuture, Node>>,
++    sender: mpsc::UnboundedSender<Message<Node, Edge, Data>>,
++) where
++    EdgesFuture: Future<Output = Result<(Data, Vec<(Node, Edge)>)>>,
++{
++    let mut futures = batch.into_iter().collect::<FuturesUnordered<_>>();
++    let mut reported_waiting = false;
++    // A failed send means the traversal was dropped: nobody waits for the reports anymore.
++    poll_fn(|cx| {
++        loop {
++            match futures.poll_next_unpin(cx) {
++                Poll::Ready(Some((node, span, edges))) => {
++                    let _ = sender.unbounded_send(Message::Edges(node, span, edges));
++                }
++                Poll::Ready(None) => {
++                    if !reported_waiting {
++                        let _ = sender.unbounded_send(Message::Waiting);
++                    }
++                    return Poll::Ready(());
++                }
++                Poll::Pending => {
++                    if !reported_waiting {
++                        reported_waiting = true;
++                        let _ = sender.unbounded_send(Message::Waiting);
++                    }
++                    return Poll::Pending;
++                }
++            }
++        }
++    })
++    .await
++}
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/mod.rs b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+index 9853851e..17002384 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/mod.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+@@ -4,7 +4,7 @@ use std::{
+     hash::{Hash, Hasher},
+     iter::FusedIterator,
+     ops::Deref,
+-    sync::{Mutex, OnceLock},
++    sync::OnceLock,
+ };
+ 
+ use anyhow::{Context, Result, bail};
+@@ -23,7 +23,7 @@ use turbo_tasks::{
+     CollectiblesSource, JoinIterExt, NonLocalValue, OperationVc, ReadRef, ResolvedVc,
+     TryFlatJoinIterExt, TryJoinIterExt, ValueToString, Vc,
+     debug::ValueDebugFormat,
+-    graph::{AdjacencyMap, GraphTraversal, Visit, VisitControlFlow},
++    graph::{AdjacencyMap, SpawnedVisit, VisitControlFlow, spawned_traversal_workers},
+     util::SharedError,
+ };
+ use turbo_tasks_fs::FileSystemPath;
+@@ -418,7 +418,7 @@ impl SingleModuleGraph {
+     /// The resulting graph's outgoing edges are in reverse order.
+     async fn new_inner(
+         entries: &GraphEntries,
+-        visited_modules: &FxHashMap<ResolvedVc<Box<dyn Module>>, GraphNodeIndex>,
++        visited_modules: Option<ReadRef<VisitedModules>>,
+         options: ModuleGraphOptions,
+     ) -> Result<Vc<Self>> {
+         let emit_spans = tracing::enabled!(Level::INFO);
+@@ -430,26 +430,27 @@ impl SingleModuleGraph {
+             .try_join()
+             .await?;
+ 
+-        let node_data = Mutex::new(FxHashMap::default());
+-        let children_nodes_iter = AdjacencyMap::new()
+-            .visit(
+-                root_nodes,
+-                SingleModuleGraphBuilder {
+-                    visited_modules,
+-                    node_data: &node_data,
+-                    emit_spans,
+-                    options,
+-                },
+-            )
+-            .await
+-            .completed()?;
++        let mut node_data = FxHashMap::default();
++        // The traversal reads the references and the node data of every module. On a warm build
++        // each of those reads restores a task from the persistent cache, so large frontiers are
++        // resolved on several threads.
++        let children_nodes_iter = AdjacencyMap::visit_spawned(
++            root_nodes,
++            SingleModuleGraphBuilder {
++                visited_modules,
++                node_data: &mut node_data,
++                emit_spans,
++                options,
++            },
++            spawned_traversal_workers(),
++        )
++        .await?;
+         let node_count = children_nodes_iter.len();
+ 
+         let edges = children_nodes_iter
+             .into_breadth_first_edges()
+             .collect::<Vec<_>>();
+-        // The traversal resolved every module's node data in `edges()`.
+-        let mut node_data = node_data.into_inner().unwrap();
++        // The traversal resolved every module's node data next to its edges.
+ 
+         let mut graph: DiGraph<SingleModuleGraphNode, RefData> = DiGraph::with_capacity(
+             node_count,
+@@ -2112,12 +2113,8 @@ impl SingleModuleGraph {
+         entry: ChunkGroupEntry,
+         options: ModuleGraphOptions,
+     ) -> Result<Vc<Self>> {
+-        SingleModuleGraph::new_inner(
+-            &GraphEntries::from_chunk_groups(vec![entry]),
+-            &Default::default(),
+-            options,
+-        )
+-        .await
++        SingleModuleGraph::new_inner(&GraphEntries::from_chunk_groups(vec![entry]), None, options)
++            .await
+     }
+ 
+     #[turbo_tasks::function(operation)]
+@@ -2125,7 +2122,7 @@ impl SingleModuleGraph {
+         entries: ResolvedVc<GraphEntries>,
+         options: ModuleGraphOptions,
+     ) -> Result<Vc<Self>> {
+-        SingleModuleGraph::new_inner(&*entries.await?, &Default::default(), options).await
++        SingleModuleGraph::new_inner(&*entries.await?, None, options).await
+     }
+ 
+     #[turbo_tasks::function(operation)]
+@@ -2136,7 +2133,7 @@ impl SingleModuleGraph {
+     ) -> Result<Vc<Self>> {
+         SingleModuleGraph::new_inner(
+             &*entries.await?,
+-            &visited_modules.connect().await?.modules,
++            Some(visited_modules.connect().await?),
+             options,
+         )
+         .await
+@@ -2149,7 +2146,7 @@ impl SingleModuleGraph {
+         visited_modules: OperationVc<VisitedModules>,
+         options: ModuleGraphOptions,
+     ) -> Result<Vc<Self>> {
+-        SingleModuleGraph::new_inner(&entries, &visited_modules.connect().await?.modules, options)
++        SingleModuleGraph::new_inner(&entries, Some(visited_modules.connect().await?), options)
+             .await
+     }
+ 
+@@ -2413,19 +2410,28 @@ impl SingleModuleGraphBuilderNode {
+ }
+ 
+ struct SingleModuleGraphBuilder<'a> {
+-    visited_modules: &'a FxHashMap<ResolvedVc<Box<dyn Module>>, GraphNodeIndex>,
++    /// The modules of the graphs before this one. Shared with the `edges()` futures, which may
++    /// run on other threads.
++    visited_modules: Option<ReadRef<VisitedModules>>,
+ 
+-    /// Filled by `edges()`, which the traversal calls once per unique module, so each module's
+-    /// node data is resolved exactly once and concurrently with the traversal.
+-    node_data: &'a Mutex<FxHashMap<ResolvedVc<Box<dyn Module>>, ModuleGraphNodeData>>,
++    /// Filled by `data()` with what `edges()` resolved. The traversal calls `edges()` once per
++    /// unique module, so each module's node data is resolved exactly once and concurrently with
++    /// the traversal.
++    node_data: &'a mut FxHashMap<ResolvedVc<Box<dyn Module>>, ModuleGraphNodeData>,
+ 
+     emit_spans: bool,
+ 
+     options: ModuleGraphOptions,
+ }
+-impl Visit<SingleModuleGraphBuilderNode, RefData> for SingleModuleGraphBuilder<'_> {
+-    type EdgesIntoIter = Vec<(SingleModuleGraphBuilderNode, RefData)>;
+-    type EdgesFuture = impl Future<Output = Result<Self::EdgesIntoIter>>;
++impl SpawnedVisit<SingleModuleGraphBuilderNode, RefData> for SingleModuleGraphBuilder<'_> {
++    type Data = ModuleGraphNodeData;
++    type EdgesFuture = impl Future<
++            Output = Result<(
++                ModuleGraphNodeData,
++                Vec<(SingleModuleGraphBuilderNode, RefData)>,
++            )>,
++        > + Send
++        + 'static;
+ 
+     fn visit(
+         &mut self,
+@@ -2439,6 +2445,10 @@ impl Visit<SingleModuleGraphBuilderNode, RefData> for SingleModuleGraphBuilder<'
+         }
+     }
+ 
++    fn data(&mut self, node: &SingleModuleGraphBuilderNode, data: ModuleGraphNodeData) {
++        self.node_data.insert(node.module(), data);
++    }
++
+     fn edges(&mut self, node: &SingleModuleGraphBuilderNode) -> Self::EdgesFuture {
+         // Destructure beforehand to not have to clone the whole node when entering the async block
+         let &SingleModuleGraphBuilderNode::Module {
+@@ -2448,8 +2458,7 @@ impl Visit<SingleModuleGraphBuilderNode, RefData> for SingleModuleGraphBuilder<'
+             // These are always skipped in `visit()`
+             unreachable!()
+         };
+-        let visited_modules = self.visited_modules;
+-        let node_data = self.node_data;
++        let visited_modules = self.visited_modules.clone();
+         let emit_spans = self.emit_spans;
+         let options = self.options;
+         let ModuleGraphOptions {
+@@ -2472,7 +2481,6 @@ impl Visit<SingleModuleGraphBuilderNode, RefData> for SingleModuleGraphBuilder<'
+                 referenced_modules_and_affecting_sources(*module, false)
+             };
+             let data = module_graph_node_data(module, options).await?;
+-            node_data.lock().unwrap().insert(module, data);
+             let refs = match refs_cell.await {
+                 Ok(refs) => refs,
+                 Err(e) => {
+@@ -2480,7 +2488,8 @@ impl Visit<SingleModuleGraphBuilderNode, RefData> for SingleModuleGraphBuilder<'
+                 }
+             };
+ 
+-            refs.iter()
++            let edges = refs
++                .iter()
+                 .flat_map(|(reference, resolved)| {
+                     resolved.modules.iter().map(|m| {
+                         (
+@@ -2508,8 +2517,12 @@ impl Visit<SingleModuleGraphBuilderNode, RefData> for SingleModuleGraphBuilder<'
+                     ) || is_traced
+                 })
+                 .map(async |(reference, ty, binding_usage, target)| {
+-                    let to = if let Some(idx) = visited_modules.get(&target) {
+-                        SingleModuleGraphBuilderNode::new_visited_module(target, *idx)
++                    let visited = visited_modules
++                        .as_ref()
++                        .and_then(|visited| visited.modules.get(&target))
++                        .copied();
++                    let to = if let Some(idx) = visited {
++                        SingleModuleGraphBuilderNode::new_visited_module(target, idx)
+                     } else {
+                         SingleModuleGraphBuilderNode::new_module(
+                             emit_spans,
+@@ -2528,7 +2541,8 @@ impl Visit<SingleModuleGraphBuilderNode, RefData> for SingleModuleGraphBuilder<'
+                     ))
+                 })
+                 .try_join()
+-                .await
++                .await?;
++            Ok((data, edges))
+         }
+     }
+ 
+@@ -2847,6 +2861,62 @@ pub mod tests {
+         .await;
+     }
+ 
++    /// A frontier of hundreds of modules is resolved in batches on other threads (see
++    /// `AdjacencyMap::visit_spawned`). The graph must list every module once and keep each
++    /// module's references in the order the module declares them.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
++    async fn test_wide_graph_keeps_reference_order() {
++        const WIDTH: usize = 300;
++        let name = |i: usize| RcStr::from(format!("m{i:03}.js"));
++        let leaf = |i: usize| RcStr::from(format!("x{}.js", i % 10));
++        run_graph_test(
++            vec![rcstr!("a.js")],
++            {
++                let mut deps = FxHashMap::default();
++                deps.insert(rcstr!("a.js"), (0..WIDTH).map(name).collect());
++                for i in 0..WIDTH {
++                    deps.insert(name(i), vec![leaf(i), name((i + 1) % WIDTH)]);
++                }
++                deps
++            },
++            move |graph, entry_modules, module_to_name| {
++                assert_eq!(module_to_name.len(), 1 + WIDTH + 10);
++                let mut references: FxHashMap<RcStr, Vec<RcStr>> = FxHashMap::default();
++                graph.traverse_edges_dfs(
++                    entry_modules,
++                    &mut (),
++                    |parent, target, _| {
++                        if let Some((parent, _)) = parent {
++                            references
++                                .entry(module_to_name[&parent].clone())
++                                .or_default()
++                                .push(module_to_name[&target].clone());
++                        }
++                        Ok(GraphTraversalAction::Continue)
++                    },
++                    |_, _, _| Ok(()),
++                    false,
++                    false,
++                )?;
++                assert_eq!(
++                    references[&rcstr!("a.js")],
++                    (0..WIDTH).map(name).collect::<Vec<_>>()
++                );
++                for i in 0..WIDTH {
++                    assert_eq!(
++                        references[&name(i)],
++                        vec![leaf(i), name((i + 1) % WIDTH)],
++                        "references of {}",
++                        name(i)
++                    );
++                }
++                assert_eq!(references.len(), 1 + WIDTH);
++                Ok(())
++            },
++        )
++        .await;
++    }
++
+     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+     async fn test_traverse_dfs_from_entries_cycle() {
+         run_graph_test(
