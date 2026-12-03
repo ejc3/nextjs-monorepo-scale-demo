@@ -5,6 +5,8 @@
 //
 //   GYM_ROOT=/scratch/turbopack-gym node scripts/turbopack-gym/setup.mjs
 //   node scripts/turbopack-gym/setup.mjs --tag v16.4.0 --no-fp
+//   node scripts/turbopack-gym/setup.mjs --tag v16.6.0-canary.1 --apps monolith,quick
+//                                                         # only these apps (vizdash's lockfile pins one Next release)
 //   node scripts/turbopack-gym/setup.mjs --host bigbox   # apps + the base binding, on another machine
 //                                                         # (run a local setup first: bindings build here)
 //
@@ -38,6 +40,7 @@ const a = parseArgs(process.argv.slice(2), {
   "no-fp": "bool",
   host: 1,
   "apps-only": "bool",
+  apps: 1,
 });
 const TAG = a.tag || "v16.4.0";
 const NEXT_VERSION = TAG.replace(/^v/, "");
@@ -99,7 +102,10 @@ const generate = (dir, { gen, args }) =>
 
 function setupApps() {
   ensureDir(APPS);
+  const only = a.apps ? a.apps.split(",") : null;
+  for (const n of only || []) if (!APP_SPECS[n]) throw new Error(`--apps: no app named ${n}`);
   for (const [name, raw] of Object.entries(APP_SPECS)) {
+    if (only && !only.includes(name)) continue;
     const spec = specOf(raw);
     const dir = join(APPS, name);
     const fresh = mkdtempSync(join(tmpdir(), "gym-app-"));

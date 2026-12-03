@@ -566,7 +566,7 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
   - `setup.mjs` (`make gym-setup`): clone next.js, check `gym/base` is the tag's commit,
     build the base binding through `build.mjs` and a frame-pointer one, (re)generate and
     install the `monolith` and 401-route `quick` apps and their vizdash counterparts
-    `vizdash` and `vizdash-quick` whenever their tree differs from the generator's; `--host` sets up the apps and ships the base binding to another machine.
+    `vizdash` and `vizdash-quick` whenever their tree differs from the generator's; `--host` sets up the apps and ships the base binding to another machine. `--tag <release>` builds another Next.js release (the apps install that version; `build.mjs` passes the cargo features that release's `next-napi-bindings` declares) and `--apps monolith,quick` limits the apps, since vizdash's lockfile pins one release.
   - Bindings (`bindings.mjs`): an immutable store, `bindings/.store/<module hash>/`
     (module, `candidate.diff` against `gym/base` including untracked files,
     `source.json`), and `bindings/<name>` a symlink flipped by `rename()`; a run resolves a
@@ -594,7 +594,10 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
     the stack by `drift.mjs` instead, such as upstream's u1, which replaces 22's runner), `scaling.mjs` (`make gym-scaling`: lane sizes
     one build at a time holding the box, bindings interleaved, a completion manifest in
     `sweeps.jsonl`), `profile.mjs` (`perf` on-CPU and `sched_switch` on the profiled CPUs,
-    phase `--time` windows), `show.mjs` (a run's CPU timeline), `depth.mjs` (longest import
+    phase `--time` windows), `warm-profile.mjs` (the same for one warm build: a cold seed
+    build, its reflink snapshot restored, `drift.mjs`'s edit of N modules, then the build
+    under `perf`; `perf-attrib.py` turns `perf script` output into CPU-seconds, wall span
+    and cores busy per analysis, per turbo-tasks function and per serial stretch), `show.mjs` (a run's CPU timeline), `depth.mjs` (longest import
     chain).
   - `drift.mjs`: the persistent build cache against source drift (the second observation
     of #98043). Edits its own app copy (`--app`, never `monolith`/`quick`; generate one

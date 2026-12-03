@@ -61,6 +61,25 @@ const check = (ok, what) => {
   if (!ok) failed++;
 };
 
+// The tests of Next.js's JavaScript patches (next-ab.mjs, route-stats.mjs) compile the
+// vendored v16.4.0 sources over the quick app's installed next. On a gym set up for another
+// release (setup.mjs --tag) they do not apply; each prints why instead of running.
+const quickNext = (() => {
+  try {
+    return JSON.parse(
+      readFileSync(join(APPS, "quick", "node_modules", "next", "package.json"), "utf8"),
+    ).version;
+  } catch {
+    return null;
+  }
+})();
+const VENDORED_NEXT = (await import("./next-ab.mjs")).SOURCES_NEXT;
+const vendored = quickNext === null || quickNext === VENDORED_NEXT;
+const notApplicable = (what) =>
+  console.log(
+    `n/a  ${what} (the quick app has next ${quickNext}; the vendored sources are ${VENDORED_NEXT})`,
+  );
+
 // --- locks ------------------------------------------------------------------------
 const scratch = mkdtempSync(join(tmpdir(), "gym-selftest-"));
 const env = { ...process.env, GYM_LOCKS: join(scratch, "locks") };
@@ -1064,7 +1083,8 @@ function reportWith(keys, extra = {}, args = []) {
   // on the quick app (its own typescript and next): candidate 62 replaces the app's
   // dist/server/config-shared.js, base and candidate compiled from the vendored source
   const quick = join(APPS, "quick");
-  if (existsSync(join(quick, "node_modules", "typescript"))) {
+  if (!vendored) notApplicable("next-ab.mjs overlay of candidate 62");
+  else if (existsSync(join(quick, "node_modules", "typescript"))) {
     const work = mkdtempSync(join(tmpdir(), "gym-selftest-next-ab-"));
     try {
       const { overlays, sources } = buildOverlays({
@@ -1380,7 +1400,8 @@ if (a.builds) {
 }
 
 // --- route-stats.mjs -----------------------------------------------------------------
-if (a.builds) {
+if (a.builds && !vendored) notApplicable("route-stats.mjs on a kept build (candidate 60)");
+if (a.builds && vendored) {
   // on a kept build of the quick app: candidate 60 writes the build's own stats file, and a
   // patch that changes the stats is refused
   const { bench } = await import("./bench.mjs");
@@ -1439,7 +1460,8 @@ if (a.builds) {
 }
 
 // --- next-ab.mjs ---------------------------------------------------------------------
-if (a.builds) {
+if (a.builds && !vendored) notApplicable("next-ab.mjs A/B of candidate 62");
+if (a.builds && vendored) {
   // candidate 62 on the quick app: with the reference (base told the worker count the
   // candidate computes) the outputs match; against base's default count they do not, and the
   // run is refused

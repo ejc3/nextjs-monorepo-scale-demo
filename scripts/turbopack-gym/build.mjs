@@ -14,7 +14,7 @@
 // entry that $GYM_ROOT/bindings/<name> is flipped to (bindings.mjs).
 
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { installBinding } from "./bindings.mjs";
 import { join, resolve } from "node:path";
 import {
@@ -37,7 +37,16 @@ export const CARGO_ENV = {
   CARGO_PROFILE_RELEASE_LTO: "false",
   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16",
 };
-export const FEATURES = "image-extended,tracing/release_max_level_trace";
+// The features of next.js's own release build (packages/next-swc `build-native-release`).
+// v16.4.0's adds image-extended; canary's next-napi-bindings no longer declares it, so it is
+// passed only where the worktree's manifest has it.
+export function featuresFor(cwd) {
+  const manifest = readFileSync(join(cwd, "crates", "next-napi-bindings", "Cargo.toml"), "utf8");
+  return [
+    ...(/^image-extended\s*=/m.test(manifest) ? ["image-extended"] : []),
+    "tracing/release_max_level_trace",
+  ].join(",");
+}
 
 export function worktreeFor(name) {
   return name === "base" ? NEXTJS : join(WORKTREES, name);
@@ -92,6 +101,7 @@ export async function build(name, { from, patches = [], jobs } = {}) {
         base: sh("git", ["-C", wt, "rev-parse", "gym/base"]).trim(),
         built: new Date().toISOString(),
         cargo: CARGO_ENV,
+        features: featuresFor(wt),
         seconds: (Date.now() - t0) / 1000,
       },
       null,
@@ -111,7 +121,7 @@ export async function cargoBuild({ cwd, target, log, jobs, env = {} }) {
       "bash",
       [
         "-c",
-        `exec taskset -c ${BUILD_CPUS} cargo build -p next-napi-bindings --release --features ${FEATURES} ${jobs ? `-j ${jobs}` : ""} > ${log} 2>&1`,
+        `exec taskset -c ${BUILD_CPUS} cargo build -p next-napi-bindings --release --features ${featuresFor(cwd)} ${jobs ? `-j ${jobs}` : ""} > ${log} 2>&1`,
       ],
       {
         cwd,
