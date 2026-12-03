@@ -604,7 +604,8 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
     and cores busy per analysis, per turbo-tasks function and per serial stretch), `canary-record.mjs` (a record of
     drift sweeps taken on another release than v16.4.0, where `record.mjs`'s binding checks do
     not apply: it runs on the box that measured, refuses sweeps of more than one boot or app
-    tree, and reads each binding's patch list from `bench/turbopack-gym/canary-bindings.json`),
+    tree, and reads each binding's patch list from `bench/turbopack-gym/canary-bindings.json`, which
+    also pins the source diff hash each list was measured as: a run of another source is refused),
     `show.mjs` (a run's CPU timeline), `depth.mjs` (longest import
     chain).
   - `drift.mjs`: the persistent build cache against source drift (the second observation

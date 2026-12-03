@@ -12,8 +12,9 @@
 //                the per-route functions started executing.
 // --profile:     the JSON printed by warm-profile.mjs or profile.mjs for one build, whose
 //                run directory holds perf-attrib.py's attrib.json.
-// The patches inside each binding are read from bench/turbopack-gym/canary-bindings.json; a
-// binding that is not listed there is refused.
+// The patches inside each binding are read from bench/turbopack-gym/canary-bindings.json,
+// with the source diff hash they were measured as; a binding that is not listed there, or
+// whose runs loaded another source, is refused.
 //
 // Like drift.mjs record, it counts the attempt that finished each point of a resumed sweep.
 // It refuses: a sweep that did not complete; builds of one binding name from more than one
@@ -70,12 +71,19 @@ function bind(r) {
   const plain = r.binding.replace(/-fp$/, "");
   if (!(plain in MAP.bindings))
     throw new Error(`binding ${r.binding} is not in bench/turbopack-gym/canary-bindings.json`);
+  const entry = MAP.bindings[plain];
   const src = { head: r.bindingSource?.head ?? null, diffSha256: r.bindingSource?.diffSha256 };
+  // The patch list is credited only to the source it was written down for: a name rebuilt
+  // with other edits has another diff. setup.mjs's base-fp records no head.
+  if (src.diffSha256 !== entry.diffSha256 || (src.head !== null && src.head !== MAP.head))
+    throw new Error(
+      `run ${r.id}: binding ${r.binding} (head ${src.head}, diff ${src.diffSha256}) is not the source canary-bindings.json lists for it (${entry.diffSha256})`,
+    );
   const had = bindings[r.binding];
   if (had && (had.head !== src.head || had.diffSha256 !== src.diffSha256))
     throw new Error(`run ${r.id}: binding ${r.binding} was built from another source than before`);
   bindings[r.binding] = {
-    patches: MAP.bindings[plain],
+    patches: entry.patches,
     ...src,
     framePointers: /-fp$/.test(r.binding),
   };

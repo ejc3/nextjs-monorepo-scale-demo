@@ -2,22 +2,125 @@
   "release": "vercel/next.js v16.6.0-canary.1",
   "bindingBuild": "next-napi-bindings, cargo --release, CARGO_PROFILE_RELEASE_LTO=false, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, features tracing/release_max_level_trace; a name ending in -fp adds -Cforce-frame-pointers=yes",
   "bindings": {
-    "base": [],
-    "cgorder": ["89-upstream-101627.patch"],
-    "union": ["80-canary-union.patch"],
-    "heap": ["81-canary-heap-shards.patch"],
-    "manifest": ["82-canary-manifest-shared.patch"],
-    "emit": ["83-canary-emit-ops.patch"],
-    "merged": ["84-canary-merged-crossing.patch"],
-    "srcgroups": ["86-canary-client-reference-source-groups.patch"],
-    "asyncflags": ["87-canary-async-flags.patch"],
-    "graph": ["80-canary-union.patch", "85-canary-graph-spawned-traversal.patch"],
-    "uctl": ["80-canary-union.patch", "86-canary-client-reference-source-groups.patch"],
-    "gctl": ["80-canary-union.patch", "85-canary-graph-spawned-traversal.patch", "86-canary-client-reference-source-groups.patch"],
-    "graphhold": ["80-canary-union.patch", "85-canary-graph-spawned-traversal.patch", "88-canary-graph-delay-control.patch"],
-    "proposed": ["82-canary-manifest-shared.patch", "84-canary-merged-crossing.patch", "86-canary-client-reference-source-groups.patch"],
-    "proposed4": ["82-canary-manifest-shared.patch", "84-canary-merged-crossing.patch", "86-canary-client-reference-source-groups.patch", "83-canary-emit-ops.patch"],
-    "proposedheap": ["82-canary-manifest-shared.patch", "84-canary-merged-crossing.patch", "86-canary-client-reference-source-groups.patch", "81-canary-heap-shards.patch"],
-    "allseven": ["82-canary-manifest-shared.patch", "84-canary-merged-crossing.patch", "86-canary-client-reference-source-groups.patch", "83-canary-emit-ops.patch", "81-canary-heap-shards.patch"]
-  }
+    "base": {
+      "patches": [],
+      "diffSha256": "e3b0c44298fc1c14"
+    },
+    "cgorder": {
+      "patches": [
+        "89-upstream-101627.patch"
+      ],
+      "diffSha256": "932153d9be63cedf"
+    },
+    "union": {
+      "patches": [
+        "80-canary-union.patch"
+      ],
+      "diffSha256": "6dd8eb034e268a37"
+    },
+    "heap": {
+      "patches": [
+        "81-canary-heap-shards.patch"
+      ],
+      "diffSha256": "0592fb9d86102c42"
+    },
+    "manifest": {
+      "patches": [
+        "82-canary-manifest-shared.patch"
+      ],
+      "diffSha256": "62c593ab1f48f396"
+    },
+    "emit": {
+      "patches": [
+        "83-canary-emit-ops.patch"
+      ],
+      "diffSha256": "406f5e735950bf5c"
+    },
+    "merged": {
+      "patches": [
+        "84-canary-merged-crossing.patch"
+      ],
+      "diffSha256": "9cda83a5060b0952"
+    },
+    "srcgroups": {
+      "patches": [
+        "86-canary-client-reference-source-groups.patch"
+      ],
+      "diffSha256": "7cab0e31c5f920c7"
+    },
+    "asyncflags": {
+      "patches": [
+        "87-canary-async-flags.patch"
+      ],
+      "diffSha256": "ae4bad85987ef76a"
+    },
+    "graph": {
+      "patches": [
+        "80-canary-union.patch",
+        "85-canary-graph-spawned-traversal.patch"
+      ],
+      "diffSha256": "60d51d62e1014a84"
+    },
+    "uctl": {
+      "patches": [
+        "80-canary-union.patch",
+        "86-canary-client-reference-source-groups.patch"
+      ],
+      "diffSha256": "5fd5ae3e3d732275"
+    },
+    "gctl": {
+      "patches": [
+        "80-canary-union.patch",
+        "85-canary-graph-spawned-traversal.patch",
+        "86-canary-client-reference-source-groups.patch"
+      ],
+      "diffSha256": "ecb5637c606226a7"
+    },
+    "graphhold": {
+      "patches": [
+        "80-canary-union.patch",
+        "85-canary-graph-spawned-traversal.patch",
+        "88-canary-graph-delay-control.patch"
+      ],
+      "diffSha256": "6be691405f34ee9d"
+    },
+    "proposed": {
+      "patches": [
+        "82-canary-manifest-shared.patch",
+        "84-canary-merged-crossing.patch",
+        "86-canary-client-reference-source-groups.patch"
+      ],
+      "diffSha256": "b946ca60c005f0c9"
+    },
+    "proposed4": {
+      "patches": [
+        "82-canary-manifest-shared.patch",
+        "84-canary-merged-crossing.patch",
+        "86-canary-client-reference-source-groups.patch",
+        "83-canary-emit-ops.patch"
+      ],
+      "diffSha256": "dc91f83b147ce188"
+    },
+    "proposedheap": {
+      "patches": [
+        "82-canary-manifest-shared.patch",
+        "84-canary-merged-crossing.patch",
+        "86-canary-client-reference-source-groups.patch",
+        "81-canary-heap-shards.patch"
+      ],
+      "diffSha256": "7cda067719d60fb5"
+    },
+    "allseven": {
+      "patches": [
+        "82-canary-manifest-shared.patch",
+        "84-canary-merged-crossing.patch",
+        "86-canary-client-reference-source-groups.patch",
+        "83-canary-emit-ops.patch",
+        "81-canary-heap-shards.patch"
+      ],
+      "diffSha256": "5fd5ae3e3d732275"
+    }
+  },
+  "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+  "note": "diffSha256 is the first 16 hex digits of the sha256 of a binding's source diff against the release (the store entry's candidate.diff), as bench.mjs saves it with every run; e3b0c44298fc1c14 is the empty diff. The values are those of the bindings the records measured."
 }

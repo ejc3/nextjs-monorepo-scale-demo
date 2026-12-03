@@ -692,6 +692,12 @@ rmSync(scratch, { recursive: true, force: true });
   const appDir = join(root, "apps", "drift-t");
   const machine = { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" };
   let lastErr = "";
+  const canaryMap = JSON.parse(
+    readFileSync(
+      new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url),
+      "utf8",
+    ),
+  );
   const attempt = (tamper = () => {}) => {
     for (const d of ["runs", "results", "apps"])
       rmSync(join(root, d), { recursive: true, force: true });
@@ -729,7 +735,7 @@ rmSync(scratch, { recursive: true, force: true });
         appHash: l.n ? "edited" : plan.pristine,
         env: { TURBO_ENGINE_IGNORE_DIRTY: "1" },
         machine: { ...machine, buildNode: "v0" },
-        bindingSource: { head: "h", diffSha256: null },
+        bindingSource: { head: canaryMap.head, diffSha256: canaryMap.bindings.base.diffSha256 },
         wall: 10,
         memPeakGiB: 1,
         turbopack: { s: 6, at: 1, cores: 2 },
@@ -776,8 +782,18 @@ rmSync(scratch, { recursive: true, force: true });
     "canary record counts the attempt that finished each point",
   );
   check(
-    attempt((_, runs) => (runs.w1.bindingSource = { head: "other", diffSha256: null })) !== 0,
+    attempt((_, runs) => (runs.w1.bindingSource = { ...runs.w1.bindingSource, head: "other" })) !==
+      0,
     "canary record refuses one binding name built from two sources",
+  );
+  // a binding rebuilt under its name with other edits: every run agrees, none is the map's diff
+  const rebuilt = (_, runs) => {
+    for (const r of Object.values(runs))
+      r.bindingSource = { ...r.bindingSource, diffSha256: "0000000000000000" };
+  };
+  check(
+    attempt(rebuilt) !== 0 && /not the source canary-bindings\.json lists/.test(lastErr),
+    "canary record refuses a binding whose source is not the one its patches are listed for",
   );
   check(
     attempt((_, runs) => (runs.w1.taskStats = true)) !== 0,
