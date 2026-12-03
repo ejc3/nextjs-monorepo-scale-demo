@@ -1,0 +1,7 @@
+{
+  "description": "a control for 85's cold comparison, and a cold-build cost found while taking it: derived_isolated_merged_groups (next-core, app client reference chunks) hashed the indices of every chunk group containing a client reference's source module into an FxIndexSet once per reference, to look up one index. It now scans the groups for that index and builds the set only for framework references. In the cold profile of the union this function was 127 of 277 CPU-seconds, and its hash inserts are inlined in the union's binding and out of line in base's and 85's, which cost 85 about 22 CPU-seconds in an unrelated loop",
+  "patch": "bench/turbopack-gym/candidates/86-canary-client-reference-source-groups.patch",
+  "base": "vercel/next.js v16.6.0-canary.1 + 80-canary-union",
+  "requires": ["80-canary-union"],
+  "climb": false
+}

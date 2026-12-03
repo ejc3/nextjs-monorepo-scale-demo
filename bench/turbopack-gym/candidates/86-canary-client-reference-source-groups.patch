@@ -1,0 +1,41 @@
+diff --git a/crates/next-core/src/next_app/app_client_references_chunks.rs b/crates/next-core/src/next_app/app_client_references_chunks.rs
+index 1b097d8c..5f9152a7 100644
+--- a/crates/next-core/src/next_app/app_client_references_chunks.rs
++++ b/crates/next-core/src/next_app/app_client_references_chunks.rs
+@@ -69,10 +69,6 @@ async fn derived_isolated_merged_groups(
+         let source_groups = chunk_group_info
+             .get_chunk_groups_for_module(*source_module)
+             .await?;
+-        let source_indices = source_groups
+-            .iter()
+-            .map(|group| group.index)
+-            .collect::<FxIndexSet<_>>();
+         let parent_indices = if let Some(server_component) = server_component {
+             let groups = chunk_group_info
+                 .get_chunk_groups_for_module(*server_component)
+@@ -86,7 +82,12 @@ async fn derived_isolated_merged_groups(
+             };
+             let server_component_index = group.index;
+             let mut indices = FxIndexSet::default();
+-            if source_indices.contains(&server_component_index) {
++            // The source module can be in thousands of chunk groups: scan them for the one index
++            // instead of hashing all of them into a set per reference.
++            if source_groups
++                .iter()
++                .any(|group| group.index == server_component_index)
++            {
+                 indices.insert(server_component_index);
+             }
+             // A reference may be imported both directly and through async chunks inside its server
+@@ -106,7 +107,10 @@ async fn derived_isolated_merged_groups(
+             indices
+         } else {
+             // These are the framework-level references, fall back to the source module's groups.
+-            source_indices
++            source_groups
++                .iter()
++                .map(|group| group.index)
++                .collect::<FxIndexSet<_>>()
+         };
+         if parent_indices.is_empty() {
+             let error = anyhow::anyhow!("source chunk groups have no eligible parent");
