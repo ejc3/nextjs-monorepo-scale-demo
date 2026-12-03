@@ -1235,8 +1235,13 @@ canary, 81, 82 + 84 + 86 and all six; on 24 CPUs at 1 and 10 imports, 87 (the fi
 `bench/turbopack-canary-close.json` (`canary-record.mjs`) is a fourth boot of that machine
 type: on 192 CPUs at 1,000 imports, 82 + 84 + 86 with 83, with 81 and with both; on 24 CPUs,
 candidate 85 against 85 with a delay (88) under task counters, and vercel/next.js#101627 as
-posted (89) against canary; and cold profiles of canary on 24 and on 192 CPUs. No doc cites
-these records yet, and numbers from different boots are not compared with each other.
+posted (89) against canary; and cold profiles of canary on 24 and on 192 CPUs.
+`bench/turbopack-canary-cascade.json` holds no timings: it is the file-by-file comparison of
+the app's build output before and after one import edit (the stock `next@16.6.0-canary.1`
+package), with three controls (small-chunk merging off, a label-only edit, and the gym's
+canary binding with and without #101627); the scripts that made it are in
+`bench/turbopack-gym/tools/cascade/`. No doc cites these records yet, and numbers from
+different boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from

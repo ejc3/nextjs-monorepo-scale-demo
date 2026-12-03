@@ -1,0 +1,953 @@
+{
+ "what": "What one new import changes in a production build's output, on vercel/next.js v16.6.0-canary.1: cold builds of the generated monolith before and after the one edit of drift.mjs --edit import --points 1, compared file by file; with three controls. No timings.",
+ "tools": "bench/turbopack-gym/tools/cascade/: edit.mjs (the edit), compare.py and extra.py (the stock pair and the two controls), why499.py and perroute.py (the changed client chunks), quick.py and moved.py (the pairs built with gym bindings)",
+ "stock": {
+  "what": "two cold builds of one generated app with the stock binding, the tree as generated (a) and after one import edit (b), compared file by file; and a second build of the edited tree (b2) as a control",
+  "next": "16.6.0-canary.1",
+  "react": "19.2.7",
+  "binding": "@next/swc as installed from npm (no patches)",
+  "build": "next build --experimental-build-mode=compile, cold, MONOLITH_BUILD_ID and NEXT_SERVER_ACTIONS_ENCRYPTION_KEY fixed",
+  "app": {
+   "generator": "node-monorepo-perf scripts/monolith-gen.mjs",
+   "files": 16071,
+   "tsFiles": 16068,
+   "routes": 2071,
+   "pages": 1709,
+   "handlers": 362,
+   "layouts": 192,
+   "features": 420,
+   "featureModules": 29,
+   "ui": 700,
+   "utils": 500,
+   "options": {
+    "routes": 2070,
+    "handlerPct": 19,
+    "dynamicPct": 30,
+    "groups": 12,
+    "sections": 16,
+    "crossPct": 25
+   },
+   "seed": 98043,
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7"
+  },
+  "edit": {
+   "module": "src/features/f001/m01.ts",
+   "id": "f001m01",
+   "labelFrom": "f001m01-0",
+   "labelTo": "f001m01-0-drift",
+   "newImport": "@/lib/u012",
+   "importedName": "u012_fn0",
+   "newExport": "f001m01_drift",
+   "as": "scripts/turbopack-gym/drift.mjs --edit import --points 1 (reproduced in edit.mjs)"
+  },
+  "excluded": [
+   "cache",
+   "trace",
+   "trace-build",
+   "trace-turbopack"
+  ],
+  "control": {
+   "what": "b against b2, two builds of the edited tree",
+   "differentFiles": 2,
+   "which": [
+    "prerender-manifest.json",
+    "server/preview-props.json"
+   ],
+   "why": "preview mode keys are random per build",
+   "everythingElseIdentical": true,
+   "counts": {
+    "client chunk": {
+     "same": 2139
+    },
+    "client reference manifest": {
+     "same": 2073
+    },
+    "file trace (nft.json)": {
+     "same": 2076
+    },
+    "other manifest": {
+     "same": 9663,
+     "different": 2,
+     "otherwiseDifferent": 2,
+     "otherwise:-3+3": 2
+    },
+    "rest": {
+     "same": 7
+    },
+    "server chunk": {
+     "same": 10270
+    },
+    "server entry (page.js, route.js)": {
+     "same": 2080
+    },
+    "source map": {
+     "same": 12346
+    }
+   }
+  },
+  "files": {
+   "inA": 40654,
+   "inB": 40656,
+   "samePathSameBytes": 37470,
+   "samePathDifferent": 2675,
+   "onlyInA": 509,
+   "onlyInB": 511,
+   "byKind": {
+    "client JS chunk": {
+     "inA": 2139,
+     "samePathSameBytes": 1640,
+     "onlyInA": 499,
+     "inB": 2139,
+     "onlyInB": 499
+    },
+    "client reference manifest": {
+     "inA": 2073,
+     "samePathDifferent": 991,
+     "samePathDifferentOnlyInEmbeddedChunkNames": 991,
+     "samePathSameBytes": 1082,
+     "inB": 2073
+    },
+    "file trace (nft.json)": {
+     "inA": 2076,
+     "samePathSameBytes": 1080,
+     "samePathDifferent": 996,
+     "inB": 2076
+    },
+    "other manifest": {
+     "inA": 9665,
+     "samePathSameBytes": 9662,
+     "samePathDifferent": 3,
+     "inB": 9665
+    },
+    "rest": {
+     "inA": 7,
+     "samePathSameBytes": 7,
+     "inB": 7
+    },
+    "server chunk": {
+     "inA": 10269,
+     "samePathSameBytes": 10262,
+     "onlyInA": 5,
+     "samePathDifferent": 2,
+     "inB": 10270,
+     "onlyInB": 6
+    },
+    "server entry (page.js, route.js)": {
+     "inA": 2080,
+     "samePathSameBytes": 1399,
+     "samePathDifferent": 681,
+     "samePathDifferentOnlyInEmbeddedChunkNames": 3,
+     "inB": 2080
+    },
+    "source map": {
+     "inA": 12345,
+     "samePathSameBytes": 12338,
+     "onlyInA": 5,
+     "samePathDifferent": 2,
+     "inB": 12346,
+     "onlyInB": 6
+    }
+   }
+  },
+  "q1_changedByKind": {
+   "client JS chunk": {
+    "of": 2139,
+    "replacedByAFileWithAnotherName": 499,
+    "samePathChanged": 0
+   },
+   "server chunk": {
+    "of": 10269,
+    "replacedByAFileWithAnotherName": 5,
+    "added": 1,
+    "samePathChanged": 2
+   },
+   "client reference manifest": {
+    "of": 2073,
+    "changed": 991
+   },
+   "server entry (page.js, route.js)": {
+    "of": 2080,
+    "changed": 681
+   },
+   "file trace (nft.json)": {
+    "of": 2076,
+    "changed": 996
+   },
+   "other manifest": {
+    "of": 9665,
+    "changed": 3,
+    "which": [
+     "diagnostics/route-bundle-stats.json",
+     "prerender-manifest.json",
+     "server/preview-props.json"
+    ],
+    "note": "two are the random preview keys of the control; the third is diagnostics/route-bundle-stats.json"
+   },
+   "source map": {
+    "of": 12345,
+    "replaced": 5,
+    "added": 1,
+    "samePathChanged": 2,
+    "note": "the maps of the changed server chunks; client chunks have no maps"
+   },
+   "rest": {
+    "of": 7,
+    "changed": 0
+   }
+  },
+  "q2_changedJsChunks": {
+   "client": {
+    "changed": 499,
+    "changedOnlyInEmbeddedChunkNames": 0,
+    "changedForAnotherReason": 499,
+    "theReason": "each holds a copy of feature f001's scope-hoisted module group, and that group gained one side-effect import of the newly imported util's module: the same single insertion of 12 bytes in all 499",
+    "edits": [
+     {
+      "count": 499,
+      "edits": [
+       {
+        "op": "insert",
+        "a": "",
+        "b": "),a.i(748732"
+       }
+      ]
+     }
+    ],
+    "clientChunksThatEmbedAnyChunkPath": 0,
+    "clientChunks": 2139
+   },
+   "server": {
+    "changedOrAdded": 8,
+    "changedOnlyInEmbeddedChunkNames": 0,
+    "detail": [
+     {
+      "kind": "server chunk",
+      "a": "server/chunks/src_02nvf4mwu2aoa._.js",
+      "b": "server/chunks/src_1p9co3h_bxsuz._.js",
+      "bytesA": 2688,
+      "bytesB": 2999,
+      "similarity": 0.9451,
+      "edits": 3,
+      "firstEdits": [
+       {
+        "op": "insert",
+        "a": "",
+        "b": "a.i(975798);"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": "-drift"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": "2}]])},975798,a=>{a.s([\"E\",0,function(a,b=9){let c=0;for(let d of a)c=(c*b+d.w+d.label.length)%4430,d.id%2==0&&(c^=3);return c},\"t\",0,[{id:0,label:\"u012-0\",w:36"
+       }
+      ]
+     },
+     {
+      "kind": "server chunk",
+      "a": "server/chunks/src_0hng3pn3nmsod._.js",
+      "b": "server/chunks/src_0jvv2i79fifa7._.js",
+      "bytesA": 1884,
+      "bytesB": 1900,
+      "similarity": 0.8388,
+      "edits": 4,
+      "firstEdits": [
+       {
+        "op": "insert",
+        "a": "",
+        "b": "a.i(975798);"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": "-drift"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": "2}]])},975798,a=>{a.s([\"E\",0,function(a,b=9){let c=0;for(let d of a)c=(c*b+d.w+d.label.length)%4430,d.id%2==0&&(c^=3);return c},\"t\",0,[{id:0,label:\"u012-0\",w:36"
+       },
+       {
+        "op": "delete",
+        "a": ",78761,a=>{a.s([\"o\",0,function(a,b=3){let c=42;for(let d of a)c=(c*b+d.w+d.label.length)%4664,d.id%2==0&&(c^=174);return c},\"r\",0,[{id:0,label:\"u155-0\",w:20},{i",
+        "b": ""
+       }
+      ]
+     },
+     {
+      "kind": "server chunk",
+      "a": "server/chunks/src_1kcp6_d2qmb5v._.js",
+      "b": "server/chunks/src_1ea1_uvu_sku1._.js",
+      "bytesA": 1589,
+      "bytesB": 2195,
+      "similarity": 0.8388,
+      "edits": 4,
+      "firstEdits": [
+       {
+        "op": "insert",
+        "a": "",
+        "b": "a.i(975798);"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": "-drift"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": "2}]])},975798,a=>{a.s([\"E\",0,function(a,b=9){let c=0;for(let d of a)c=(c*b+d.w+d.label.length)%4430,d.id%2==0&&(c^=3);return c},\"t\",0,[{id:0,label:\"u012-0\",w:36"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": ",78761,a=>{a.s([\"o\",0,function(a,b=3){let c=42;for(let d of a)c=(c*b+d.w+d.label.length)%4664,d.id%2==0&&(c^=174);return c},\"r\",0,[{id:0,label:\"u155-0\",w:20},{i"
+       }
+      ]
+     },
+     {
+      "kind": "server chunk",
+      "a": "server/chunks/src_1xyjb-ud3qsze._.js",
+      "b": "server/chunks/src_1h8_p9svuf_0l._.js",
+      "bytesA": 1886,
+      "bytesB": 2197,
+      "similarity": 0.9234,
+      "edits": 3,
+      "firstEdits": [
+       {
+        "op": "insert",
+        "a": "",
+        "b": "a.i(975798);"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": "-drift"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": "2}]])},975798,a=>{a.s([\"E\",0,function(a,b=9){let c=0;for(let d of a)c=(c*b+d.w+d.label.length)%4430,d.id%2==0&&(c^=3);return c},\"t\",0,[{id:0,label:\"u012-0\",w:36"
+       }
+      ]
+     },
+     {
+      "kind": "server chunk",
+      "a": "server/chunks/src_1y43j33c6_jx1._.js",
+      "b": "server/chunks/src_127c7w3vmmdcs._.js",
+      "bytesA": 1050,
+      "bytesB": 1050,
+      "similarity": 0.8179,
+      "edits": 12,
+      "firstEdits": [
+       {
+        "op": "replace",
+        "a": "663",
+        "b": "2"
+       },
+       {
+        "op": "insert",
+        "a": "",
+        "b": "9"
+       },
+       {
+        "op": "replace",
+        "a": "2",
+        "b": "01"
+       },
+       {
+        "op": "replace",
+        "a": "448",
+        "b": "3"
+       },
+       {
+        "op": "replace",
+        "a": "42",
+        "b": "0111"
+       },
+       {
+        "op": "replace",
+        "a": "G\",0,[{id:0,label:\"u102-0\",w:68},{id:1,label:\"u102-1\",w:57},{id:2,label:\"u102-2\",w:88},{id:3,label:\"u102-3\",w:28},{id:4,label:\"u102-4\",w:75},{id:5,label:\"u102-5",
+        "b": "I"
+       }
+      ]
+     },
+     {
+      "kind": "server chunk",
+      "a": null,
+      "b": "server/chunks/src_lib_08omahpxovems._.js",
+      "bytesB": 2259
+     },
+     {
+      "kind": "server chunk",
+      "a": "server/chunks/ssr/src_features_f001_m11_tsx_1u3ndedw78gnn._.js",
+      "b": "server/chunks/ssr/src_features_f001_m11_tsx_1u3ndedw78gnn._.js",
+      "samePath": true,
+      "similarity": 0.998,
+      "edits": 1,
+      "firstEdits": [
+       {
+        "op": "insert",
+        "a": "",
+        "b": "),a.i(88169"
+       }
+      ]
+     },
+     {
+      "kind": "server chunk",
+      "a": "server/chunks/ssr/src_features_f001_0hfxrq95zy2cl._.js",
+      "b": "server/chunks/ssr/src_features_f001_0hfxrq95zy2cl._.js",
+      "samePath": true,
+      "similarity": 0.998,
+      "edits": 1,
+      "firstEdits": [
+       {
+        "op": "insert",
+        "a": "",
+        "b": "),a.i(455051"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "q3_renamed": {
+   "clientChunksRenamed": 499,
+   "ofThoseIdenticalApartFromEmbeddedNames": 0,
+   "ofThoseWithTheOne12ByteInsertion": 499,
+   "serverChunksRenamed": 5,
+   "serverOfThoseIdenticalApartFromEmbeddedNames": 0,
+   "serverChunksChangedWithoutRename": 2,
+   "note": "client chunk names are content hashes, so every changed client chunk is renamed; the two server/chunks/ssr chunks that changed kept their names"
+  },
+  "q4_clientReferenceManifests": {
+   "changed": 991,
+   "equalByteForByteAfterApplyingTheRenameMap": 991,
+   "renameMapSize": 504
+  },
+  "orderOnly": {
+   "server entry (page.js, route.js)": {
+    "changed": 681,
+    "sameLinesInAnotherOrder": 676,
+    "equalAfterRenameMap": 1,
+    "sameLinesInAnotherOrderAfterRenameMap": 1,
+    "oneLineReplacedByAChunkNotInTheMap": 3
+   },
+   "file trace (nft.json)": {
+    "changed": 996,
+    "sameFilesListInAnotherOrder": 991,
+    "sameListInAnotherOrderAfterRenameMap": 2,
+    "oneEntryReplacedByAChunkNotInTheMap": 3
+   }
+  },
+  "routes": {
+   "withAClientReferenceManifest": 2073,
+   "manifestChanged": 991,
+   "entryChanged": 681,
+   "traceChanged": 996,
+   "anyOfTheThree": 996,
+   "entryChangedAndManifestChanged": 676
+  },
+  "q5_seed": {
+   "editedModule": "src/features/f001/m01.ts",
+   "chunksHoldingItsCode": {
+    "a": [
+     "server/chunks/src_02nvf4mwu2aoa._.js",
+     "server/chunks/src_0hng3pn3nmsod._.js",
+     "server/chunks/src_1kcp6_d2qmb5v._.js",
+     "server/chunks/src_1xyjb-ud3qsze._.js"
+    ],
+    "b": [
+     "server/chunks/src_0jvv2i79fifa7._.js",
+     "server/chunks/src_1ea1_uvu_sku1._.js",
+     "server/chunks/src_1h8_p9svuf_0l._.js",
+     "server/chunks/src_1p9co3h_bxsuz._.js"
+    ]
+   },
+   "itsCodeIsInNoClientChunk": true,
+   "importTarget": "src/lib/u012.ts",
+   "chunksHoldingItsCodeInA": 43,
+   "inB": 47,
+   "importTargetClientChunk": "static/chunks/0pf__uhn-yvai.js (unchanged)",
+   "serverRegrouped": "server/chunks/src_1y43j33c6_jx1._.js (f337m01, u012, u102) became src_127c7w3vmmdcs._.js (f337m01, u012, u029), and src_lib_08omahpxovems._.js is new",
+   "summary": "1 edited module: 4 server chunks hold it and change; 2 more server chunks are regrouped or new and 2 SSR chunks gain one import; 499 client chunks gain one 12-byte import and are renamed; 991 client reference manifests change in chunk names only; 676 server entries and 991 file traces change only in the order of their chunk lists"
+  },
+  "normalization": "a token is the 13-character hash that stands right before .js, ._.js or .css in the name of a chunk file present in either output; 'only in embedded names' means equal after every such token is replaced by one placeholder; the rename map pairs each chunk that exists only in a with the chunk that exists only in b of the same name shape and closest content, and 'equal after the rename map' is a byte comparison after replacing old tokens by their new ones"
+ },
+ "changedClientChunks": {
+  "newClientChunks": 499,
+  "goneClientChunks": 499,
+  "clientChunksInB": 2139,
+  "manifests": 2073,
+  "withTheInsert": 499,
+  "ownerModuleIds": {
+   "175459": 499
+  },
+  "ownerModule": {
+   "175459": {
+    "bytes": 2639,
+    "features": [
+     "001"
+    ],
+    "featureModules": [
+     "001m06",
+     "001m07",
+     "001m09",
+     "001m10",
+     "001m11"
+    ],
+    "utils": [],
+    "head": "175459,a=>{var b=a.i(355282),c=a.i(842306),d=a.i(445898),e=a.i(558597);let f=[{id:0,label:\"f001m06-0\",w:89},{id:1,label:\"f001m06-1\",w:8},{id:2,label:\"f001m06-2\""
+   }
+  },
+  "clientChunksHoldingOwnerModule": {
+   "175459": 499
+  },
+  "bytes": {
+   "min": 6172,
+   "median": 26722,
+   "max": 62475,
+   "total": 13548714
+  },
+  "modulesPerChunk": {
+   "min": 9,
+   "median": 29,
+   "max": 73
+  },
+  "distinctModuleSets": 499,
+  "largestGroupWithSameModuleSet": 1,
+  "moduleIdsInEveryNewChunk": [
+   175459,
+   356370,
+   804010
+  ],
+  "distinctModuleIdsOverall": 843,
+  "routesListingAChunk": {
+   "min": 1,
+   "median": 1,
+   "max": 122,
+   "chunksListedByOneRoute": 436,
+   "chunksListedByNoManifest": 0
+  },
+  "featuresPerChunk": {
+   "median": 4,
+   "max": 9
+  },
+  "mostCommonFeatures": [
+   [
+    "001",
+    499
+   ],
+   [
+    "003",
+    183
+   ],
+   [
+    "004",
+    142
+   ],
+   [
+    "005",
+    91
+   ],
+   [
+    "012",
+    75
+   ],
+   [
+    "002",
+    55
+   ],
+   [
+    "006",
+    36
+   ],
+   [
+    "011",
+    27
+   ]
+  ],
+  "note": "why499.py on the stock pair: the client chunks that exist only after the edit"
+ },
+ "perRoute": {
+  "default": {
+   "manifests": 2073,
+   "clientChunksPerRoute": {
+    "min": 0,
+    "median": 4,
+    "p90": 5,
+    "max": 8
+   },
+   "clientBytesPerRoute": {
+    "min": 0,
+    "median": 425269,
+    "p90": 464562,
+    "max": 550109
+   },
+   "clientChunks": 2139,
+   "clientBytes": 46362819
+  },
+  "mergingOff": {
+   "manifests": 2073,
+   "clientChunksPerRoute": {
+    "min": 0,
+    "median": 34,
+    "p90": 68,
+    "max": 130
+   },
+   "clientBytesPerRoute": {
+    "min": 0,
+    "median": 428983,
+    "p90": 472663,
+    "max": 564931
+   },
+   "clientChunks": 660,
+   "clientBytes": 2849570
+  },
+  "note": "perroute.py: client JS chunks listed by each route's client reference manifest"
+ },
+ "controls": {
+  "mergingOff": {
+   "config": "experimental.turbopackChunking: { minChunkSize: 1, maxChunkCountPerGroup: 100000 }",
+   "files": {
+    "client JS chunk": {
+     "inA": 660,
+     "samePathSameBytes": 659,
+     "onlyInA": 1,
+     "inB": 660,
+     "onlyInB": 1
+    },
+    "client reference manifest": {
+     "inA": 2073,
+     "samePathDifferent": 991,
+     "samePathDifferentOnlyInEmbeddedChunkNames": 991,
+     "samePathSameBytes": 1082,
+     "inB": 2073
+    },
+    "file trace (nft.json)": {
+     "inA": 2076,
+     "samePathDifferent": 996,
+     "samePathSameBytes": 1080,
+     "inB": 2076
+    },
+    "other manifest": {
+     "inA": 9665,
+     "samePathSameBytes": 9662,
+     "samePathDifferent": 3,
+     "inB": 9665
+    },
+    "rest": {
+     "inA": 7,
+     "samePathSameBytes": 7,
+     "inB": 7
+    },
+    "server chunk": {
+     "inA": 10269,
+     "samePathSameBytes": 10262,
+     "onlyInA": 5,
+     "samePathDifferent": 2,
+     "inB": 10270,
+     "onlyInB": 6
+    },
+    "server entry (page.js, route.js)": {
+     "inA": 2080,
+     "samePathDifferent": 681,
+     "samePathSameBytes": 1399,
+     "samePathDifferentOnlyInEmbeddedChunkNames": 3,
+     "inB": 2080
+    },
+    "source map": {
+     "inA": 12345,
+     "samePathSameBytes": 12338,
+     "onlyInA": 5,
+     "samePathDifferent": 2,
+     "inB": 12346,
+     "onlyInB": 6
+    }
+   },
+   "chunks": {
+    "client JS chunk": {
+     "renamedSameContentApartFromEmbeddedNames": 0,
+     "ofThoseAmbiguousPairing": 0,
+     "renamedOrReplacedWithOtherContent": 1,
+     "samePathReallyChanged": 0,
+     "removed": 0,
+     "added": 0
+    },
+    "client CSS chunk": {
+     "renamedSameContentApartFromEmbeddedNames": 0,
+     "ofThoseAmbiguousPairing": 0,
+     "renamedOrReplacedWithOtherContent": 0,
+     "samePathReallyChanged": 0,
+     "removed": 0,
+     "added": 0
+    },
+    "server chunk": {
+     "renamedSameContentApartFromEmbeddedNames": 0,
+     "ofThoseAmbiguousPairing": 0,
+     "renamedOrReplacedWithOtherContent": 5,
+     "samePathReallyChanged": 2,
+     "removed": 0,
+     "added": 1
+    }
+   },
+   "strict": {
+    "client reference manifest": {
+     "checked": 991,
+     "equalAfterApplyingTheRenameMap": 991
+    },
+    "file trace (nft.json)": {
+     "checked": 996
+    },
+    "other manifest": {
+     "checked": 3
+    },
+    "server chunk": {
+     "checked": 2
+    },
+    "server entry (page.js, route.js)": {
+     "checked": 681,
+     "equalAfterApplyingTheRenameMap": 1
+    },
+    "source map": {
+     "checked": 2
+    }
+   }
+  },
+  "labelOnlyEdit": {
+   "edit": "the same module's first label gains \"-drift\"; no new import",
+   "files": {
+    "client JS chunk": {
+     "inA": 2139,
+     "samePathSameBytes": 2139,
+     "inB": 2139
+    },
+    "client reference manifest": {
+     "inA": 2073,
+     "samePathSameBytes": 2073,
+     "inB": 2073
+    },
+    "file trace (nft.json)": {
+     "inA": 2076,
+     "samePathSameBytes": 2072,
+     "samePathDifferent": 4,
+     "inB": 2076
+    },
+    "other manifest": {
+     "inA": 9665,
+     "samePathSameBytes": 9662,
+     "samePathDifferent": 3,
+     "inB": 9665
+    },
+    "rest": {
+     "inA": 7,
+     "samePathSameBytes": 6,
+     "samePathDifferent": 1,
+     "inB": 7
+    },
+    "server chunk": {
+     "inA": 10269,
+     "samePathSameBytes": 10265,
+     "samePathDifferent": 4,
+     "inB": 10269
+    },
+    "server entry (page.js, route.js)": {
+     "inA": 2080,
+     "samePathSameBytes": 2080,
+     "inB": 2080
+    },
+    "source map": {
+     "inA": 12345,
+     "samePathSameBytes": 12339,
+     "samePathDifferent": 6,
+     "inB": 12345
+    }
+   },
+   "chunks": {
+    "client JS chunk": {
+     "renamedSameContentApartFromEmbeddedNames": 0,
+     "ofThoseAmbiguousPairing": 0,
+     "renamedOrReplacedWithOtherContent": 0,
+     "samePathReallyChanged": 0,
+     "removed": 0,
+     "added": 0
+    },
+    "client CSS chunk": {
+     "renamedSameContentApartFromEmbeddedNames": 0,
+     "ofThoseAmbiguousPairing": 0,
+     "renamedOrReplacedWithOtherContent": 0,
+     "samePathReallyChanged": 0,
+     "removed": 0,
+     "added": 0
+    },
+    "server chunk": {
+     "renamedSameContentApartFromEmbeddedNames": 0,
+     "ofThoseAmbiguousPairing": 0,
+     "renamedOrReplacedWithOtherContent": 0,
+     "samePathReallyChanged": 4,
+     "removed": 0,
+     "added": 0
+    }
+   }
+  },
+  "withUpstream101627": {
+   "note": "gym bindings built from the tag: canary, and canary with vercel/next.js#101627 as posted (candidate 89); quick.py, which pairs no chunks",
+   "canary": {
+    "client JS chunk": {
+     "inA": 2139,
+     "inB": 2139,
+     "onlyInA": 499,
+     "same": 1640,
+     "onlyInB": 499
+    },
+    "client reference manifest": {
+     "inA": 2073,
+     "inB": 2073,
+     "same": 1082,
+     "samePathDifferent": 991
+    },
+    "file trace (nft.json)": {
+     "inA": 2076,
+     "inB": 2076,
+     "same": 1080,
+     "samePathDifferent": 996,
+     "sameLinesInAnotherOrder": 991
+    },
+    "other": {
+     "inA": 9679,
+     "inB": 9679,
+     "same": 9676,
+     "samePathDifferent": 3
+    },
+    "server chunk": {
+     "inA": 10269,
+     "inB": 10270,
+     "same": 10262,
+     "onlyInA": 5,
+     "onlyInB": 6,
+     "samePathDifferent": 2
+    },
+    "server entry (page.js, route.js)": {
+     "inA": 2073,
+     "inB": 2073,
+     "same": 1392,
+     "samePathDifferent": 681,
+     "sameLinesInAnotherOrder": 676
+    },
+    "source map": {
+     "inA": 12345,
+     "inB": 12346,
+     "same": 12338,
+     "onlyInA": 5,
+     "onlyInB": 6,
+     "samePathDifferent": 2
+    }
+   },
+   "with101627": {
+    "client JS chunk": {
+     "inA": 2139,
+     "inB": 2139,
+     "onlyInA": 499,
+     "same": 1640,
+     "onlyInB": 499
+    },
+    "client reference manifest": {
+     "inA": 2073,
+     "inB": 2073,
+     "same": 1082,
+     "samePathDifferent": 991
+    },
+    "file trace (nft.json)": {
+     "inA": 2076,
+     "inB": 2076,
+     "same": 1080,
+     "samePathDifferent": 996,
+     "sameLinesInAnotherOrder": 991
+    },
+    "other": {
+     "inA": 9679,
+     "inB": 9679,
+     "same": 9676,
+     "samePathDifferent": 3
+    },
+    "server chunk": {
+     "inA": 10269,
+     "inB": 10270,
+     "same": 10262,
+     "onlyInA": 5,
+     "onlyInB": 6,
+     "samePathDifferent": 2
+    },
+    "server entry (page.js, route.js)": {
+     "inA": 2073,
+     "inB": 2073,
+     "same": 1392,
+     "samePathDifferent": 681,
+     "sameLinesInAnotherOrder": 676
+    },
+    "source map": {
+     "inA": 12345,
+     "inB": 12346,
+     "same": 12338,
+     "onlyInA": 5,
+     "onlyInB": 6,
+     "samePathDifferent": 2
+    }
+   }
+  }
+ },
+ "reorderedServerEntries": {
+  "orderOnlyEntries": 676,
+  "linesMovedPerEntry": {
+   "2": 317,
+   "1": 106,
+   "3": 89,
+   "4": 66,
+   "5": 62
+  },
+  "distinctMovedChunks": 299,
+  "mostMoved": [
+   {
+    "chunk": "server/chunks/ssr/src_features_f001_0hfxrq95zy2cl._.js",
+    "entries": 479,
+    "holdsU012": false,
+    "holdsF001m01": false
+   },
+   {
+    "chunk": "server/chunks/ssr/[root-of-the-server]__0aam0rfv4i3hw._.js",
+    "entries": 368,
+    "holdsU012": false,
+    "holdsF001m01": false
+   },
+   {
+    "chunk": "server/chunks/ssr/src_features_f003_1nepjxef4g38e._.js",
+    "entries": 122,
+    "holdsU012": false,
+    "holdsF001m01": false
+   },
+   {
+    "chunk": "server/chunks/ssr/src_features_f004_0iht2lgxkzym9._.js",
+    "entries": 56,
+    "holdsU012": false,
+    "holdsF001m01": false
+   },
+   {
+    "chunk": "server/chunks/ssr/[root-of-the-server]__0ug_t5esgkvq9._.js",
+    "entries": 52,
+    "holdsU012": false,
+    "holdsF001m01": false
+   },
+   {
+    "chunk": "server/chunks/ssr/06-5_next_dist_16l0ydklxktzm._.js",
+    "entries": 50,
+    "holdsU012": false,
+    "holdsF001m01": false
+   }
+  ],
+  "note": "moved.py on the canary pair built with the gym binding: the lines outside the longest common subsequence of each server entry that differs only in line order"
+ }
+}
