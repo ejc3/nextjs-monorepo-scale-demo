@@ -1,0 +1,7 @@
+{
+  "description": "a diagnostic control for 85, not a candidate to land: after the spawned traversal, SingleModuleGraph::new_inner blocks its thread for 750 ms, about the time the single-threaded traversal took. If the per-route tasks that run twice with 85 stop doing so, the cause is that the graph is ready earlier, not the traversal's reads",
+  "patch": "bench/turbopack-gym/candidates/88-canary-graph-delay-control.patch",
+  "base": "vercel/next.js v16.6.0-canary.1 + 80-canary-union + 85-canary-graph-spawned-traversal",
+  "requires": ["80-canary-union", "85-canary-graph-spawned-traversal"],
+  "climb": false
+}

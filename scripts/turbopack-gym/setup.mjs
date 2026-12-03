@@ -160,6 +160,7 @@ if (a.host) {
     "--apps-only",
     "--tag",
     TAG,
+    ...(a.apps ? ["--apps", a.apps] : []),
   ]);
   process.exit(typeof code === "number" ? code : 1);
 }

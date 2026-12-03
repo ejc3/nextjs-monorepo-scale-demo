@@ -601,7 +601,11 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
     phase `--time` windows), `warm-profile.mjs` (the same for one warm build: a cold seed
     build, its reflink snapshot restored, `drift.mjs`'s edit of N modules, then the build
     under `perf`; `perf-attrib.py` turns `perf script` output into CPU-seconds, wall span
-    and cores busy per analysis, per turbo-tasks function and per serial stretch), `show.mjs` (a run's CPU timeline), `depth.mjs` (longest import
+    and cores busy per analysis, per turbo-tasks function and per serial stretch), `canary-record.mjs` (a record of
+    drift sweeps taken on another release than v16.4.0, where `record.mjs`'s binding checks do
+    not apply: it runs on the box that measured, refuses sweeps of more than one boot or app
+    tree, and reads each binding's patch list from `bench/turbopack-gym/canary-bindings.json`),
+    `show.mjs` (a run's CPU timeline), `depth.mjs` (longest import
     chain).
   - `drift.mjs`: the persistent build cache against source drift (the second observation
     of #98043). Edits its own app copy (`--app`, never `monolith`/`quick`; generate one
@@ -1224,10 +1228,15 @@ and assembled from the raw logs by a one-off script, since `record.mjs` checks v
 binding names: canary against the six un-landed patches ported onto it (candidates 80 to 84),
 and candidates 85 and 86 on those six, with warm profiles and, in the second, a sweep with
 task counts. `bench/turbopack-canary-upstream.json` is a third boot, a dedicated 192-vCPU
-i8g.48xlarge (two NUMA nodes): each un-landed patch alone on canary (candidates 81 to 84, 86,
-and 87, the first half of 82), 82 + 84 + 86 together and all six, at 1, 10 and 1,000 imports
-on 24 CPUs and at 1 and 1,000 on all 192. No doc cites them yet, and numbers from different
-boots are not compared with each other.
+i8g.48xlarge (two NUMA nodes), in four sweeps: on 24 CPUs at 1, 10 and 1,000 imports, canary,
+82, 83, 84, 86 each alone, 82 + 84 + 86 and all six; on all 192 CPUs at 1 and 1,000 imports,
+canary, 81, 82 + 84 + 86 and all six; on 24 CPUs at 1 and 10 imports, 87 (the first half of
+82) against 82; and on 192 CPUs at 1,000 imports, 83 alone and on 82 + 84 + 86.
+`bench/turbopack-canary-close.json` (`canary-record.mjs`) is a fourth boot of that machine
+type: on 192 CPUs at 1,000 imports, 82 + 84 + 86 with 83, with 81 and with both; on 24 CPUs,
+candidate 85 against 85 with a delay (88) under task counters, and vercel/next.js#101627 as
+posted (89) against canary; and cold profiles of canary on 24 and on 192 CPUs. No doc cites
+these records yet, and numbers from different boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from

@@ -76,7 +76,8 @@ def main():
     ap.add_argument("--min-serial", type=float, default=0.3)
     ap.add_argument("--bucket", type=float, default=0.05)
     a = ap.parse_args()
-    win = json.load(open(a.windows))
+    # phase windows as [from, to], or "from,to" as profile.mjs prints them
+    win = {k: [float(x) for x in v.split(",")] if isinstance(v, str) else v for k, v in json.load(open(a.windows)).items()}
     dt = 1.0 / a.freq
     lo, hi = win["run-turbopack"]
     groups = [(n, re.compile(r)) for n, r in GROUPS]
@@ -122,6 +123,8 @@ def main():
         bucket_cores[b] += dt
         bucket_what[b][task] += dt
     span = hi - lo
+    if n == 0:
+        sys.exit("perf-attrib: no cpu-clock sample inside the run-turbopack window (empty input, or windows of another recording)")
     out = {
         "window": {"run-turbopack": round(span, 3)},
         "samples": n,
@@ -155,8 +158,9 @@ def main():
                 "fromS": round(x - lo, 2),
                 "toS": round(y - lo, 2),
                 "spanS": round(y - x, 2),
-                "ownCoresInSpan": round(g_cpu[name] * 0.98 / max(y - x, 1e-9), 2),
-                "buildCoresInSpan": round(cores_in(x, y), 2),
+                # a group seen in too few samples to span one bucket has no core count
+                "ownCoresInSpan": round(g_cpu[name] * 0.98 / (y - x), 2) if y - x >= a.bucket else None,
+                "buildCoresInSpan": round(cores_in(x, y), 2) if y - x >= a.bucket else None,
             }
         )
     out["byTaskFunction"] = [{"name": k, "cpuS": round(v, 2), "share": round(v / (n * dt), 3)} for k, v in by_task.most_common(30)]
@@ -186,6 +190,7 @@ def main():
             start = None
     out["serial"] = sorted(serial, key=lambda s: -s["wallS"])
     out["serialTotalS"] = round(sum(s["wallS"] for s in serial), 2)
+    out["timelineBucketS"] = a.bucket
     out["timeline"] = [round(bucket_cores[b] / a.bucket, 1) for b in range(nb)]
     json.dump(out, sys.stdout, indent=1)
 

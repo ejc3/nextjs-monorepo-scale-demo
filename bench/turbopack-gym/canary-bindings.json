@@ -1,0 +1,23 @@
+{
+  "release": "vercel/next.js v16.6.0-canary.1",
+  "bindingBuild": "next-napi-bindings, cargo --release, CARGO_PROFILE_RELEASE_LTO=false, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, features tracing/release_max_level_trace; a name ending in -fp adds -Cforce-frame-pointers=yes",
+  "bindings": {
+    "base": [],
+    "cgorder": ["89-upstream-101627.patch"],
+    "union": ["80-canary-union.patch"],
+    "heap": ["81-canary-heap-shards.patch"],
+    "manifest": ["82-canary-manifest-shared.patch"],
+    "emit": ["83-canary-emit-ops.patch"],
+    "merged": ["84-canary-merged-crossing.patch"],
+    "srcgroups": ["86-canary-client-reference-source-groups.patch"],
+    "asyncflags": ["87-canary-async-flags.patch"],
+    "graph": ["80-canary-union.patch", "85-canary-graph-spawned-traversal.patch"],
+    "uctl": ["80-canary-union.patch", "86-canary-client-reference-source-groups.patch"],
+    "gctl": ["80-canary-union.patch", "85-canary-graph-spawned-traversal.patch", "86-canary-client-reference-source-groups.patch"],
+    "graphhold": ["80-canary-union.patch", "85-canary-graph-spawned-traversal.patch", "88-canary-graph-delay-control.patch"],
+    "proposed": ["82-canary-manifest-shared.patch", "84-canary-merged-crossing.patch", "86-canary-client-reference-source-groups.patch"],
+    "proposed4": ["82-canary-manifest-shared.patch", "84-canary-merged-crossing.patch", "86-canary-client-reference-source-groups.patch", "83-canary-emit-ops.patch"],
+    "proposedheap": ["82-canary-manifest-shared.patch", "84-canary-merged-crossing.patch", "86-canary-client-reference-source-groups.patch", "81-canary-heap-shards.patch"],
+    "allseven": ["82-canary-manifest-shared.patch", "84-canary-merged-crossing.patch", "86-canary-client-reference-source-groups.patch", "83-canary-emit-ops.patch", "81-canary-heap-shards.patch"]
+  }
+}

@@ -39,11 +39,15 @@ import { resolveBinding } from "./bindings.mjs";
 
 const SAMPLE_MS = 100;
 // Samples a scope's cgroup every interval: "<epoch ms> <usage_usec> <system_usec>
-// <memory.peak>" per line, from the scope's appearance until it is gone and stdin closes.
+// <memory.peak>" per line, from the scope's appearance until it is gone and stdin closes,
+// then "end <epoch ms>": when it first found the scope gone. That is the build's end. This
+// process's own clock is not: its event loop may be busy (an A/B fingerprints the first
+// build's output, for seconds, while the second build finishes).
 const SAMPLER = `
 import sys, time, select
 cg, every = sys.argv[1], float(sys.argv[2])
 seen = False
+gone = None
 stdin_open = True
 while True:
     try:
@@ -53,6 +57,8 @@ while True:
         print(int(time.time() * 1000), kv["usage_usec"], kv["system_usec"], peak, flush=True)
         seen = True
     except (FileNotFoundError, OSError, KeyError):
+        if seen and gone is None:
+            gone = int(time.time() * 1000)
         if seen and not stdin_open:
             break
     if stdin_open and select.select([sys.stdin], [], [], 0)[0] and not sys.stdin.read(1):
@@ -60,7 +66,27 @@ while True:
     if not seen and not stdin_open:
         break
     time.sleep(every)
+if gone is not None:
+    print("end", gone, flush=True)
 `;
+// The sampler's output: the samples ([epochMs, usageUsec, systemUsec]), the peak memory and
+// when the build ended: the sampler's "end" line, or `nowMs` when it has none.
+export function readSamples(sampled, nowMs) {
+  const samples = [];
+  let memPeak = 0;
+  let endMs = nowMs;
+  for (const line of sampled.trim().split("\n").filter(Boolean)) {
+    const f = line.split(" ");
+    if (f[0] === "end") {
+      endMs = Number(f[1]);
+      continue;
+    }
+    const [ms, usage, system, peak] = f.map(Number);
+    samples.push([ms, usage, system]);
+    memPeak = Math.max(memPeak, peak);
+  }
+  return { samples, memPeak, endMs };
+}
 const BUILD_ID = "gym";
 const sha16 = (data) => createHash("sha256").update(data).digest("hex").slice(0, 16);
 
@@ -294,14 +320,8 @@ export async function bench({
   sampler.stdin.end(); // ends the sampler once the scope is gone
   await samplerDone;
   liveUnits.delete(unit);
-  const samples = []; // [epochMs, usageUsec, systemUsec]
-  let memPeak = 0;
-  for (const line of sampled.trim().split("\n").filter(Boolean)) {
-    const [ms, usage, system, peak] = line.split(" ").map(Number);
-    samples.push([ms, usage, system]);
-    memPeak = Math.max(memPeak, peak);
-  }
-  const wall = (Date.now() - t0) / 1000;
+  const { samples, memPeak, endMs } = readSamples(sampled, Date.now());
+  const wall = (endMs - t0) / 1000;
   writeFileSync(logPath, Buffer.concat(log));
   const fail = (msg) => {
     rmSync(join(app, distDir), { recursive: true, force: true });

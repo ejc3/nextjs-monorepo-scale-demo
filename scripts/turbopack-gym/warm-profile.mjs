@@ -56,6 +56,10 @@ const a = parseArgs(process.argv.slice(2), {
   offcpu: "bool",
 });
 const appName = a.app || "drift-monolith";
+// the profile edits the app's tree for its one build, so, like drift.mjs, it refuses the apps
+// that other gym runs build without taking the app's drift lock
+if (["monolith", "quick"].includes(appName))
+  throw new Error(`${appName} is a shared app: profile a copy (monolith-gen.mjs --out)`);
 const app = join(APPS, appName);
 const binding = a.binding || "base-fp";
 const cpus = a.cpus || "0-23";
@@ -145,6 +149,10 @@ await withLock(`drift-${appName}`, () =>
     }
     if (appTreeHash(app) !== pristine) throw new Error("the tree did not restore");
     const data = join(outDir, "perf.data");
+    // stopped with SIGINT, perf exits 0, or 130 through sudo; anything else is a failed
+    // recording (a full disk, say), whatever it left in perf.data
+    if (![0, 130, null].includes(perfExit))
+      throw new Error(`perf record failed (exit ${perfExit})`);
     if (!existsSync(data) || statSync(data).size < 4096)
       throw new Error(`perf wrote no samples (exit ${perfExit})`);
     const clockOffset = Date.now() / 1000 - Number(process.hrtime.bigint()) / 1e9;
