@@ -1,0 +1,7 @@
+{
+  "description": "42 ported to v16.6.0-canary.1: compute_merged_modules' reconciliation finds the references a split makes cross from the common and after parts only; canary's merge_index_maps_of_sets made generic over the per-key collection",
+  "patch": "bench/turbopack-gym/candidates/84-canary-merged-crossing.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "requires": [],
+  "climb": false
+}

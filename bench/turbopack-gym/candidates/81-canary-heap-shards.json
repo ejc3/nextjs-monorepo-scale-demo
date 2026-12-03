@@ -1,0 +1,7 @@
+{
+  "description": "68 and 69 ported to v16.6.0-canary.1: turbo-tasks PriorityRunner's heap band split into cache-padded shards by key hash, a pop taking the better of two non-empty shards and passing over one whose lock is taken; canary's push_many groups a batch's heap entries by shard",
+  "patch": "bench/turbopack-gym/candidates/81-canary-heap-shards.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "requires": [],
+  "climb": false
+}

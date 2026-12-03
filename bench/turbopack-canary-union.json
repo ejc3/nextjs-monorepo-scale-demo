@@ -1,0 +1,3939 @@
+{
+ "generator": "scripts/turbopack-gym: ab.mjs, drift.mjs, warm-profile.mjs and perf-attrib.py on one box; medians with [min, max] over the reps; assembled from the raw logs by a one-off script (not record.mjs, whose binding names are v16.4.0's)",
+ "next": "16.6.0-canary.1 (vercel/next.js v16.6.0-canary.1; canary 0de0a339 has no Rust difference from it)",
+ "bindingBuild": "next-napi-bindings, cargo --release, CARGO_PROFILE_RELEASE_LTO=false, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, features tracing/release_max_level_trace; *-fp add -Cforce-frame-pointers=yes",
+ "machine": {
+  "arch": "arm64",
+  "cpuModel": "Neoverse-V2",
+  "cores": 96,
+  "numaNodes": 1,
+  "memGiB": 742,
+  "instanceType": "i8g.24xlarge",
+  "node": "v22.23.3",
+  "sharedBox": false
+ },
+ "app": {
+  "generator": "scripts/monolith-gen.mjs defaults",
+  "next": "16.6.0-canary.1",
+  "react": "19.2.7",
+  "routes": 2071,
+  "pages": 1709,
+  "handlers": 362,
+  "tsFiles": 16068,
+  "seed": 98043,
+  "treeHash": "723db2cc713f425f"
+ },
+ "env": {
+  "TURBO_ENGINE_IGNORE_DIRTY": "1"
+ },
+ "candidates": {
+  "union": "80-canary-union.patch",
+  "heap": "81-canary-heap-shards.patch",
+  "manifest": "82-canary-manifest-shared.patch",
+  "emit": "83-canary-emit-ops.patch",
+  "merged": "84-canary-merged-crossing.patch"
+ },
+ "bindings": {
+  "base": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": null,
+   "diffBytes": 0,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "union": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "6dd8eb034e268a37",
+   "diffBytes": 70750,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "heap": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "0592fb9d86102c42",
+   "diffBytes": 26762,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "manifest": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "62c593ab1f48f396",
+   "diffBytes": 16827,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "emit": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "406f5e735950bf5c",
+   "diffBytes": 1499,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "merged": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "9cda83a5060b0952",
+   "diffBytes": 25662,
+   "cargo": {
+    "CARGO_PROFILE_RELEASE_LTO": "false",
+    "CARGO_PROFILE_RELEASE_CODEGEN_UNITS": "16"
+   },
+   "features": "tracing/release_max_level_trace",
+   "framePointers": false
+  },
+  "base-fp": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": null,
+   "diffBytes": 0,
+   "cargo": null,
+   "features": null,
+   "framePointers": true
+  },
+  "union-fp": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "base": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "6dd8eb034e268a37",
+   "diffBytes": 70750,
+   "cargo": null,
+   "features": null,
+   "framePointers": true
+  }
+ },
+ "ab": [
+  {
+   "when": "2026-12-03T01:06:51.168Z",
+   "label": "canary-union",
+   "tag": "canary-union",
+   "a": {
+    "binding": "base",
+    "env": {
+     "TURBO_ENGINE_IGNORE_DIRTY": "1"
+    },
+    "reps": 6,
+    "wall": {
+     "median": 26.362,
+     "min": 26.165,
+     "max": 26.641
+    },
+    "cores": {
+     "median": 16.345,
+     "min": 16.19,
+     "max": 16.5
+    },
+    "memPeakGiB": {
+     "median": 5.55,
+     "min": 5.47,
+     "max": 5.58
+    },
+    "turbopack": {
+     "median": 20.66,
+     "min": 20.44,
+     "max": 20.853
+    },
+    "graph": {
+     "median": 2.978,
+     "min": 2.946,
+     "max": 3.02
+    },
+    "entrypoints": {
+     "median": 15.021,
+     "min": 14.918,
+     "max": 15.137
+    },
+    "emit": {
+     "median": 4.791,
+     "min": 4.637,
+     "max": 4.974
+    },
+    "persistence": {
+     "median": 1.772,
+     "min": 1.621,
+     "max": 2.148
+    },
+    "compaction": null,
+    "outputs": [
+     "2c694835b717148f"
+    ]
+   },
+   "b": {
+    "binding": "union",
+    "env": {
+     "TURBO_ENGINE_IGNORE_DIRTY": "1"
+    },
+    "reps": 6,
+    "wall": {
+     "median": 18.197,
+     "min": 17.951,
+     "max": 18.553
+    },
+    "cores": {
+     "median": 17.59,
+     "min": 17.39,
+     "max": 17.73
+    },
+    "memPeakGiB": {
+     "median": 5.475,
+     "min": 5.45,
+     "max": 5.56
+    },
+    "turbopack": {
+     "median": 16.132,
+     "min": 15.967,
+     "max": 16.295
+    },
+    "graph": {
+     "median": 2.966,
+     "min": 2.912,
+     "max": 3.105
+    },
+    "entrypoints": {
+     "median": 12.961,
+     "min": 12.86,
+     "max": 13.078
+    },
+    "emit": {
+     "median": 2.274,
+     "min": 2.235,
+     "max": 2.288
+    },
+    "persistence": {
+     "median": 1.458,
+     "min": 1.369,
+     "max": 1.633
+    },
+    "compaction": null,
+    "outputs": [
+     "2c694835b717148f"
+    ]
+   },
+   "reps": 6,
+   "guardMetric": "turbopack",
+   "threshold": 0.06,
+   "guard": 0.02,
+   "app": "monolith",
+   "host": "local",
+   "lanes": [
+    "0-23",
+    "24-47"
+   ],
+   "metric": "graph",
+   "ratio": 0.9981,
+   "swapRatios": [
+    0.9937,
+    1.0117,
+    0.9891
+   ],
+   "guardRatio": 0.7807,
+   "sameOutput": true,
+   "consistent": false,
+   "win": false,
+   "aMedian": 2.9775,
+   "bMedian": 2.9665,
+   "aCores": 18.354999999999997,
+   "bCores": 18.335,
+   "appHash": "2645c36a45e1ad8b",
+   "note": "wall of the build that finishes second includes the harness fingerprinting the first build's output (an idle tail after next-build); use the phase spans"
+  }
+ ],
+ "sweeps": {
+  "canary-union": {
+   "sweep": "drift-mx6utz3y-7ebe",
+   "edit": "import",
+   "app": "drift-monolith",
+   "cpus": "0-23",
+   "points": [
+    0,
+    1,
+    10,
+    1000
+   ],
+   "modes": [
+    "warm",
+    "cold"
+   ],
+   "reps": 3,
+   "completed": true,
+   "mismatches": 0,
+   "attempts": 1,
+   "cells": [
+    {
+     "n": 0,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 22.238,
+      "min": 21.541,
+      "max": 22.64
+     },
+     "cores": {
+      "median": 16.63,
+      "min": 16.53,
+      "max": 16.64
+     },
+     "memPeakGiB": {
+      "median": 5.53,
+      "min": 5.53,
+      "max": 5.56
+     },
+     "turbopack": {
+      "median": 20.041,
+      "min": 19.607,
+      "max": 20.308
+     },
+     "graph": {
+      "median": 2.957,
+      "min": 2.888,
+      "max": 3.018
+     },
+     "entrypoints": {
+      "median": 14.513,
+      "min": 14.374,
+      "max": 14.647
+     },
+     "emit": {
+      "median": 4.733,
+      "min": 4.452,
+      "max": 4.847
+     },
+     "persistence": {
+      "median": 1.633,
+      "min": 1.336,
+      "max": 1.724
+     },
+     "compaction": null,
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 17.335,
+      "min": 17.235,
+      "max": 17.535
+     },
+     "cores": {
+      "median": 17.96,
+      "min": 17.94,
+      "max": 17.97
+     },
+     "memPeakGiB": {
+      "median": 5.39,
+      "min": 5.38,
+      "max": 5.48
+     },
+     "turbopack": {
+      "median": 15.208,
+      "min": 15.141,
+      "max": 15.4
+     },
+     "graph": {
+      "median": 2.847,
+      "min": 2.841,
+      "max": 2.914
+     },
+     "entrypoints": {
+      "median": 12.29,
+      "min": 12.274,
+      "max": 12.487
+     },
+     "emit": {
+      "median": 2.099,
+      "min": 2.059,
+      "max": 2.109
+     },
+     "persistence": {
+      "median": 1.493,
+      "min": 1.489,
+      "max": 1.499
+     },
+     "compaction": null,
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 5.123,
+      "min": 4.622,
+      "max": 5.224
+     },
+     "cores": {
+      "median": 3.41,
+      "min": 3.34,
+      "max": 3.48
+     },
+     "memPeakGiB": {
+      "median": 2.72,
+      "min": 2.66,
+      "max": 2.81
+     },
+     "turbopack": {
+      "median": 2.083,
+      "min": 2.082,
+      "max": 2.192
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.308,
+      "min": 0.308,
+      "max": 0.309
+     },
+     "persistence": {
+      "median": 0.553,
+      "min": 0.061,
+      "max": 0.559
+     },
+     "compaction": {
+      "median": 0.842,
+      "min": 0.834,
+      "max": 0.924
+     },
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 4.724,
+      "min": 4.723,
+      "max": 4.823
+     },
+     "cores": {
+      "median": 3.1,
+      "min": 3.07,
+      "max": 3.13
+     },
+     "memPeakGiB": {
+      "median": 2.65,
+      "min": 2.61,
+      "max": 2.73
+     },
+     "turbopack": {
+      "median": 2.282,
+      "min": 2.245,
+      "max": 2.3
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.309,
+      "min": 0.306,
+      "max": 0.31
+     },
+     "persistence": {
+      "median": 0.059,
+      "min": 0.057,
+      "max": 0.059
+     },
+     "compaction": {
+      "median": 0.897,
+      "min": 0.885,
+      "max": 0.899
+     },
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 22.641,
+      "min": 22.34,
+      "max": 22.74
+     },
+     "cores": {
+      "median": 16.28,
+      "min": 16.27,
+      "max": 16.29
+     },
+     "memPeakGiB": {
+      "median": 5.65,
+      "min": 5.56,
+      "max": 5.66
+     },
+     "turbopack": {
+      "median": 20.464,
+      "min": 20.224,
+      "max": 20.55
+     },
+     "graph": {
+      "median": 2.924,
+      "min": 2.9,
+      "max": 2.967
+     },
+     "entrypoints": {
+      "median": 14.533,
+      "min": 14.452,
+      "max": 14.609
+     },
+     "emit": {
+      "median": 4.699,
+      "min": 4.535,
+      "max": 4.709
+     },
+     "persistence": {
+      "median": 1.468,
+      "min": 1.443,
+      "max": 1.683
+     },
+     "compaction": null,
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 17.536,
+      "min": 17.235,
+      "max": 17.636
+     },
+     "cores": {
+      "median": 17.81,
+      "min": 17.74,
+      "max": 18.08
+     },
+     "memPeakGiB": {
+      "median": 5.57,
+      "min": 5.45,
+      "max": 5.61
+     },
+     "turbopack": {
+      "median": 15.399,
+      "min": 15.311,
+      "max": 15.488
+     },
+     "graph": {
+      "median": 2.872,
+      "min": 2.817,
+      "max": 2.943
+     },
+     "entrypoints": {
+      "median": 12.473,
+      "min": 12.26,
+      "max": 12.544
+     },
+     "emit": {
+      "median": 2.087,
+      "min": 2.082,
+      "max": 2.098
+     },
+     "persistence": {
+      "median": 1.483,
+      "min": 1.335,
+      "max": 1.494
+     },
+     "compaction": null,
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 13.332,
+      "min": 13.236,
+      "max": 13.431
+     },
+     "cores": {
+      "median": 7.46,
+      "min": 7.42,
+      "max": 7.48
+     },
+     "memPeakGiB": {
+      "median": 3.73,
+      "min": 3.71,
+      "max": 3.74
+     },
+     "turbopack": {
+      "median": 10.046,
+      "min": 9.961,
+      "max": 10.07
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.772,
+      "min": 0.746,
+      "max": 0.783
+     },
+     "persistence": {
+      "median": 0.755,
+      "min": 0.751,
+      "max": 0.762
+     },
+     "compaction": {
+      "median": 0.944,
+      "min": 0.935,
+      "max": 0.949
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 11.03,
+      "min": 11.03,
+      "max": 11.128
+     },
+     "cores": {
+      "median": 5.62,
+      "min": 5.59,
+      "max": 5.64
+     },
+     "memPeakGiB": {
+      "median": 3.79,
+      "min": 3.77,
+      "max": 3.82
+     },
+     "turbopack": {
+      "median": 7.934,
+      "min": 7.89,
+      "max": 7.949
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.625,
+      "min": 0.625,
+      "max": 0.628
+     },
+     "persistence": {
+      "median": 0.64,
+      "min": 0.637,
+      "max": 0.64
+     },
+     "compaction": {
+      "median": 0.945,
+      "min": 0.924,
+      "max": 0.946
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 22.454,
+      "min": 22.44,
+      "max": 22.655
+     },
+     "cores": {
+      "median": 16.49,
+      "min": 16.32,
+      "max": 16.61
+     },
+     "memPeakGiB": {
+      "median": 5.55,
+      "min": 5.5,
+      "max": 5.59
+     },
+     "turbopack": {
+      "median": 20.183,
+      "min": 20.064,
+      "max": 20.391
+     },
+     "graph": {
+      "median": 2.954,
+      "min": 2.891,
+      "max": 3.021
+     },
+     "entrypoints": {
+      "median": 14.595,
+      "min": 14.422,
+      "max": 14.63
+     },
+     "emit": {
+      "median": 4.6,
+      "min": 4.531,
+      "max": 4.998
+     },
+     "persistence": {
+      "median": 1.679,
+      "min": 1.644,
+      "max": 1.721
+     },
+     "compaction": null,
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 17.852,
+      "min": 17.534,
+      "max": 17.951
+     },
+     "cores": {
+      "median": 18.03,
+      "min": 18.02,
+      "max": 18.07
+     },
+     "memPeakGiB": {
+      "median": 5.48,
+      "min": 5.48,
+      "max": 5.52
+     },
+     "turbopack": {
+      "median": 15.522,
+      "min": 15.417,
+      "max": 15.668
+     },
+     "graph": {
+      "median": 2.944,
+      "min": 2.932,
+      "max": 2.962
+     },
+     "entrypoints": {
+      "median": 12.63,
+      "min": 12.538,
+      "max": 12.745
+     },
+     "emit": {
+      "median": 2.095,
+      "min": 2.088,
+      "max": 2.116
+     },
+     "persistence": {
+      "median": 1.579,
+      "min": 1.339,
+      "max": 1.862
+     },
+     "compaction": null,
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 16.147,
+      "min": 16.035,
+      "max": 16.238
+     },
+     "cores": {
+      "median": 10.1,
+      "min": 10.02,
+      "max": 10.18
+     },
+     "memPeakGiB": {
+      "median": 4.32,
+      "min": 4.3,
+      "max": 4.45
+     },
+     "turbopack": {
+      "median": 12.739,
+      "min": 12.732,
+      "max": 12.826
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.001,
+      "min": 0,
+      "max": 0.012
+     },
+     "emit": {
+      "median": 2.533,
+      "min": 2.531,
+      "max": 2.544
+     },
+     "persistence": {
+      "median": 0.834,
+      "min": 0.828,
+      "max": 0.841
+     },
+     "compaction": {
+      "median": 0.973,
+      "min": 0.97,
+      "max": 0.975
+     },
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 11.83,
+      "min": 11.63,
+      "max": 11.833
+     },
+     "cores": {
+      "median": 8.32,
+      "min": 8.31,
+      "max": 8.55
+     },
+     "memPeakGiB": {
+      "median": 4.18,
+      "min": 4.09,
+      "max": 4.21
+     },
+     "turbopack": {
+      "median": 8.05,
+      "min": 7.879,
+      "max": 8.075
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.019,
+      "min": 0.018,
+      "max": 0.022
+     },
+     "emit": {
+      "median": 0.71,
+      "min": 0.709,
+      "max": 0.712
+     },
+     "persistence": {
+      "median": 1.195,
+      "min": 1.188,
+      "max": 1.206
+     },
+     "compaction": {
+      "median": 0.96,
+      "min": 0.958,
+      "max": 0.962
+     },
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 22.64,
+      "min": 22.54,
+      "max": 22.641
+     },
+     "cores": {
+      "median": 16.33,
+      "min": 16.29,
+      "max": 16.35
+     },
+     "memPeakGiB": {
+      "median": 5.59,
+      "min": 5.52,
+      "max": 5.64
+     },
+     "turbopack": {
+      "median": 20.364,
+      "min": 20.186,
+      "max": 20.47
+     },
+     "graph": {
+      "median": 2.916,
+      "min": 2.874,
+      "max": 2.928
+     },
+     "entrypoints": {
+      "median": 14.466,
+      "min": 14.357,
+      "max": 14.548
+     },
+     "emit": {
+      "median": 4.813,
+      "min": 4.732,
+      "max": 4.916
+     },
+     "persistence": {
+      "median": 1.541,
+      "min": 1.518,
+      "max": 1.816
+     },
+     "compaction": null,
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 18.036,
+      "min": 17.936,
+      "max": 18.336
+     },
+     "cores": {
+      "median": 17.42,
+      "min": 17.31,
+      "max": 17.54
+     },
+     "memPeakGiB": {
+      "median": 5.49,
+      "min": 5.41,
+      "max": 5.5
+     },
+     "turbopack": {
+      "median": 15.947,
+      "min": 15.724,
+      "max": 16.116
+     },
+     "graph": {
+      "median": 2.876,
+      "min": 2.874,
+      "max": 2.925
+     },
+     "entrypoints": {
+      "median": 12.442,
+      "min": 12.363,
+      "max": 12.659
+     },
+     "emit": {
+      "median": 2.159,
+      "min": 2.08,
+      "max": 2.189
+     },
+     "persistence": {
+      "median": 1.544,
+      "min": 1.427,
+      "max": 1.56
+     },
+     "compaction": null,
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 18.739,
+      "min": 18.235,
+      "max": 19.24
+     },
+     "cores": {
+      "median": 10.35,
+      "min": 10.28,
+      "max": 10.68
+     },
+     "memPeakGiB": {
+      "median": 4.77,
+      "min": 4.71,
+      "max": 4.79
+     },
+     "turbopack": {
+      "median": 14.848,
+      "min": 14.508,
+      "max": 15.414
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0,
+      "min": 0,
+      "max": 0.001
+     },
+     "emit": {
+      "median": 2.673,
+      "min": 2.407,
+      "max": 2.708
+     },
+     "persistence": {
+      "median": 1.152,
+      "min": 1.141,
+      "max": 1.239
+     },
+     "compaction": {
+      "median": 1.003,
+      "min": 0.988,
+      "max": 1.003
+     },
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    },
+    {
+     "n": 1000,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 13.331,
+      "min": 13.13,
+      "max": 13.732
+     },
+     "cores": {
+      "median": 9.64,
+      "min": 9.32,
+      "max": 9.73
+     },
+     "memPeakGiB": {
+      "median": 4.68,
+      "min": 4.66,
+      "max": 4.72
+     },
+     "turbopack": {
+      "median": 9.808,
+      "min": 9.69,
+      "max": 10.172
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.022,
+      "min": 0.019,
+      "max": 0.024
+     },
+     "emit": {
+      "median": 0.804,
+      "min": 0.799,
+      "max": 0.805
+     },
+     "persistence": {
+      "median": 0.848,
+      "min": 0.833,
+      "max": 0.85
+     },
+     "compaction": {
+      "median": 0.975,
+      "min": 0.975,
+      "max": 0.976
+     },
+     "outputs": [
+      "0eb9692421f73539"
+     ]
+    }
+   ]
+  },
+  "canary-split": {
+   "sweep": "drift-mx6vnve5-a284",
+   "edit": "import",
+   "app": "drift-monolith",
+   "cpus": "0-23",
+   "points": [
+    0,
+    1,
+    10
+   ],
+   "modes": [
+    "warm"
+   ],
+   "reps": 3,
+   "completed": true,
+   "mismatches": 0,
+   "attempts": 1,
+   "cells": [
+    {
+     "n": 0,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 5.023,
+      "min": 4.625,
+      "max": 5.122
+     },
+     "cores": {
+      "median": 3.24,
+      "min": 3.22,
+      "max": 3.29
+     },
+     "memPeakGiB": {
+      "median": 2.68,
+      "min": 2.66,
+      "max": 2.69
+     },
+     "turbopack": {
+      "median": 2.228,
+      "min": 2.208,
+      "max": 2.238
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.308,
+      "min": 0.306,
+      "max": 0.311
+     },
+     "persistence": {
+      "median": 0.417,
+      "min": 0.063,
+      "max": 0.464
+     },
+     "compaction": {
+      "median": 0.845,
+      "min": 0.831,
+      "max": 0.857
+     },
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "warm",
+     "binding": "heap",
+     "reps": 3,
+     "wall": {
+      "median": 4.736,
+      "min": 4.724,
+      "max": 4.822
+     },
+     "cores": {
+      "median": 3.09,
+      "min": 3.08,
+      "max": 3.12
+     },
+     "memPeakGiB": {
+      "median": 2.68,
+      "min": 2.66,
+      "max": 2.71
+     },
+     "turbopack": {
+      "median": 2.313,
+      "min": 2.309,
+      "max": 2.326
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.31,
+      "min": 0.309,
+      "max": 0.31
+     },
+     "persistence": {
+      "median": 0.099,
+      "min": 0.061,
+      "max": 0.1
+     },
+     "compaction": {
+      "median": 0.834,
+      "min": 0.813,
+      "max": 0.837
+     },
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 0,
+     "mode": "warm",
+     "binding": "manifest",
+     "reps": 3,
+     "wall": {
+      "median": 4.723,
+      "min": 4.722,
+      "max": 4.822
+     },
+     "cores": {
+      "median": 3.15,
+      "min": 3.11,
+      "max": 3.17
+     },
+     "memPeakGiB": {
+      "median": 2.64,
+      "min": 2.62,
+      "max": 2.65
+     },
+     "turbopack": {
+      "median": 2.266,
+      "min": 2.251,
+      "max": 2.287
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.309,
+      "min": 0.308,
+      "max": 0.312
+     },
+     "persistence": {
+      "median": 0.103,
+      "min": 0.099,
+      "max": 0.104
+     },
+     "compaction": {
+      "median": 0.826,
+      "min": 0.818,
+      "max": 0.842
+     },
+     "outputs": [
+      "73da5785be922078"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 13.533,
+      "min": 13.13,
+      "max": 13.831
+     },
+     "cores": {
+      "median": 7.36,
+      "min": 6.99,
+      "max": 7.42
+     },
+     "memPeakGiB": {
+      "median": 3.75,
+      "min": 3.74,
+      "max": 3.82
+     },
+     "turbopack": {
+      "median": 10.115,
+      "min": 9.739,
+      "max": 10.467
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.79,
+      "min": 0.774,
+      "max": 0.79
+     },
+     "persistence": {
+      "median": 0.908,
+      "min": 0.859,
+      "max": 0.908
+     },
+     "compaction": {
+      "median": 0.947,
+      "min": 0.941,
+      "max": 0.95
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "heap",
+     "reps": 3,
+     "wall": {
+      "median": 14.432,
+      "min": 14.03,
+      "max": 14.532
+     },
+     "cores": {
+      "median": 6.69,
+      "min": 6.52,
+      "max": 6.73
+     },
+     "memPeakGiB": {
+      "median": 3.76,
+      "min": 3.73,
+      "max": 3.79
+     },
+     "turbopack": {
+      "median": 11.106,
+      "min": 10.773,
+      "max": 11.234
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.57,
+      "min": 0.569,
+      "max": 0.579
+     },
+     "persistence": {
+      "median": 0.766,
+      "min": 0.75,
+      "max": 0.81
+     },
+     "compaction": {
+      "median": 0.935,
+      "min": 0.93,
+      "max": 0.936
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "manifest",
+     "reps": 3,
+     "wall": {
+      "median": 11.629,
+      "min": 11.531,
+      "max": 11.831
+     },
+     "cores": {
+      "median": 5.48,
+      "min": 5.48,
+      "max": 5.59
+     },
+     "memPeakGiB": {
+      "median": 3.7,
+      "min": 3.64,
+      "max": 3.83
+     },
+     "turbopack": {
+      "median": 8.494,
+      "min": 8.462,
+      "max": 8.684
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.751,
+      "min": 0.745,
+      "max": 0.764
+     },
+     "persistence": {
+      "median": 0.663,
+      "min": 0.658,
+      "max": 0.666
+     },
+     "compaction": {
+      "median": 0.938,
+      "min": 0.92,
+      "max": 0.952
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 16.533,
+      "min": 16.335,
+      "max": 16.935
+     },
+     "cores": {
+      "median": 9.91,
+      "min": 9.9,
+      "max": 9.99
+     },
+     "memPeakGiB": {
+      "median": 4.28,
+      "min": 4.25,
+      "max": 4.37
+     },
+     "turbopack": {
+      "median": 12.99,
+      "min": 12.853,
+      "max": 13.473
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0,
+      "min": 0,
+      "max": 0
+     },
+     "emit": {
+      "median": 2.475,
+      "min": 2.345,
+      "max": 2.573
+     },
+     "persistence": {
+      "median": 0.932,
+      "min": 0.929,
+      "max": 0.943
+     },
+     "compaction": {
+      "median": 0.961,
+      "min": 0.958,
+      "max": 0.964
+     },
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "heap",
+     "reps": 3,
+     "wall": {
+      "median": 16.134,
+      "min": 16.134,
+      "max": 16.233
+     },
+     "cores": {
+      "median": 9.55,
+      "min": 9.49,
+      "max": 9.68
+     },
+     "memPeakGiB": {
+      "median": 4.3,
+      "min": 4.28,
+      "max": 4.31
+     },
+     "turbopack": {
+      "median": 12.584,
+      "min": 12.567,
+      "max": 12.8
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.023,
+      "min": 0.023,
+      "max": 0.024
+     },
+     "emit": {
+      "median": 2.262,
+      "min": 2.169,
+      "max": 2.341
+     },
+     "persistence": {
+      "median": 1.019,
+      "min": 0.841,
+      "max": 1.02
+     },
+     "compaction": {
+      "median": 0.965,
+      "min": 0.943,
+      "max": 0.971
+     },
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    },
+    {
+     "n": 10,
+     "mode": "warm",
+     "binding": "manifest",
+     "reps": 3,
+     "wall": {
+      "median": 12.945,
+      "min": 12.931,
+      "max": 13.033
+     },
+     "cores": {
+      "median": 7.69,
+      "min": 7.65,
+      "max": 7.73
+     },
+     "memPeakGiB": {
+      "median": 4.19,
+      "min": 4.18,
+      "max": 4.32
+     },
+     "turbopack": {
+      "median": 9.211,
+      "min": 9.195,
+      "max": 9.226
+     },
+     "graph": null,
+     "entrypoints": {
+      "median": 0.011,
+      "min": 0.001,
+      "max": 0.012
+     },
+     "emit": {
+      "median": 0.857,
+      "min": 0.836,
+      "max": 0.861
+     },
+     "persistence": {
+      "median": 1.196,
+      "min": 1.121,
+      "max": 1.33
+     },
+     "compaction": {
+      "median": 0.944,
+      "min": 0.943,
+      "max": 0.953
+     },
+     "outputs": [
+      "827150fc326f3d2f"
+     ]
+    }
+   ]
+  },
+  "canary-parts": {
+   "sweep": "drift-mx6w5qwq-ec64",
+   "edit": "import",
+   "app": "drift-monolith",
+   "cpus": "0-23",
+   "points": [
+    1
+   ],
+   "modes": [
+    "warm",
+    "cold"
+   ],
+   "reps": 3,
+   "completed": true,
+   "mismatches": 0,
+   "attempts": 1,
+   "cells": [
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 22.64,
+      "min": 22.04,
+      "max": 24.041
+     },
+     "cores": {
+      "median": 16.5,
+      "min": 15.23,
+      "max": 16.76
+     },
+     "memPeakGiB": {
+      "median": 5.59,
+      "min": 5.57,
+      "max": 5.62
+     },
+     "turbopack": {
+      "median": 20.303,
+      "min": 19.855,
+      "max": 21.717
+     },
+     "graph": {
+      "median": 2.868,
+      "min": 2.859,
+      "max": 2.963
+     },
+     "entrypoints": {
+      "median": 14.517,
+      "min": 14.399,
+      "max": 14.607
+     },
+     "emit": {
+      "median": 4.561,
+      "min": 4.541,
+      "max": 4.719
+     },
+     "persistence": {
+      "median": 1.666,
+      "min": 1.509,
+      "max": 1.72
+     },
+     "compaction": null,
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "emit",
+     "reps": 3,
+     "wall": {
+      "median": 21.841,
+      "min": 21.84,
+      "max": 22.639
+     },
+     "cores": {
+      "median": 16.67,
+      "min": 16.47,
+      "max": 16.69
+     },
+     "memPeakGiB": {
+      "median": 5.57,
+      "min": 5.51,
+      "max": 5.61
+     },
+     "turbopack": {
+      "median": 19.615,
+      "min": 19.518,
+      "max": 19.803
+     },
+     "graph": {
+      "median": 2.881,
+      "min": 2.829,
+      "max": 2.896
+     },
+     "entrypoints": {
+      "median": 14.318,
+      "min": 14.219,
+      "max": 14.349
+     },
+     "emit": {
+      "median": 4.441,
+      "min": 4.382,
+      "max": 4.757
+     },
+     "persistence": {
+      "median": 1.735,
+      "min": 1.58,
+      "max": 2.235
+     },
+     "compaction": null,
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "heap",
+     "reps": 3,
+     "wall": {
+      "median": 22.74,
+      "min": 22.239,
+      "max": 23.141
+     },
+     "cores": {
+      "median": 16.35,
+      "min": 16.34,
+      "max": 16.67
+     },
+     "memPeakGiB": {
+      "median": 5.52,
+      "min": 5.48,
+      "max": 5.62
+     },
+     "turbopack": {
+      "median": 20.261,
+      "min": 19.968,
+      "max": 20.387
+     },
+     "graph": {
+      "median": 2.897,
+      "min": 2.887,
+      "max": 2.983
+     },
+     "entrypoints": {
+      "median": 14.447,
+      "min": 14.42,
+      "max": 14.529
+     },
+     "emit": {
+      "median": 4.867,
+      "min": 4.676,
+      "max": 4.872
+     },
+     "persistence": {
+      "median": 1.729,
+      "min": 1.702,
+      "max": 2.236
+     },
+     "compaction": null,
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "manifest",
+     "reps": 3,
+     "wall": {
+      "median": 19.738,
+      "min": 19.637,
+      "max": 20.255
+     },
+     "cores": {
+      "median": 16.94,
+      "min": 16.75,
+      "max": 16.95
+     },
+     "memPeakGiB": {
+      "median": 5.61,
+      "min": 5.51,
+      "max": 5.63
+     },
+     "turbopack": {
+      "median": 17.61,
+      "min": 17.477,
+      "max": 17.833
+     },
+     "graph": {
+      "median": 2.907,
+      "min": 2.9,
+      "max": 2.951
+     },
+     "entrypoints": {
+      "median": 14.377,
+      "min": 14.34,
+      "max": 14.632
+     },
+     "emit": {
+      "median": 2.225,
+      "min": 2.194,
+      "max": 2.263
+     },
+     "persistence": {
+      "median": 1.611,
+      "min": 1.371,
+      "max": 1.773
+     },
+     "compaction": null,
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "merged",
+     "reps": 3,
+     "wall": {
+      "median": 20.352,
+      "min": 19.839,
+      "max": 20.538
+     },
+     "cores": {
+      "median": 17.21,
+      "min": 17.07,
+      "max": 17.26
+     },
+     "memPeakGiB": {
+      "median": 5.54,
+      "min": 5.52,
+      "max": 5.59
+     },
+     "turbopack": {
+      "median": 18.073,
+      "min": 17.711,
+      "max": 18.272
+     },
+     "graph": {
+      "median": 2.928,
+      "min": 2.836,
+      "max": 2.945
+     },
+     "entrypoints": {
+      "median": 12.322,
+      "min": 12.298,
+      "max": 12.665
+     },
+     "emit": {
+      "median": 4.654,
+      "min": 4.443,
+      "max": 4.807
+     },
+     "persistence": {
+      "median": 1.671,
+      "min": 1.478,
+      "max": 1.697
+     },
+     "compaction": null,
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 17.434,
+      "min": 17.334,
+      "max": 17.935
+     },
+     "cores": {
+      "median": 18.03,
+      "min": 17.91,
+      "max": 18.04
+     },
+     "memPeakGiB": {
+      "median": 5.54,
+      "min": 5.47,
+      "max": 5.54
+     },
+     "turbopack": {
+      "median": 15.326,
+      "min": 15.206,
+      "max": 15.608
+     },
+     "graph": {
+      "median": 2.884,
+      "min": 2.85,
+      "max": 2.954
+     },
+     "entrypoints": {
+      "median": 12.434,
+      "min": 12.288,
+      "max": 12.69
+     },
+     "emit": {
+      "median": 2.092,
+      "min": 2.068,
+      "max": 2.112
+     },
+     "persistence": {
+      "median": 1.534,
+      "min": 1.469,
+      "max": 1.771
+     },
+     "compaction": null,
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 13.23,
+      "min": 12.935,
+      "max": 13.231
+     },
+     "cores": {
+      "median": 7.52,
+      "min": 7.31,
+      "max": 7.54
+     },
+     "memPeakGiB": {
+      "median": 3.74,
+      "min": 3.73,
+      "max": 3.82
+     },
+     "turbopack": {
+      "median": 9.904,
+      "min": 9.558,
+      "max": 9.988
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.763,
+      "min": 0.755,
+      "max": 0.781
+     },
+     "persistence": {
+      "median": 0.789,
+      "min": 0.678,
+      "max": 0.826
+     },
+     "compaction": {
+      "median": 0.916,
+      "min": 0.906,
+      "max": 1.129
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "emit",
+     "reps": 3,
+     "wall": {
+      "median": 13.134,
+      "min": 12.931,
+      "max": 13.23
+     },
+     "cores": {
+      "median": 7.25,
+      "min": 7.12,
+      "max": 7.29
+     },
+     "memPeakGiB": {
+      "median": 3.74,
+      "min": 3.74,
+      "max": 3.75
+     },
+     "turbopack": {
+      "median": 10.075,
+      "min": 9.75,
+      "max": 10.081
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.629,
+      "min": 0.623,
+      "max": 0.631
+     },
+     "persistence": {
+      "median": 0.614,
+      "min": 0.586,
+      "max": 0.74
+     },
+     "compaction": {
+      "median": 0.918,
+      "min": 0.916,
+      "max": 0.928
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "heap",
+     "reps": 3,
+     "wall": {
+      "median": 13.531,
+      "min": 13.531,
+      "max": 13.931
+     },
+     "cores": {
+      "median": 6.88,
+      "min": 6.78,
+      "max": 6.99
+     },
+     "memPeakGiB": {
+      "median": 3.75,
+      "min": 3.7,
+      "max": 3.75
+     },
+     "turbopack": {
+      "median": 10.261,
+      "min": 10.246,
+      "max": 10.627
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.457,
+      "min": 0.454,
+      "max": 0.463
+     },
+     "persistence": {
+      "median": 0.84,
+      "min": 0.833,
+      "max": 0.861
+     },
+     "compaction": {
+      "median": 0.967,
+      "min": 0.918,
+      "max": 1.004
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "manifest",
+     "reps": 3,
+     "wall": {
+      "median": 11.63,
+      "min": 11.629,
+      "max": 11.744
+     },
+     "cores": {
+      "median": 5.66,
+      "min": 5.6,
+      "max": 5.68
+     },
+     "memPeakGiB": {
+      "median": 3.67,
+      "min": 3.64,
+      "max": 3.7
+     },
+     "turbopack": {
+      "median": 8.571,
+      "min": 8.49,
+      "max": 8.589
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.762,
+      "min": 0.754,
+      "max": 0.768
+     },
+     "persistence": {
+      "median": 0.633,
+      "min": 0.626,
+      "max": 0.698
+     },
+     "compaction": {
+      "median": 0.905,
+      "min": 0.903,
+      "max": 0.942
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "merged",
+     "reps": 3,
+     "wall": {
+      "median": 11.929,
+      "min": 11.829,
+      "max": 12.242
+     },
+     "cores": {
+      "median": 8.14,
+      "min": 8.04,
+      "max": 8.21
+     },
+     "memPeakGiB": {
+      "median": 3.79,
+      "min": 3.78,
+      "max": 3.81
+     },
+     "turbopack": {
+      "median": 8.8,
+      "min": 8.703,
+      "max": 9.105
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.781,
+      "min": 0.78,
+      "max": 0.782
+     },
+     "persistence": {
+      "median": 0.667,
+      "min": 0.651,
+      "max": 0.675
+     },
+     "compaction": {
+      "median": 0.929,
+      "min": 0.914,
+      "max": 0.956
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 10.828,
+      "min": 10.628,
+      "max": 11.329
+     },
+     "cores": {
+      "median": 5.92,
+      "min": 5.61,
+      "max": 5.97
+     },
+     "memPeakGiB": {
+      "median": 3.88,
+      "min": 3.69,
+      "max": 3.89
+     },
+     "turbopack": {
+      "median": 7.6,
+      "min": 7.509,
+      "max": 8.099
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.721,
+      "min": 0.714,
+      "max": 0.722
+     },
+     "persistence": {
+      "median": 0.755,
+      "min": 0.616,
+      "max": 0.77
+     },
+     "compaction": {
+      "median": 0.919,
+      "min": 0.916,
+      "max": 0.947
+     },
+     "outputs": [
+      "25cc6634b6a27e16"
+     ]
+    }
+   ]
+  },
+  "canary-96": {
+   "sweep": "drift-mx6wy10p-8bf2",
+   "edit": "import",
+   "app": "drift-monolith",
+   "cpus": "0-95",
+   "points": [
+    1
+   ],
+   "modes": [
+    "warm",
+    "cold"
+   ],
+   "reps": 3,
+   "completed": true,
+   "mismatches": 0,
+   "attempts": 1,
+   "cells": [
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 20.069,
+      "min": 19.568,
+      "max": 20.47
+     },
+     "cores": {
+      "median": 33.17,
+      "min": 31.62,
+      "max": 33.71
+     },
+     "memPeakGiB": {
+      "median": 6.34,
+      "min": 6.28,
+      "max": 6.37
+     },
+     "turbopack": {
+      "median": 18.181,
+      "min": 17.616,
+      "max": 18.868
+     },
+     "graph": {
+      "median": 2.371,
+      "min": 2.355,
+      "max": 2.375
+     },
+     "entrypoints": {
+      "median": 11.224,
+      "min": 11.089,
+      "max": 11.277
+     },
+     "emit": {
+      "median": 5.92,
+      "min": 5.531,
+      "max": 6.059
+     },
+     "persistence": {
+      "median": 1.178,
+      "min": 0.894,
+      "max": 1.221
+     },
+     "compaction": null,
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "heap",
+     "reps": 3,
+     "wall": {
+      "median": 19.582,
+      "min": 19.567,
+      "max": 20.069
+     },
+     "cores": {
+      "median": 34.07,
+      "min": 32.91,
+      "max": 34.34
+     },
+     "memPeakGiB": {
+      "median": 6.27,
+      "min": 6.25,
+      "max": 6.38
+     },
+     "turbopack": {
+      "median": 17.82,
+      "min": 17.658,
+      "max": 18.229
+     },
+     "graph": {
+      "median": 2.351,
+      "min": 2.348,
+      "max": 2.385
+     },
+     "entrypoints": {
+      "median": 11.252,
+      "min": 11.062,
+      "max": 11.384
+     },
+     "emit": {
+      "median": 5.729,
+      "min": 5.702,
+      "max": 5.828
+     },
+     "persistence": {
+      "median": 1.095,
+      "min": 1.073,
+      "max": 1.223
+     },
+     "compaction": null,
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "cold",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 15.658,
+      "min": 15.561,
+      "max": 15.859
+     },
+     "cores": {
+      "median": 35.84,
+      "min": 35.66,
+      "max": 36.52
+     },
+     "memPeakGiB": {
+      "median": 6.25,
+      "min": 6.22,
+      "max": 6.29
+     },
+     "turbopack": {
+      "median": 13.991,
+      "min": 13.758,
+      "max": 14.259
+     },
+     "graph": {
+      "median": 2.299,
+      "min": 2.29,
+      "max": 2.317
+     },
+     "entrypoints": {
+      "median": 9.958,
+      "min": 9.85,
+      "max": 9.987
+     },
+     "emit": {
+      "median": 3.167,
+      "min": 2.919,
+      "max": 3.56
+     },
+     "persistence": {
+      "median": 0.95,
+      "min": 0.868,
+      "max": 1.24
+     },
+     "compaction": null,
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "base",
+     "reps": 3,
+     "wall": {
+      "median": 13.442,
+      "min": 13.24,
+      "max": 13.542
+     },
+     "cores": {
+      "median": 9.16,
+      "min": 9.02,
+      "max": 9.23
+     },
+     "memPeakGiB": {
+      "median": 4.38,
+      "min": 4.36,
+      "max": 4.39
+     },
+     "turbopack": {
+      "median": 10.091,
+      "min": 10.088,
+      "max": 10.101
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.788,
+      "min": 0.788,
+      "max": 0.79
+     },
+     "persistence": {
+      "median": 0.59,
+      "min": 0.59,
+      "max": 0.76
+     },
+     "compaction": {
+      "median": 0.944,
+      "min": 0.926,
+      "max": 0.949
+     },
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "heap",
+     "reps": 3,
+     "wall": {
+      "median": 13.841,
+      "min": 13.755,
+      "max": 14.342
+     },
+     "cores": {
+      "median": 9.16,
+      "min": 8.96,
+      "max": 9.18
+     },
+     "memPeakGiB": {
+      "median": 4.4,
+      "min": 4.35,
+      "max": 4.41
+     },
+     "turbopack": {
+      "median": 10.324,
+      "min": 10.205,
+      "max": 10.657
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.85,
+      "min": 0.85,
+      "max": 0.852
+     },
+     "persistence": {
+      "median": 0.699,
+      "min": 0.539,
+      "max": 1.397
+     },
+     "compaction": {
+      "median": 0.94,
+      "min": 0.916,
+      "max": 0.941
+     },
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    },
+    {
+     "n": 1,
+     "mode": "warm",
+     "binding": "union",
+     "reps": 3,
+     "wall": {
+      "median": 10.734,
+      "min": 10.536,
+      "max": 11.146
+     },
+     "cores": {
+      "median": 8.21,
+      "min": 7.74,
+      "max": 8.23
+     },
+     "memPeakGiB": {
+      "median": 4.35,
+      "min": 4.3,
+      "max": 4.37
+     },
+     "turbopack": {
+      "median": 7.478,
+      "min": 7.385,
+      "max": 7.839
+     },
+     "graph": null,
+     "entrypoints": null,
+     "emit": {
+      "median": 0.714,
+      "min": 0.7,
+      "max": 0.714
+     },
+     "persistence": {
+      "median": 0.573,
+      "min": 0.571,
+      "max": 0.727
+     },
+     "compaction": {
+      "median": 0.956,
+      "min": 0.951,
+      "max": 0.967
+     },
+     "outputs": [
+      "473ffea034baacf0"
+     ]
+    }
+   ]
+  }
+ },
+ "profiles": {
+  "base-fp": {
+   "build": "warm, import edit of 1 module(s), cpus 0-23",
+   "wall": 13.43,
+   "turbopack": {
+    "s": 10.182,
+    "at": 1.358,
+    "cores": 7.88,
+    "sysShare": 0.206
+   },
+   "emit": {
+    "s": 0.763,
+    "at": 10.061,
+    "cores": 2.73,
+    "sysShare": 0.121
+   },
+   "cpuS": 77.79,
+   "coresBusy": 7.64,
+   "phases": {
+    "next-build": {
+     "wallS": 13.009,
+     "cpuS": 89.81,
+     "cores": 6.9,
+     "atS": -1.133
+    },
+    "run-turbopack": {
+     "wallS": 10.182,
+     "cpuS": 77.79,
+     "cores": 7.64,
+     "atS": 0
+    },
+    "turbopack-emit": {
+     "wallS": 0.763,
+     "cpuS": 2.04,
+     "cores": 2.67,
+     "atS": 8.703
+    },
+    "turbopack-persistence": {
+     "wallS": 0.611,
+     "cpuS": 2.78,
+     "cores": 4.55,
+     "atS": 10.193
+    },
+    "turbopack-compaction": {
+     "wallS": 1.065,
+     "cpuS": 7.78,
+     "cores": 7.3,
+     "atS": 10.805
+    }
+   },
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 1.09,
+     "threads": 1,
+     "fromS": 1.5,
+     "toS": 2.66,
+     "spanS": 1.16,
+     "ownCoresInSpan": 0.92,
+     "buildCoresInSpan": 4.37
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.63,
+     "threads": 8,
+     "fromS": 0.82,
+     "toS": 3.09,
+     "spanS": 2.27,
+     "ownCoresInSpan": 0.27,
+     "buildCoresInSpan": 5.1
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 9.41,
+     "threads": 28,
+     "fromS": 1.75,
+     "toS": 6.76,
+     "spanS": 5.01,
+     "ownCoresInSpan": 1.84,
+     "buildCoresInSpan": 7.09
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 5.27,
+     "threads": 26,
+     "fromS": 3.51,
+     "toS": 5.48,
+     "spanS": 1.97,
+     "ownCoresInSpan": 2.62,
+     "buildCoresInSpan": 3.77
+    },
+    {
+     "name": "module batches",
+     "cpuS": 1.54,
+     "threads": 25,
+     "fromS": 2.76,
+     "toS": 3.86,
+     "spanS": 1.1,
+     "ownCoresInSpan": 1.37,
+     "buildCoresInSpan": 13.02
+    },
+    {
+     "name": "async module info",
+     "cpuS": 19.28,
+     "threads": 27,
+     "fromS": 6.27,
+     "toS": 8.37,
+     "spanS": 2.1,
+     "ownCoresInSpan": 8.98,
+     "buildCoresInSpan": 16.3
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.05,
+     "threads": 1,
+     "fromS": 3.3,
+     "toS": 3.35,
+     "spanS": 0.05,
+     "ownCoresInSpan": 1,
+     "buildCoresInSpan": 15.33
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 34.11,
+     "threads": 24,
+     "fromS": 6.29,
+     "toS": 8.38,
+     "spanS": 2.09,
+     "ownCoresInSpan": 15.99,
+     "buildCoresInSpan": 16.34
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 8.72,
+     "threads": 26,
+     "fromS": 2.74,
+     "toS": 3.84,
+     "spanS": 1.1,
+     "ownCoresInSpan": 7.78,
+     "buildCoresInSpan": 12.93
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 11.37,
+     "threads": 37,
+     "fromS": 0.55,
+     "toS": 9.33,
+     "spanS": 8.78,
+     "ownCoresInSpan": 1.27,
+     "buildCoresInSpan": 8.36
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 12.11,
+     "threads": 31,
+     "fromS": 0.55,
+     "toS": 8.66,
+     "spanS": 8.11,
+     "ownCoresInSpan": 1.46,
+     "buildCoresInSpan": 8.84
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 3.71,
+     "threads": 27,
+     "fromS": 1.43,
+     "toS": 5.49,
+     "spanS": 4.06,
+     "ownCoresInSpan": 0.89,
+     "buildCoresInSpan": 5.67
+    },
+    {
+     "name": "code generation",
+     "cpuS": 0.62,
+     "threads": 24,
+     "fromS": 0.88,
+     "toS": 6.2,
+     "spanS": 5.32,
+     "ownCoresInSpan": 0.11,
+     "buildCoresInSpan": 5.8
+    },
+    {
+     "name": "minify",
+     "cpuS": 0.56,
+     "threads": 24,
+     "fromS": 0.93,
+     "toS": 6.2,
+     "spanS": 5.27,
+     "ownCoresInSpan": 0.1,
+     "buildCoresInSpan": 5.82
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 0.09,
+     "threads": 23,
+     "fromS": 0.8,
+     "toS": 6.2,
+     "spanS": 5.4,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 5.74
+    },
+    {
+     "name": "resolve",
+     "cpuS": 0.17,
+     "threads": 27,
+     "fromS": 0.8,
+     "toS": 8.33,
+     "spanS": 7.54,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 8.67
+    },
+    {
+     "name": "source maps",
+     "cpuS": 0.06,
+     "threads": 21,
+     "fromS": 0.88,
+     "toS": 6.21,
+     "spanS": 5.33,
+     "ownCoresInSpan": 0.01,
+     "buildCoresInSpan": 5.81
+    },
+    {
+     "name": "hashing",
+     "cpuS": 0.14,
+     "threads": 26,
+     "fromS": 0.74,
+     "toS": 8.66,
+     "spanS": 7.92,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 8.95
+    }
+   ],
+   "byTaskFunction": [
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 29.79,
+     "share": 0.383
+    },
+    {
+     "name": "(none)",
+     "cpuS": 22.03,
+     "share": 0.283
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+     "cpuS": 1.9,
+     "share": 0.024
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 1.59,
+     "share": 0.02
+    },
+    {
+     "name": "alloc::vec::in_place_collect::from_iter_in_place::<core::iter::adapters::map::Map<core::iter::adapters::filter_map::FilterMap<core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::output::OutputAsset>>, either::Either<turbo_tasks_fs::path::FileSystemPath, turbo_tasks_fs::path::FileSystemPath>)>, next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 1.51,
+     "share": 0.019
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 1.34,
+     "share": 0.017
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 1.32,
+     "share": 0.017
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<<next_api::project::Project>::project_feature_usage",
+     "cpuS": 1.21,
+     "share": 0.016
+    },
+    {
+     "name": "<futures_util::stream::futures_ordered::OrderWrapper<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 1.1,
+     "share": 0.014
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 1.09,
+     "share": 0.014
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::Pass, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 1.08,
+     "share": 0.014
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 1.08,
+     "share": 0.014
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, next_api::nft::traced_modules_for_entries",
+     "cpuS": 1.04,
+     "share": 0.013
+    },
+    {
+     "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 0.83,
+     "share": 0.011
+    },
+    {
+     "name": "<alloc::vec::Vec<futures_util::future::maybe_done::MaybeDone<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 0.74,
+     "share": 0.009
+    },
+    {
+     "name": "<<turbopack_browser::ecmascript::content::EcmascriptBrowserChunkContent>::code",
+     "cpuS": 0.68,
+     "share": 0.009
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 0.57,
+     "share": 0.007
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 0.52,
+     "share": 0.007
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.49,
+     "share": 0.006
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<(), core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ClientReferencesGraph>::get_client_references_for_endpoint",
+     "cpuS": 0.45,
+     "share": 0.006
+    }
+   ],
+   "byLeaf": [
+    {
+     "name": "[unknown]",
+     "cpuS": 18.05,
+     "share": 0.232
+    },
+    {
+     "name": "__aarch64_cas8_acq",
+     "cpuS": 3.78,
+     "share": 0.049
+    },
+    {
+     "name": "ZSTD_decompressSequences_default.constprop.0",
+     "cpuS": 3.05,
+     "share": 0.039
+    },
+    {
+     "name": "<dashmap::DashMap<turbo_tasks::id::TaskId, alloc::boxed::Box<turbo_tasks_backend::backend::storage_schema::TaskStorage>, core::hash::BuildHasherDefault<rustc_hash::FxHasher>>>::_entry",
+     "cpuS": 2.92,
+     "share": 0.038
+    },
+    {
+     "name": "<parking_lot_core::word_lock::WordLock>::lock_slow",
+     "cpuS": 2.32,
+     "share": 0.03
+    },
+    {
+     "name": "__aarch64_ldadd8_rel",
+     "cpuS": 2.26,
+     "share": 0.029
+    },
+    {
+     "name": "<dashmap::lock::RawRwLock>::lock_exclusive_slow",
+     "cpuS": 2.14,
+     "share": 0.028
+    },
+    {
+     "name": "__aarch64_ldadd8_relax",
+     "cpuS": 1.52,
+     "share": 0.02
+    },
+    {
+     "name": "<hashbrown::map::HashMap<turbopack_core::module_graph::GraphNodeIndex, (), rustc_hash::FxBuildHasher>>::contains_key::<turbopack_core::module_graph::GraphNodeIndex>",
+     "cpuS": 1.5,
+     "share": 0.019
+    },
+    {
+     "name": "mi_umalloc_small",
+     "cpuS": 1.29,
+     "share": 0.017
+    },
+    {
+     "name": "HUF_decompress4X1_usingDTable_internal_fast_c_loop",
+     "cpuS": 0.96,
+     "share": 0.012
+    },
+    {
+     "name": "__aarch64_cas8_rel",
+     "cpuS": 0.95,
+     "share": 0.012
+    },
+    {
+     "name": "<dashmap::util::RwLockWriteGuardDetached<dashmap::lock::RawRwLock> as core::ops::drop::Drop>::drop",
+     "cpuS": 0.95,
+     "share": 0.012
+    },
+    {
+     "name": "<hashbrown::map::HashMap<turbopack_core::module_graph::GraphNodeIndex, (), rustc_hash::FxBuildHasher>>::insert",
+     "cpuS": 0.76,
+     "share": 0.01
+    },
+    {
+     "name": "<turbo_tasks_backend::backend::operation::ExecuteContext>::open_task",
+     "cpuS": 0.75,
+     "share": 0.01
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 3.9,
+     "toS": 5.35,
+     "wallS": 1.45,
+     "cores": 1,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 1.45,
+       "share": 1
+      }
+     ]
+    },
+    {
+     "fromS": 2.05,
+     "toS": 2.65,
+     "wallS": 0.6,
+     "cores": 0.95,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 0.57,
+       "share": 1
+      }
+     ]
+    },
+    {
+     "fromS": 0,
+     "toS": 0.55,
+     "wallS": 0.55,
+     "cores": 0.28,
+     "top": [
+      {
+       "name": "<<next_api::project::ProjectContainer>::project",
+       "cpuS": 0.08,
+       "share": 0.54
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.07,
+       "share": 0.45
+      },
+      {
+       "name": "<next_napi_bindings::next_api::project::write_dist_dir_files_operation",
+       "cpuS": 0,
+       "share": 0.01
+      }
+     ]
+    },
+    {
+     "fromS": 8.7,
+     "toS": 9.2,
+     "wallS": 0.5,
+     "cores": 1.44,
+     "top": [
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 0.33,
+       "share": 0.47
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.16,
+       "share": 0.22
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.1,
+       "share": 0.14
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.07,
+       "share": 0.1
+      }
+     ]
+    },
+    {
+     "fromS": 1.3,
+     "toS": 1.7,
+     "wallS": 0.4,
+     "cores": 1.68,
+     "top": [
+      {
+       "name": "<turbopack_core::chunk::chunking::chunk_items_with_info_with_type",
+       "cpuS": 0.25,
+       "share": 0.37
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.24,
+       "share": 0.35
+      },
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 0.19,
+       "share": 0.28
+      }
+     ]
+    },
+    {
+     "fromS": 5.5,
+     "toS": 5.9,
+     "wallS": 0.4,
+     "cores": 1.81,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.71,
+       "share": 0.98
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+       "cpuS": 0.01,
+       "share": 0.01
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+       "cpuS": 0,
+       "share": 0
+      },
+      {
+       "name": "<<turbopack_ecmascript::chunk::EcmascriptChunk as turbopack_ecmascript::chunk::EcmascriptChunk_Chunk_ident_inline>::ident",
+       "cpuS": 0,
+       "share": 0
+      }
+     ]
+    }
+   ],
+   "serialTotalS": 3.9,
+   "timelineBucketS": 0.05,
+   "timeline": [
+    0.6,
+    0.1,
+    0.1,
+    0.1,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    1,
+    3.4,
+    3.7,
+    6,
+    7,
+    1.9,
+    2,
+    3,
+    2.8,
+    6.8,
+    6,
+    6.2,
+    6.9,
+    6,
+    2.1,
+    5.9,
+    1,
+    1,
+    1.5,
+    1.9,
+    2,
+    1.9,
+    1.9,
+    2.4,
+    20.3,
+    7.7,
+    3.6,
+    6,
+    18.9,
+    20.4,
+    4.6,
+    1,
+    0.9,
+    1,
+    1,
+    1,
+    0.9,
+    1,
+    1,
+    0.9,
+    0.9,
+    1,
+    1,
+    2.7,
+    3.7,
+    5.7,
+    2.3,
+    2,
+    2,
+    20,
+    22,
+    23.4,
+    24,
+    24,
+    23.8,
+    23.9,
+    15.1,
+    2,
+    3.5,
+    6.1,
+    10.8,
+    24,
+    15.8,
+    9.8,
+    2,
+    5.1,
+    17.3,
+    4.1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    7.1,
+    13.8,
+    13,
+    2.2,
+    1.8,
+    1.9,
+    1.9,
+    1.9,
+    2,
+    1.8,
+    1,
+    7.4,
+    13.4,
+    14.6,
+    13.3,
+    23.2,
+    22.1,
+    9.7,
+    9.7,
+    16.9,
+    17.3,
+    14.9,
+    15.6,
+    16.8,
+    17.1,
+    16.7,
+    15.5,
+    16,
+    18.2,
+    15.8,
+    15.8,
+    15.9,
+    15.9,
+    16.4,
+    16.1,
+    16.5,
+    16.5,
+    15.4,
+    17.8,
+    17.7,
+    16,
+    15.7,
+    16.7,
+    17.1,
+    16.7,
+    15.7,
+    16.2,
+    16.4,
+    15.9,
+    18,
+    15.9,
+    16,
+    17.2,
+    16.7,
+    16.2,
+    16.3,
+    16.5,
+    15.5,
+    16.2,
+    16.4,
+    16.9,
+    15.8,
+    11.2,
+    21.4,
+    8.9,
+    22.6,
+    7.6,
+    2.2,
+    2,
+    2,
+    2,
+    1.1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    4.4,
+    6.8,
+    6.3,
+    3.1,
+    5.1,
+    3.1,
+    3.4,
+    3.4,
+    3.7,
+    4.2,
+    5.1,
+    6.4,
+    7,
+    7.9,
+    8,
+    8.5,
+    8.5,
+    2.8,
+    1.3,
+    0.8
+   ]
+  },
+  "union-fp": {
+   "build": "warm, import edit of 1 module(s), cpus 0-23",
+   "wall": 11.83,
+   "turbopack": {
+    "s": 8.337,
+    "at": 1.354,
+    "cores": 5.59,
+    "sysShare": 0.131
+   },
+   "emit": {
+    "s": 0.732,
+    "at": 8.226,
+    "cores": 2.82,
+    "sysShare": 0.069
+   },
+   "cpuS": 45.67,
+   "coresBusy": 5.48,
+   "phases": {
+    "next-build": {
+     "wallS": 11.41,
+     "cpuS": 58.17,
+     "cores": 5.1,
+     "atS": -1.126
+    },
+    "run-turbopack": {
+     "wallS": 8.338,
+     "cpuS": 45.67,
+     "cores": 5.48,
+     "atS": 0
+    },
+    "turbopack-emit": {
+     "wallS": 0.732,
+     "cpuS": 2.06,
+     "cores": 2.81,
+     "atS": 6.872
+    },
+    "turbopack-persistence": {
+     "wallS": 0.628,
+     "cpuS": 2.57,
+     "cores": 4.09,
+     "atS": 8.348
+    },
+    "turbopack-compaction": {
+     "wallS": 1.3,
+     "cpuS": 8.41,
+     "cores": 6.47,
+     "atS": 8.976
+    }
+   },
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 1.04,
+     "threads": 1,
+     "fromS": 1.57,
+     "toS": 2.67,
+     "spanS": 1.1,
+     "ownCoresInSpan": 0.92,
+     "buildCoresInSpan": 4.68
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.64,
+     "threads": 7,
+     "fromS": 0.88,
+     "toS": 3.1,
+     "spanS": 2.22,
+     "ownCoresInSpan": 0.28,
+     "buildCoresInSpan": 5.37
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 9.6,
+     "threads": 30,
+     "fromS": 1.85,
+     "toS": 4.4,
+     "spanS": 2.55,
+     "ownCoresInSpan": 3.69,
+     "buildCoresInSpan": 8.01
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 4.2,
+     "threads": 27,
+     "fromS": 3.54,
+     "toS": 4.4,
+     "spanS": 0.86,
+     "ownCoresInSpan": 4.78,
+     "buildCoresInSpan": 7.31
+    },
+    {
+     "name": "module batches",
+     "cpuS": 1.48,
+     "threads": 26,
+     "fromS": 2.77,
+     "toS": 3.89,
+     "spanS": 1.12,
+     "ownCoresInSpan": 1.29,
+     "buildCoresInSpan": 12.58
+    },
+    {
+     "name": "async module info",
+     "cpuS": 0.16,
+     "threads": 29,
+     "fromS": 1.84,
+     "toS": 5.54,
+     "spanS": 3.69,
+     "ownCoresInSpan": 0.04,
+     "buildCoresInSpan": 8.33
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.05,
+     "threads": 1,
+     "fromS": 3.28,
+     "toS": 3.33,
+     "spanS": 0.05,
+     "ownCoresInSpan": 1,
+     "buildCoresInSpan": 23.02
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 4.25,
+     "threads": 24,
+     "fromS": 5.32,
+     "toS": 5.54,
+     "spanS": 0.22,
+     "ownCoresInSpan": 19.18,
+     "buildCoresInSpan": 23.06
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 8.71,
+     "threads": 28,
+     "fromS": 2.75,
+     "toS": 3.88,
+     "spanS": 1.12,
+     "ownCoresInSpan": 7.6,
+     "buildCoresInSpan": 12.42
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 11.24,
+     "threads": 48,
+     "fromS": 0.49,
+     "toS": 7.57,
+     "spanS": 7.08,
+     "ownCoresInSpan": 1.56,
+     "buildCoresInSpan": 5.91
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 11.59,
+     "threads": 32,
+     "fromS": 0.6,
+     "toS": 6.91,
+     "spanS": 6.31,
+     "ownCoresInSpan": 1.8,
+     "buildCoresInSpan": 6.41
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 3.69,
+     "threads": 28,
+     "fromS": 1.49,
+     "toS": 4.41,
+     "spanS": 2.91,
+     "ownCoresInSpan": 1.24,
+     "buildCoresInSpan": 7.48
+    },
+    {
+     "name": "code generation",
+     "cpuS": 0.67,
+     "threads": 25,
+     "fromS": 0.95,
+     "toS": 5.24,
+     "spanS": 4.28,
+     "ownCoresInSpan": 0.15,
+     "buildCoresInSpan": 6.7
+    },
+    {
+     "name": "minify",
+     "cpuS": 0.59,
+     "threads": 25,
+     "fromS": 5.01,
+     "toS": 6.36,
+     "spanS": 1.35,
+     "ownCoresInSpan": 0.43,
+     "buildCoresInSpan": 8.93
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 0.1,
+     "threads": 25,
+     "fromS": 0.89,
+     "toS": 6.87,
+     "spanS": 5.97,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 6.47
+    },
+    {
+     "name": "resolve",
+     "cpuS": 0.13,
+     "threads": 27,
+     "fromS": 0.88,
+     "toS": 7.12,
+     "spanS": 6.24,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 6.35
+    },
+    {
+     "name": "source maps",
+     "cpuS": 0.06,
+     "threads": 20,
+     "fromS": 0.96,
+     "toS": 6.39,
+     "spanS": 5.43,
+     "ownCoresInSpan": 0.01,
+     "buildCoresInSpan": 6.86
+    },
+    {
+     "name": "hashing",
+     "cpuS": 0.13,
+     "threads": 26,
+     "fromS": 0.81,
+     "toS": 6.88,
+     "spanS": 6.08,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 6.43
+    }
+   ],
+   "byTaskFunction": [
+    {
+     "name": "(none)",
+     "cpuS": 20.72,
+     "share": 0.454
+    },
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 4.1,
+     "share": 0.09
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 1.81,
+     "share": 0.04
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 1.39,
+     "share": 0.031
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 1.34,
+     "share": 0.029
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<<next_api::project::Project>::project_feature_usage",
+     "cpuS": 1.26,
+     "share": 0.028
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::Pass, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 1.06,
+     "share": 0.023
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, next_api::nft::traced_modules_for_entries",
+     "cpuS": 1.04,
+     "share": 0.023
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 1.04,
+     "share": 0.023
+    },
+    {
+     "name": "<futures_util::stream::futures_ordered::OrderWrapper<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 0.97,
+     "share": 0.021
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 0.87,
+     "share": 0.019
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+     "cpuS": 0.78,
+     "share": 0.017
+    },
+    {
+     "name": "<<turbopack_browser::ecmascript::content::EcmascriptBrowserChunkContent>::code",
+     "cpuS": 0.7,
+     "share": 0.015
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 0.6,
+     "share": 0.013
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<(), core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ClientReferencesGraph>::get_client_references_for_endpoint",
+     "cpuS": 0.49,
+     "share": 0.011
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 0.48,
+     "share": 0.01
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.48,
+     "share": 0.01
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 0.38,
+     "share": 0.008
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+     "cpuS": 0.35,
+     "share": 0.008
+    },
+    {
+     "name": "<turbopack_core::reference::all_assets_from_entries",
+     "cpuS": 0.33,
+     "share": 0.007
+    }
+   ],
+   "byLeaf": [
+    {
+     "name": "[unknown]",
+     "cpuS": 7.12,
+     "share": 0.156
+    },
+    {
+     "name": "ZSTD_decompressSequences_default.constprop.0",
+     "cpuS": 3.04,
+     "share": 0.067
+    },
+    {
+     "name": "<dashmap::DashMap<turbo_tasks::id::TaskId, alloc::boxed::Box<turbo_tasks_backend::backend::storage_schema::TaskStorage>, core::hash::BuildHasherDefault<rustc_hash::FxHasher>>>::_entry",
+     "cpuS": 2.42,
+     "share": 0.053
+    },
+    {
+     "name": "<hashbrown::map::HashMap<turbopack_core::module_graph::GraphNodeIndex, (), rustc_hash::FxBuildHasher>>::contains_key::<turbopack_core::module_graph::GraphNodeIndex>",
+     "cpuS": 1.52,
+     "share": 0.033
+    },
+    {
+     "name": "__aarch64_cas8_acq",
+     "cpuS": 1.15,
+     "share": 0.025
+    },
+    {
+     "name": "HUF_decompress4X1_usingDTable_internal_fast_c_loop",
+     "cpuS": 0.93,
+     "share": 0.02
+    },
+    {
+     "name": "__aarch64_ldadd8_rel",
+     "cpuS": 0.8,
+     "share": 0.018
+    },
+    {
+     "name": "__aarch64_ldadd8_relax",
+     "cpuS": 0.73,
+     "share": 0.016
+    },
+    {
+     "name": "<hashbrown::map::HashMap<turbopack_core::module_graph::GraphNodeIndex, (), rustc_hash::FxBuildHasher>>::insert",
+     "cpuS": 0.73,
+     "share": 0.016
+    },
+    {
+     "name": "<dashmap::util::RwLockWriteGuardDetached<dashmap::lock::RawRwLock> as core::ops::drop::Drop>::drop",
+     "cpuS": 0.71,
+     "share": 0.016
+    },
+    {
+     "name": "__aarch64_cas8_rel",
+     "cpuS": 0.66,
+     "share": 0.014
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, turbopack_core::module_graph::merged_modules::compute_merged_modules::{closure#0}::{closure#0}::{closure#8}::{closure#0}, turbopack_core::module_graph::merged_modules::compute_merged_modules::{closure#0}::{closure#0}::{closure#8}::{closure#1}>",
+     "cpuS": 0.64,
+     "share": 0.014
+    },
+    {
+     "name": "mi_umalloc_small",
+     "cpuS": 0.63,
+     "share": 0.014
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint_turbo_tasks_function_inline::{closure#0}::{closure#0}::{closure#0}, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint_turbo_tasks_function_inline::{closure#0}::{closure#0}::{closure#1}>",
+     "cpuS": 0.62,
+     "share": 0.014
+    },
+    {
+     "name": "<turbo_tasks_backend::backend::operation::ExecuteContext>::open_task",
+     "cpuS": 0.55,
+     "share": 0.012
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 2.05,
+     "toS": 2.7,
+     "wallS": 0.65,
+     "cores": 1.08,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 0.61,
+       "share": 0.87
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.08,
+       "share": 0.11
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+       "cpuS": 0.01,
+       "share": 0.01
+      },
+      {
+       "name": "<<turbopack_nodejs::ecmascript::node::entry::chunk::EcmascriptBuildNodeEntryChunk as turbopack_nodejs::ecmascript::node::entry::chunk::EcmascriptBuildNodeEntryChunk_OutputAssetsReference_references_inline>::references",
+       "cpuS": 0,
+       "share": 0
+      }
+     ]
+    },
+    {
+     "fromS": 5.7,
+     "toS": 6.35,
+     "wallS": 0.65,
+     "cores": 1.1,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.67,
+       "share": 0.94
+      },
+      {
+       "name": "<next_api::route_bundle_stats::route_bundle_stat",
+       "cpuS": 0.02,
+       "share": 0.03
+      },
+      {
+       "name": "<<next_api::route_bundle_stats::RouteBundleStatsAsset as next_api::route_bundle_stats::RouteBundleStatsAsset_Asset_content_inline>::content",
+       "cpuS": 0.02,
+       "share": 0.03
+      },
+      {
+       "name": "futures_util::future::join_all::join_all::<core::iter::adapters::map::Map<core::iter::adapters::map::Map<indexmap::map::iter::Values<turbo_rcstr::RcStr, turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::output::OutputAsset>>>, next_api::route_bundle_stats::route_bundle_stat",
+       "cpuS": 0,
+       "share": 0
+      }
+     ]
+    },
+    {
+     "fromS": 0,
+     "toS": 0.6,
+     "wallS": 0.6,
+     "cores": 0.24,
+     "top": [
+      {
+       "name": "<<next_api::project::ProjectContainer>::project",
+       "cpuS": 0.09,
+       "share": 0.66
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.05,
+       "share": 0.34
+      }
+     ]
+    },
+    {
+     "fromS": 4.45,
+     "toS": 5,
+     "wallS": 0.55,
+     "cores": 0.92,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.51,
+       "share": 1
+      }
+     ]
+    },
+    {
+     "fromS": 6.95,
+     "toS": 7.45,
+     "wallS": 0.5,
+     "cores": 1,
+     "top": [
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 0.33,
+       "share": 0.66
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.08,
+       "share": 0.17
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.05,
+       "share": 0.1
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.02,
+       "share": 0.03
+      }
+     ]
+    },
+    {
+     "fromS": 1.35,
+     "toS": 1.75,
+     "wallS": 0.4,
+     "cores": 1.67,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.26,
+       "share": 0.38
+      },
+      {
+       "name": "<turbopack_core::chunk::chunking::chunk_items_with_info_with_type",
+       "cpuS": 0.25,
+       "share": 0.37
+      },
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 0.16,
+       "share": 0.24
+      }
+     ]
+    },
+    {
+     "fromS": 3.9,
+     "toS": 4.3,
+     "wallS": 0.4,
+     "cores": 1.07,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 0.4,
+       "share": 0.93
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.03,
+       "share": 0.07
+      }
+     ]
+    },
+    {
+     "fromS": 6.45,
+     "toS": 6.85,
+     "wallS": 0.4,
+     "cores": 1.49,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.42,
+       "share": 0.71
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.07,
+       "share": 0.11
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.05,
+       "share": 0.09
+      },
+      {
+       "name": "<futures_util::stream::futures_ordered::OrderWrapper<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+       "cpuS": 0.02,
+       "share": 0.04
+      }
+     ]
+    }
+   ],
+   "serialTotalS": 4.15,
+   "timelineBucketS": 0.05,
+   "timeline": [
+    0.9,
+    0.2,
+    0.2,
+    0.1,
+    0.2,
+    0.1,
+    0.2,
+    0.1,
+    0.3,
+    0.2,
+    0.1,
+    0.2,
+    3.5,
+    3.1,
+    5.5,
+    6.5,
+    3,
+    2.1,
+    2.3,
+    3.6,
+    4.4,
+    7,
+    6.7,
+    7.2,
+    6.8,
+    3.3,
+    6.4,
+    1.9,
+    1,
+    1.2,
+    2,
+    1.7,
+    1.9,
+    1.9,
+    1.8,
+    2.7,
+    13.3,
+    22,
+    21.3,
+    16.8,
+    7.9,
+    1.1,
+    1,
+    1,
+    0.9,
+    1,
+    1,
+    1,
+    0.9,
+    1,
+    1,
+    1,
+    1,
+    2.2,
+    2.9,
+    6.9,
+    2.6,
+    2,
+    2,
+    16.5,
+    21.7,
+    23.6,
+    23.1,
+    24,
+    24,
+    23.8,
+    16.4,
+    2.1,
+    1.3,
+    3.3,
+    5.5,
+    14,
+    23.9,
+    15.2,
+    6.2,
+    2,
+    10.5,
+    14.5,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1.6,
+    15.1,
+    14.6,
+    3.9,
+    0.8,
+    0.8,
+    0.7,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    12,
+    7.9,
+    20,
+    22.2,
+    18.6,
+    10.1,
+    13.5,
+    23,
+    23,
+    23.2,
+    21.5,
+    15.8,
+    13.2,
+    2.6,
+    2.3,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    9,
+    2.9,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1.9,
+    15.1,
+    8.4,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    5.2,
+    6.7,
+    5.6,
+    2.9,
+    3.2,
+    3.3,
+    3.8,
+    4.9,
+    5.1,
+    5.8,
+    6.8,
+    6.6,
+    7.4,
+    7.5,
+    8.5,
+    3.2,
+    1.2,
+    0.9
+   ]
+  }
+ }
+}
