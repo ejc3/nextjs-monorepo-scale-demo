@@ -1,0 +1,6 @@
+{
+  "description": "the first half of 82 alone (64 without 65): client_reference_ids, the task shared by every page that uses a client reference, reads whether the reference's client, SSR and RSC modules are async and returns the flags with the ids, so a page's client reference manifest no longer makes three keyed reads of the app's AsyncModulesInfo per client reference. Measured to tell how much of 82's gain on canary is this half",
+  "patch": "bench/turbopack-gym/candidates/87-canary-async-flags.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}

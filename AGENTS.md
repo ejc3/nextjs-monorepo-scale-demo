@@ -1223,7 +1223,11 @@ v16.6.0-canary.1 (`setup.mjs --tag`), each from one boot of a dedicated 96-vCPU 
 and assembled from the raw logs by a one-off script, since `record.mjs` checks v16.4.0's
 binding names: canary against the six un-landed patches ported onto it (candidates 80 to 84),
 and candidates 85 and 86 on those six, with warm profiles and, in the second, a sweep with
-task counts. No doc cites them yet, and the two boots are not compared with each other.
+task counts. `bench/turbopack-canary-upstream.json` is a third boot, a dedicated 192-vCPU
+i8g.48xlarge (two NUMA nodes): each un-landed patch alone on canary (candidates 81 to 84, 86,
+and 87, the first half of 82), 82 + 84 + 86 together and all six, at 1, 10 and 1,000 imports
+on 24 CPUs and at 1 and 1,000 on all 192. No doc cites them yet, and numbers from different
+boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from
