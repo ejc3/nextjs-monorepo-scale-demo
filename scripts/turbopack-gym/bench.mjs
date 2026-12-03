@@ -250,6 +250,10 @@ export async function bench({
   const source = resolved ? resolved.source : { npm: "@next/swc (the installed next version)" };
   if (resolved) childEnv.NEXT_TEST_NATIVE_DIR = resolved.dir;
   if (node) childEnv.PATH = `${dirname(node)}:${childEnv.PATH}`;
+  // GYM_TASK_STATS=1: Turbopack writes its per-function task counts (cache hits, misses, executions) for
+  // this build into the run directory. A diagnostic: counting costs time, so run.json says it was on.
+  const taskStats = process.env.GYM_TASK_STATS === "1";
+  if (taskStats) childEnv.NEXT_TURBOPACK_TASK_STATISTICS = join(runDir, "task-stats.json");
   const envArgs = Object.entries(childEnv).map(([k, v]) => `${k}=${v}`);
   const args = [
     "systemd-run",
@@ -364,6 +368,7 @@ export async function bench({
     output: fingerprint(join(app, distDir)),
     machine: { ...machine(), buildNode },
     bindingSource: source,
+    ...(taskStats ? { taskStats: true } : {}),
   };
   // timeline in 1s buckets of cores used, for plots
   const timeline = [];

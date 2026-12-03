@@ -579,7 +579,11 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
     words are normalized everywhere, so a change confined to them is not detected; plus the
     exact hash), the app tree hash with installed next/react/@next/swc versions,
     binding provenance (source head, diff hash, module hash), machine fields (instance
-    type from EC2 metadata; a hashed boot id kept out of records).
+    type from EC2 metadata; a hashed boot id kept out of records). `GYM_TASK_STATS=1` has
+    Turbopack write its per-function task counts (cache hits, misses, executions) for the
+    build to `task-stats.json` in the run directory, on a release that counts executions
+    (v16.6.0-canary.1 does); the counters cost time, so `run.json` records `taskStats: true`
+    and such a build is compared only with others like it.
   - `ab.mjs`: A and B concurrently on a lane pair (two CPU lists, equal, disjoint, online,
     one NUMA node each); lanes swap every rep and launch order every two reps; both sides
     are hashed before either launches; verdict on the geometric mean over reps below
@@ -1213,7 +1217,14 @@ bench/turbopack-gym/cache-drift.md against the records.
 `bench/turbopack-gym/upstream-readiness.json` (bench/turbopack-gym/upstream-readiness.md)
 records the upstream checks of patches 11 and 22 against v16.4.0 (Rust checks, Turbopack
 integration runs, a `next dev` correctness check) and whether the heap tie-break flip changes
-the output; their timings ran on a shared box and are left out. `chart.mjs`
+the output; their timings ran on a shared box and are left out.
+`bench/turbopack-canary-union.json` and `bench/turbopack-canary-graph.json` are the gym on
+v16.6.0-canary.1 (`setup.mjs --tag`), each from one boot of a dedicated 96-vCPU i8g.24xlarge
+and assembled from the raw logs by a one-off script, since `record.mjs` checks v16.4.0's
+binding names: canary against the six un-landed patches ported onto it (candidates 80 to 84),
+and candidates 85 and 86 on those six, with warm profiles and, in the second, a sweep with
+task counts. No doc cites them yet, and the two boots are not compared with each other.
+`chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from
 the plotted points so no record can draw past the frame, the shared grey data footer,
