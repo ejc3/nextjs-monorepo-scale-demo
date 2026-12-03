@@ -691,6 +691,7 @@ rmSync(scratch, { recursive: true, force: true });
   const root = mkdtempSync(join(tmpdir(), "gym-selftest-canary-record-"));
   const appDir = join(root, "apps", "drift-t");
   const machine = { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" };
+  let lastErr = "";
   const attempt = (tamper = () => {}) => {
     for (const d of ["runs", "results", "apps"])
       rmSync(join(root, d), { recursive: true, force: true });
@@ -760,6 +761,7 @@ rmSync(scratch, { recursive: true, force: true });
       },
     );
     if (process.env.GYM_SELFTEST_VERBOSE) process.stderr.write(r.stderr);
+    lastErr = String(r.stderr);
     return r.status;
   };
   const cell = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).sweeps.t.cells[0];
@@ -788,6 +790,10 @@ rmSync(scratch, { recursive: true, force: true });
   check(
     attempt(() => writeFileSync(join(appDir, "app", "extra.tsx"), "export {};\n")) !== 0,
     "canary record refuses an app tree that is not the sweep's pristine one",
+  );
+  check(
+    attempt((lines) => lines.shift()) !== 0 && /has no attempt line/.test(lastErr),
+    "canary record names a sweep that logged no attempt",
   );
   rmSync(root, { recursive: true, force: true });
 
@@ -1098,6 +1104,42 @@ function reportWith(keys, extra = {}, args = []) {
   check(
     r.endMs === t + 300 && r.samples.length === 3 && r.memPeak === 300,
     `a build's wall time ends when the sampler saw its scope gone, not when this process handled its exit (end ${r.endMs - t} ms, ${r.samples.length} samples)`,
+  );
+  // The sampler itself, on a directory standing in for the scope's cgroup: a read that fails
+  // once while the scope lives (its cpu.stat taken away, then put back) is not the end.
+  const { SAMPLER } = await import("./bench.mjs");
+  const cg = mkdtempSync(join(tmpdir(), "gym-selftest-sampler-"));
+  const put = () => {
+    writeFileSync(join(cg, "cpu.stat"), "usage_usec 1\nsystem_usec 1\n");
+    writeFileSync(join(cg, "memory.peak"), "1\n");
+  };
+  put();
+  const sp = spawn("python3", ["-c", SAMPLER, cg, "0.01"], { stdio: ["pipe", "pipe", "inherit"] });
+  let got = "";
+  let onLine = () => {};
+  sp.stdout.on("data", (d) => {
+    got += d;
+    onLine();
+  });
+  const lines = () => got.split("\n").filter(Boolean).length;
+  const nextLine = () => {
+    const n = lines();
+    return new Promise((r) => (onLine = () => lines() > n && r()));
+  };
+  await nextLine(); // the sampler has seen the scope
+  rmSync(join(cg, "cpu.stat"));
+  // the one timed step: long enough for a sampler polling every 10 ms to read the gap
+  await new Promise((r) => setTimeout(r, 300));
+  put();
+  await nextLine(); // it reads the scope again
+  const lastSeen = Number(got.trim().split("\n").at(-1).split(" ")[0]);
+  rmSync(cg, { recursive: true, force: true });
+  sp.stdin.end();
+  await new Promise((r) => sp.on("close", r));
+  const sampledEnd = readSamples(got, 0).endMs;
+  check(
+    sampledEnd >= lastSeen,
+    `the sampler's end is after its last sample, not at a read that failed mid-build (${sampledEnd - lastSeen} ms)`,
   );
   // a sampler stopped before it saw the scope go leaves the caller's clock
   check(readSamples(`${t} 10 1 100\n`, t + 50).endMs === t + 50, "wall end without an end line");

@@ -43,7 +43,7 @@ const SAMPLE_MS = 100;
 // then "end <epoch ms>": when it first found the scope gone. That is the build's end. This
 // process's own clock is not: its event loop may be busy (an A/B fingerprints the first
 // build's output, for seconds, while the second build finishes).
-const SAMPLER = `
+export const SAMPLER = `
 import sys, time, select
 cg, every = sys.argv[1], float(sys.argv[2])
 seen = False
@@ -56,6 +56,7 @@ while True:
         peak = open(cg + "/memory.peak").read().strip()
         print(int(time.time() * 1000), kv["usage_usec"], kv["system_usec"], peak, flush=True)
         seen = True
+        gone = None  # a read that failed while the scope lives was not its end
     except (FileNotFoundError, OSError, KeyError):
         if seen and gone is None:
             gone = int(time.time() * 1000)

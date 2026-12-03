@@ -110,6 +110,7 @@ function sweepOf(tag, taskStats) {
   if (!fin) throw new Error(`sweep ${tag} did not complete`);
   pristine.add(fin.pristine);
   const attempts = log.filter((l) => l.sweep === plan.sweep && l.mode === "attempt");
+  if (!attempts.length) throw new Error(`sweep ${tag} has no attempt line in drift.jsonl`);
   for (const l of attempts) boots.add(l.machine.boot);
   machine ||= attempts[0]?.machine;
   // seeds and builds of the attempt that finished each point
