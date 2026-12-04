@@ -1252,8 +1252,17 @@ canary against 82 + 84 + 86 and against the six. `bench/turbopack-canary-layer.j
 without 91 (`ModuleGraphLayer::new` read strongly consistently), with task counts per build,
 and timings of the six and of 85 with and without 91; `bench/turbopack-canary-layer-log.json`
 is `tools/layer-log.py` over the same sweep's builds of the bindings with the layer log (90):
-which layers each warm build built with the seed build's unused reference edges. No doc
-cites these records yet, and numbers from different boots are not compared with each other.
+which layers each warm build built with the seed build's unused reference edges. `bench/turbopack-canary-fixture.json` is one boot of a dedicated
+96-vCPU i8g.24xlarge, 24 CPUs, canary against 82 + 84 + 86: vercel/next.js's own
+`bench/large-app-router` at its default size (5,000 page routes), built standalone (its
+`package.json` given the release and the gym app's React and TypeScript; nothing else changed),
+cold, warm, and warm after one page imports an already-used client component; and three other
+edits of the gym's monolith (a client import in a page, a new route, a section layout's body),
+each with the changed-file counts of a cold pair. `bench/turbopack-gym/tools/fixture/` holds its
+runner (`fixture-bench.mjs`, the gym's `bench()` on the app's default `.next` with a snapshot
+restored for warm builds and the build id replaced in the output fingerprint), the edits, the
+fixture's standalone setup and the record assembler. No doc cites these records yet, and numbers from
+different boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from
