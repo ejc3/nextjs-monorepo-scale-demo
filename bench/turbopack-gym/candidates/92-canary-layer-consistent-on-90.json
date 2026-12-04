@@ -1,0 +1,7 @@
+{
+  "description": "91's change as a diff on 90 (the layer log), so that both can be applied together: with it the log line is printed by new_inner, once per rebuild of a layer",
+  "patch": "bench/turbopack-gym/candidates/92-canary-layer-consistent-on-90.patch",
+  "base": "vercel/next.js v16.6.0-canary.1 + 80-canary-union + 85-canary-graph-spawned-traversal + 90-canary-layer-log",
+  "requires": ["80-canary-union", "85-canary-graph-spawned-traversal", "90-canary-layer-log"],
+  "climb": false
+}

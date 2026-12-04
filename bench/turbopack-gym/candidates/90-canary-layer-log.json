@@ -1,0 +1,7 @@
+{
+  "description": "a diagnostic, not a candidate to land: ModuleGraphLayer::new prints one line per execution (graph size, an order-independent hash of the unused reference edges it read, and how many per-endpoint client reference traversals had read a layer by then; the traversals count themselves in a static). Shows whether a layer is built twice in one build and with which edges",
+  "patch": "bench/turbopack-gym/candidates/90-canary-layer-log.patch",
+  "base": "vercel/next.js v16.6.0-canary.1 + 80-canary-union + 85-canary-graph-spawned-traversal",
+  "requires": ["80-canary-union", "85-canary-graph-spawned-traversal"],
+  "climb": false
+}

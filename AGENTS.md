@@ -1247,8 +1247,13 @@ canary and 82 + 84 + 86; warm profiles on 192 CPUs after 1,000 imports of 82 + 8
 and with 81 + 83; a warm profile with scheduler switches and its off-CPU wait sites; the
 chunk group count before and after one import (candidate 93); and the gym's second app
 (vizdash) generated for canary on the box, with a cold profile of canary and paired A/Bs of
-canary against 82 + 84 + 86 and against the six. No doc cites these records yet, and numbers
-from different boots are not compared with each other.
+canary against 82 + 84 + 86 and against the six. `bench/turbopack-canary-layer.json`
+(`canary-record.mjs`, one boot of a dedicated 96-vCPU i8g.24xlarge) is candidate 85 with and
+without 91 (`ModuleGraphLayer::new` read strongly consistently), with task counts per build,
+and timings of the six and of 85 with and without 91; `bench/turbopack-canary-layer-log.json`
+is `tools/layer-log.py` over the same sweep's builds of the bindings with the layer log (90):
+which layers each warm build built with the seed build's unused reference edges. No doc
+cites these records yet, and numbers from different boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from
