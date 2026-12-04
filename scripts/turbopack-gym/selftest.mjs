@@ -692,6 +692,7 @@ rmSync(scratch, { recursive: true, force: true });
   const appDir = join(root, "apps", "drift-t");
   const machine = { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" };
   let lastErr = "";
+  let canaryArgs = ["--tags", "t"];
   const canaryMap = JSON.parse(
     readFileSync(
       new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url),
@@ -746,6 +747,7 @@ rmSync(scratch, { recursive: true, force: true });
     for (const r of Object.values(runs)) {
       mkdirSync(join(root, "runs", r.id), { recursive: true });
       writeFileSync(join(root, "runs", r.id, "run.json"), JSON.stringify(r));
+      if (r.taskStats) writeFileSync(join(root, "runs", r.id, "task-stats.json"), "{}");
     }
     const jsonl = (f, xs) =>
       writeFileSync(join(root, "results", f), xs.map((x) => JSON.stringify(x)).join("\n") + "\n");
@@ -758,8 +760,7 @@ rmSync(scratch, { recursive: true, force: true });
         new URL("./canary-record.mjs", import.meta.url).pathname,
         "--out",
         join(root, "out.json"),
-        "--tags",
-        "t",
+        ...canaryArgs,
       ],
       {
         env: { ...process.env, GYM_ROOT: root, GYM_RESULTS: join(root, "results") },
@@ -812,6 +813,26 @@ rmSync(scratch, { recursive: true, force: true });
     attempt(() => writeFileSync(join(appDir, "app", "extra.tsx"), "export {};\n")) !== 0,
     "canary record refuses an app tree that is not the sweep's pristine one",
   );
+  // a task-count sweep keeps each build's cache mode (and the sweep's modes): two modes of one
+  // point would otherwise give entries nobody can tell apart
+  const counted = (lines, runs, plan) => {
+    for (const r of Object.values(runs)) r.taskStats = true;
+    plan.modes = ["warm", "cold"];
+    lines.splice(5, 0, { attempt: "a1", id: "c1", rep: 1, n: 1, mode: "cold" });
+    runs.c1 = { ...runs.w1, id: "c1" };
+  };
+  canaryArgs = ["--task-counts", "t"];
+  const tc = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).taskCounts;
+  check(
+    attempt(counted) === 0 &&
+      tc().modes?.join() === "warm,cold" &&
+      tc()
+        .builds.map((b) => b.mode)
+        .sort()
+        .join() === "cold,warm,warm",
+    "canary record keeps the cache mode of each task-count build",
+  );
+  canaryArgs = ["--tags", "t"];
   check(
     attempt((lines) => lines.shift()) !== 0 && /has no attempt line/.test(lastErr),
     "canary record names a sweep that logged no attempt",

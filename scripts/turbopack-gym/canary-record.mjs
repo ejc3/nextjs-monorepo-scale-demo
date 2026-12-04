@@ -3,7 +3,7 @@
 // --tag), where record.mjs does not apply: its checks name v16.4.0's bindings. Run it on the
 // box that measured, since it reads every run.json and each binding's store entry.
 //
-//   node scripts/turbopack-gym/canary-record.mjs --out bench/<name>.json --tags a,b
+//   node scripts/turbopack-gym/canary-record.mjs --out bench/<name>.json [--tags a,b]
 //     [--task-counts <tag>] [--profile <name>=<profile json>]... [--next <text>]
 //
 // --tags:        drift.mjs sweep tags; the newest sweep of each. Cells are medians with
@@ -38,7 +38,8 @@ const a = parseArgs(process.argv.slice(2), {
   profile: "list",
   next: 1,
 });
-if (!a.out || !a.tags) throw new Error("usage: canary-record.mjs --out <file> --tags a,b");
+if (!a.out || !(a.tags || a["task-counts"]))
+  throw new Error("usage: canary-record.mjs --out <file> [--tags a,b] [--task-counts c]");
 const MAP = JSON.parse(
   readFileSync(new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url), "utf8"),
 );
@@ -151,7 +152,7 @@ function sweepOf(tag, taskStats) {
 }
 
 const sweeps = {};
-for (const tag of a.tags.split(",")) {
+for (const tag of (a.tags || "").split(",").filter(Boolean)) {
   const { plan, fin, attempts, builds } = sweepOf(tag, false);
   const groups = new Map();
   for (const l of builds) {
@@ -203,6 +204,7 @@ if (a["task-counts"]) {
     app: plan.app,
     cpus: plan.cpus,
     points: plan.points,
+    modes: plan.modes,
     reps: plan.reps,
     mismatches: fin.mismatches.length,
     functions: STAT_FNS,
@@ -216,6 +218,7 @@ if (a["task-counts"]) {
       );
       return {
         n: l.n,
+        mode: l.mode,
         binding: l.binding,
         rep: l.rep,
         turbopack: l.run.turbopack.s,
@@ -263,8 +266,9 @@ if (boots.size !== 1) throw new Error(`the sweeps span ${boots.size} machine boo
 if (workers.size !== 1)
   throw new Error(`the sweeps mix page-data worker settings (${[...workers].join(", ")})`);
 if (pristine.size !== 1) throw new Error(`the sweeps started from ${pristine.size} app trees`);
-const appDir = join(APPS, Object.values(sweeps)[0].app);
-if (Object.values(sweeps).some((x) => join(APPS, x.app) !== appDir))
+const apps = [...Object.values(sweeps), ...(taskCounts ? [taskCounts] : [])].map((x) => x.app);
+const appDir = join(APPS, apps[0]);
+if (apps.some((x) => join(APPS, x) !== appDir))
   throw new Error("the sweeps built more than one app");
 // monolith.json describes the tree as it is now: it must still be the tree the sweeps built
 if (appTreeHash(appDir) !== [...pristine][0])
