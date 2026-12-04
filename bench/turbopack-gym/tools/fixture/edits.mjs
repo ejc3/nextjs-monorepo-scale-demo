@@ -1,0 +1,105 @@
+// The source edits fixture-bench.mjs measures. Each returns { files: [[relative path, new content | null]], what }:
+// content replaces or creates the file; the runner journals the originals and restores them.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const read = (app, rel) => readFileSync(join(app, rel), "utf8");
+const once = (text, from, to, rel) => {
+  if (text.split(from).length !== 2) throw new Error(`${rel}: expected one "${from}"`);
+  return text.replace(from, to);
+};
+function pages(app) {
+  const out = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) walk(join(dir, e.name));
+      else if (e.name === "page.tsx") out.push(relative(app, join(dir, e.name)));
+    }
+  };
+  walk(join(app, "app"));
+  return out.sort();
+}
+
+// vercel/next.js bench/large-app-router: a page that is not a [slug] page gains an import of a 'use client'
+// component of the shared library that other pages already import and it does not, and renders it. The edit
+// vercel/next.js#101627 calls "one page imports an already-used 'use client' component".
+function fixtureClientImport(app) {
+  const all = pages(app).filter((p) => !p.includes("["));
+  const page = all.find((p) => p.split("/").length === 4); // app/<section>/<route>/page.tsx
+  const text = read(app, page);
+  const imp = /import \{ (C\d+) \} from '@\/components\/(c\d+)\/C\d+'/g;
+  const own = new Set([...text.matchAll(imp)].map((m) => m[1]));
+  const used = new Map();
+  for (const p of all)
+    if (p !== page) for (const m of read(app, p).matchAll(imp)) used.set(m[1], m[2]);
+  const pick = [...used.keys()]
+    .filter((c) => !own.has(c))
+    .sort((x, y) => Number(x.slice(1)) - Number(y.slice(1)))
+    .find((c) => read(app, `components/${used.get(c)}/${c}.tsx`).startsWith("'use client'"));
+  if (!pick) throw new Error("no already-used client component to import");
+  let out = once(
+    text,
+    "import { Widget } from './widget'\n",
+    `import { Widget } from './widget'\nimport { ${pick} } from '@/components/${used.get(pick)}/${pick}'\n`,
+    page,
+  );
+  out = once(
+    out,
+    "      <Widget initial=",
+    `      <${pick} title="fixture edit" count={1} />\n      <Widget initial=`,
+    page,
+  );
+  return {
+    files: [[page, out]],
+    what: `${page} imports and renders ${pick}, a 'use client' component other pages already import`,
+  };
+}
+
+// The gym's monolith. (a) a page gains an import of an already-used 'use client' UI component through the UI
+// barrel and renders it; (b) one new route: a copy of an existing page under a new directory; (c) the body of a
+// shared section layout changes, with no change to its imports.
+const MONO_PAGE = "app/(g1)/g1s1/p192/page.tsx";
+function monoClientImport(app) {
+  const text = read(app, MONO_PAGE);
+  if (!read(app, "src/ui/C001.tsx").startsWith('"use client"'))
+    throw new Error("C001 is not a client component");
+  if (text.includes("@/ui")) throw new Error(`${MONO_PAGE} already imports the UI kit`);
+  let out = once(
+    text,
+    "\nexport const metadata",
+    `import { C001 } from "@/ui";\n\nexport const metadata`,
+    MONO_PAGE,
+  );
+  out = once(out, "    <main>\n", `    <main>\n      <C001 label="fixture-edit" />\n`, MONO_PAGE);
+  return {
+    files: [[MONO_PAGE, out]],
+    what: `${MONO_PAGE} imports C001 from "@/ui" (a 'use client' component used across the app) and renders it`,
+  };
+}
+function monoNewRoute(app) {
+  const to = "app/(g1)/g1s1/p192x/page.tsx";
+  if (existsSync(join(app, to))) throw new Error(`${to} exists`);
+  const text = once(read(app, MONO_PAGE), 'title: "p192"', 'title: "p192x"', MONO_PAGE);
+  return {
+    files: [[to, text]],
+    created: ["app/(g1)/g1s1/p192x"],
+    what: `new route ${to}, a copy of ${MONO_PAGE} with another title`,
+  };
+}
+function monoLayoutBody(app) {
+  const rel = "app/(g1)/g1s11/layout.tsx";
+  const text = read(app, rel);
+  const m = text.match(/Entry id=\{(\d+)\} \/>/);
+  if (!m) throw new Error(`${rel}: no entry to edit`);
+  return {
+    files: [[rel, text.replace(m[0], m[0].replace(m[1], String(Number(m[1]) + 1)))]],
+    what: `${rel}: one prop value in the section layout's body changes (${m[1]} to ${Number(m[1]) + 1}); its imports do not`,
+  };
+}
+
+export const EDITS = {
+  "fixture-client-import": fixtureClientImport,
+  "client-import": monoClientImport,
+  "new-route": monoNewRoute,
+  "layout-body": monoLayoutBody,
+};

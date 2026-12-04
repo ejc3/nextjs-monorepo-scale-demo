@@ -1241,7 +1241,16 @@ posted (89) against canary; and cold profiles of canary on 24 and on 192 CPUs.
 the app's build output before and after one import edit (the stock `next@16.6.0-canary.1`
 package), with three controls (small-chunk merging off, a label-only edit, and the gym's
 canary binding with and without #101627); the scripts that made it are in
-`bench/turbopack-gym/tools/cascade/`. No doc cites these records yet, and numbers from
+`bench/turbopack-gym/tools/cascade/`. `bench/turbopack-canary-fixture.json` is one boot of a dedicated
+96-vCPU i8g.24xlarge, 24 CPUs, canary against 82 + 84 + 86: vercel/next.js's own
+`bench/large-app-router` at its default size (5,000 page routes), built standalone (its
+`package.json` given the release and the gym app's React and TypeScript; nothing else changed),
+cold, warm, and warm after one page imports an already-used client component; and three other
+edits of the gym's monolith (a client import in a page, a new route, a section layout's body),
+each with the changed-file counts of a cold pair. `bench/turbopack-gym/tools/fixture/` holds its
+runner (`fixture-bench.mjs`, the gym's `bench()` on the app's default `.next` with a snapshot
+restored for warm builds and the build id replaced in the output fingerprint), the edits, the
+fixture's standalone setup and the record assembler. No doc cites these records yet, and numbers from
 different boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
