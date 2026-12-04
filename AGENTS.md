@@ -1245,7 +1245,7 @@ canary binding with and without #101627); the scripts that made it are in
 a fifth boot of that machine type) holds: the persistent cache off against on, cold, for
 canary and 82 + 84 + 86; warm profiles on 192 CPUs after 1,000 imports of 82 + 84 + 86 with 81
 and with 81 + 83; a warm profile with scheduler switches and its off-CPU wait sites; the
-chunk group count before and after one import (candidate 90); and the gym's second app
+chunk group count before and after one import (candidate 93); and the gym's second app
 (vizdash) generated for canary on the box, with a cold profile of canary and paired A/Bs of
 canary against 82 + 84 + 86 and against the six. No doc cites these records yet, and numbers
 from different boots are not compared with each other.

@@ -6,7 +6,7 @@ index f9ab98a4..deffe74b 100644
              .collect();
          let chunk_group_priority_routes = priority_routes;
  
-+        // Diagnostic only (gym candidate 90): how many chunk groups this build has, and how many
++        // Diagnostic only (gym candidate 93): how many chunk groups this build has, and how many
 +        // of them are entries, to tell whether an edit adds a group.
 +        eprintln!(
 +            "GYM_CHUNK_GROUPS total={} entries={}",

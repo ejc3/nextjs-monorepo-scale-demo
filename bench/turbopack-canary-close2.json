@@ -3837,7 +3837,7 @@
   }
  },
  "chunkGroups": {
-  "note": "candidate 90 (a count printed from compute_chunk_group_info), one cold build of the monolith before and one after the one-import edit, persistent cache off",
+  "note": "candidate 93 (a count printed from compute_chunk_group_info), one cold build of the monolith before and one after the one-import edit, persistent cache off",
   "pristine": {
    "total": 14998,
    "entries": 4149
