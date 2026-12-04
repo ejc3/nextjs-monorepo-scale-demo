@@ -1,0 +1,7 @@
+{
+  "description": "ModuleGraphLayer::new becomes a strongly consistent read of a new root operation new_inner that holds its old body, the shape ModuleGraph::from_graphs has with from_graphs_inner (compute_binding_usage_info is not a root task, so it cannot be read strongly consistently by itself). A plain read returns the previous build's edges, whose indices belong to the previous graph, when the graph is ready before compute_binding_usage_info is known to be stale; the layer is then built twice and the per-endpoint traversals that ran in between run again. Applies with or without 90",
+  "patch": "bench/turbopack-gym/candidates/91-canary-layer-binding-usage-consistent.patch",
+  "base": "vercel/next.js v16.6.0-canary.1 + 80-canary-union + 85-canary-graph-spawned-traversal",
+  "requires": ["80-canary-union", "85-canary-graph-spawned-traversal"],
+  "climb": false
+}

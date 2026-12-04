@@ -119,6 +119,38 @@
         "81-canary-heap-shards.patch"
       ],
       "diffSha256": "5fd5ae3e3d732275"
+    },
+    "glog": {
+      "patches": [
+        "80-canary-union.patch",
+        "85-canary-graph-spawned-traversal.patch",
+        "90-canary-layer-log.patch"
+      ],
+      "diffSha256": "8593c1808628cc30"
+    },
+    "gsc2": {
+      "patches": [
+        "80-canary-union.patch",
+        "85-canary-graph-spawned-traversal.patch",
+        "91-canary-layer-binding-usage-consistent.patch"
+      ],
+      "diffSha256": "9c0f60a954a2800b"
+    },
+    "gsclog2": {
+      "patches": [
+        "80-canary-union.patch",
+        "85-canary-graph-spawned-traversal.patch",
+        "90-canary-layer-log.patch",
+        "92-canary-layer-consistent-on-90.patch"
+      ],
+      "diffSha256": "d5193b89a3cbbe1d"
+    },
+    "usc": {
+      "patches": [
+        "80-canary-union.patch",
+        "91-canary-layer-binding-usage-consistent.patch"
+      ],
+      "diffSha256": "1d3b9e3f7d20b354"
     }
   },
   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",

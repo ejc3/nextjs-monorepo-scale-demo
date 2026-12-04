@@ -1,0 +1,571 @@
+{
+ "sweep": "drift-mx88gywz-2822",
+ "tag": "in85-layer",
+ "function": "next_api::module_graph::ClientReferencesGraph::get_client_references_for_endpoint",
+ "bindings": {
+  "glog": {
+   "seedUnusedEdgesHash": [
+    "7b0847867b26595b"
+   ],
+   "seedGraph0Edges": [
+    187854
+   ],
+   "builds": [
+    {
+     "n": 1,
+     "rep": 0,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 90,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 706,
+       "endpointRunsBefore": 121
+      }
+     ],
+     "traversalExecutions": 2194
+    },
+    {
+     "n": 1,
+     "rep": 1,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 123,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 996,
+       "endpointRunsBefore": 123
+      }
+     ],
+     "traversalExecutions": 2196
+    },
+    {
+     "n": 1,
+     "rep": 2,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 79,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 704,
+       "endpointRunsBefore": 121
+      }
+     ],
+     "traversalExecutions": 2194
+    },
+    {
+     "n": 1,
+     "rep": 3,
+     "layerBuilds": 5,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 74,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 622,
+       "endpointRunsBefore": 134
+      }
+     ],
+     "traversalExecutions": 2207
+    },
+    {
+     "n": 1,
+     "rep": 4,
+     "layerBuilds": 5,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 73,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 106,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 1,
+     "rep": 5,
+     "layerBuilds": 5,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 72,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 107,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 1,
+     "rep": 6,
+     "layerBuilds": 5,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 79,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 656,
+       "endpointRunsBefore": 121
+      }
+     ],
+     "traversalExecutions": 2194
+    },
+    {
+     "n": 1,
+     "rep": 7,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 104,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 640,
+       "endpointRunsBefore": 120
+      }
+     ],
+     "traversalExecutions": 2193
+    },
+    {
+     "n": 10,
+     "rep": 0,
+     "layerBuilds": 7,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 99,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 108,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 1,
+     "layerBuilds": 7,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 108,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 203,
+       "endpointRunsBefore": 83
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 2,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 972,
+       "endpointRunsBefore": 1774
+      },
+      {
+       "afterMs": 1799,
+       "endpointRunsBefore": 5755
+      }
+     ],
+     "traversalExecutions": 5755
+    },
+    {
+     "n": 10,
+     "rep": 3,
+     "layerBuilds": 7,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 106,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 214,
+       "endpointRunsBefore": 101
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 4,
+     "layerBuilds": 7,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 107,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 206,
+       "endpointRunsBefore": 95
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 5,
+     "layerBuilds": 7,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 105,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 218,
+       "endpointRunsBefore": 56
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 6,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 222,
+       "endpointRunsBefore": 120
+      },
+      {
+       "afterMs": 692,
+       "endpointRunsBefore": 131
+      }
+     ],
+     "traversalExecutions": 2204
+    },
+    {
+     "n": 10,
+     "rep": 7,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 862,
+       "endpointRunsBefore": 724
+      },
+      {
+       "afterMs": 1294,
+       "endpointRunsBefore": 2795
+      }
+     ],
+     "traversalExecutions": 2797
+    }
+   ]
+  },
+  "gsclog2": {
+   "seedUnusedEdgesHash": [
+    "7b0847867b26595b"
+   ],
+   "seedGraph0Edges": [
+    187854
+   ],
+   "builds": [
+    {
+     "n": 1,
+     "rep": 0,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 80,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 105,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 1,
+     "rep": 1,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 75,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 113,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 1,
+     "rep": 2,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 104,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 114,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 1,
+     "rep": 3,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 74,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 110,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 1,
+     "rep": 4,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 79,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 103,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 1,
+     "rep": 5,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 74,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 108,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 1,
+     "rep": 6,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 76,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 108,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 1,
+     "rep": 7,
+     "layerBuilds": 6,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 88,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 120,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 0,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 283,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 293,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 1,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 234,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 264,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 2,
+     "layerBuilds": 7,
+     "newGraphLayersBuiltWithSeedEdges": 1,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 113,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 155,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 3,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 111,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 212,
+       "endpointRunsBefore": 32
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 4,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 120,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 251,
+       "endpointRunsBefore": 6
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 5,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 107,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 149,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 6,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 273,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 285,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    },
+    {
+     "n": 10,
+     "rep": 7,
+     "layerBuilds": 8,
+     "newGraphLayersBuiltWithSeedEdges": 2,
+     "graph0LayersWithNewEdges": [
+      {
+       "afterMs": 269,
+       "endpointRunsBefore": 0
+      },
+      {
+       "afterMs": 280,
+       "endpointRunsBefore": 0
+      }
+     ],
+     "traversalExecutions": 2073
+    }
+   ]
+  }
+ }
+}

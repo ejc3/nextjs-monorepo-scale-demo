@@ -1241,7 +1241,12 @@ posted (89) against canary; and cold profiles of canary on 24 and on 192 CPUs.
 the app's build output before and after one import edit (the stock `next@16.6.0-canary.1`
 package), with three controls (small-chunk merging off, a label-only edit, and the gym's
 canary binding with and without #101627); the scripts that made it are in
-`bench/turbopack-gym/tools/cascade/`. No doc cites these records yet, and numbers from
+`bench/turbopack-gym/tools/cascade/`. `bench/turbopack-canary-layer.json`
+(`canary-record.mjs`, a fifth boot, a dedicated 96-vCPU i8g.24xlarge) is candidate 85 with and
+without 91 (`ModuleGraphLayer::new` read strongly consistently), with task counts per build,
+and timings of the six and of 85 with and without 91; `bench/turbopack-canary-layer-log.json`
+is `tools/layer-log.py` over the same sweep's builds of the bindings with the layer log (90):
+which layers each warm build built with the seed build's unused reference edges. No doc cites these records yet, and numbers from
 different boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,

@@ -192,6 +192,9 @@ const STAT_FNS = {
   appClientReferencesChunks:
     "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
   appEndpointOutput: "next_api::app::AppEndpoint::output",
+  moduleGraphLayerNew: "turbopack_core::module_graph::ModuleGraphLayer::new",
+  moduleGraphLayerNewInner: "turbopack_core::module_graph::ModuleGraphLayer::new_inner",
+  bindingUsageInfo: "turbopack_core::module_graph::binding_usage_info::compute_binding_usage_info",
 };
 let taskCounts;
 if (a["task-counts"]) {
