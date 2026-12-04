@@ -1241,8 +1241,14 @@ posted (89) against canary; and cold profiles of canary on 24 and on 192 CPUs.
 the app's build output before and after one import edit (the stock `next@16.6.0-canary.1`
 package), with three controls (small-chunk merging off, a label-only edit, and the gym's
 canary binding with and without #101627); the scripts that made it are in
-`bench/turbopack-gym/tools/cascade/`. No doc cites these records yet, and numbers from
-different boots are not compared with each other.
+`bench/turbopack-gym/tools/cascade/`. `bench/turbopack-canary-close2.json` (`canary-record.mjs`,
+a fifth boot of that machine type) holds: the persistent cache off against on, cold, for
+canary and 82 + 84 + 86; warm profiles on 192 CPUs after 1,000 imports of 82 + 84 + 86 with 81
+and with 81 + 83; a warm profile with scheduler switches and its off-CPU wait sites; the
+chunk group count before and after one import (candidate 90); and the gym's second app
+(vizdash) generated for canary on the box, with a cold profile of canary and paired A/Bs of
+canary against 82 + 84 + 86 and against the six. No doc cites these records yet, and numbers
+from different boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from

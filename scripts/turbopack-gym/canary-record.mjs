@@ -10,6 +10,8 @@
 //                [min, max] over the reps, and each cell lists its builds' compile times.
 // --task-counts: a sweep run with GYM_TASK_STATS=1: per build, how often the graph task and
 //                the per-route functions started executing.
+// --ab:          the tag of a paired A/B in ab.mjs's log (ab.jsonl); the newest with that tag.
+//                Both sides' builds become cells; the A/B's app may differ from the sweeps'.
 // --profile:     the JSON printed by warm-profile.mjs or profile.mjs for one build, whose
 //                run directory holds perf-attrib.py's attrib.json.
 // The patches inside each binding are read from bench/turbopack-gym/canary-bindings.json,
@@ -35,10 +37,11 @@ const a = parseArgs(process.argv.slice(2), {
   out: 1,
   tags: 1,
   "task-counts": 1,
+  ab: "list",
   profile: "list",
   next: 1,
 });
-if (!a.out || !(a.tags || a["task-counts"]))
+if (!a.out || !(a.tags || a["task-counts"] || a.ab))
   throw new Error("usage: canary-record.mjs --out <file> [--tags a,b] [--task-counts c]");
 const MAP = JSON.parse(
   readFileSync(new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url), "utf8"),
@@ -231,6 +234,36 @@ if (a["task-counts"]) {
   };
 }
 
+const ab = [];
+for (const tag of a.ab || []) {
+  const line = lines(join(RESULTS, "ab.jsonl"))
+    .filter((l) => l.tag === tag)
+    .at(-1);
+  if (!line) throw new Error(`no A/B tagged ${tag}`);
+  const side = (i) =>
+    line.runs.map((pair) => {
+      const r = run(pair[i]);
+      boots.add(r.machine.boot);
+      machine ||= r.machine;
+      if (r.taskStats) throw new Error(`run ${r.id}: task counters are on in an A/B`);
+      // lanes swap every rep
+      if (!line.lanes.includes(r.cpus)) throw new Error(`run ${r.id} ran on ${r.cpus}`);
+      bind(r);
+      return r;
+    });
+  const A = side(0);
+  const B = side(1);
+  const apps = new Set([...A, ...B].map((r) => r.appHash));
+  if (apps.size !== 1) throw new Error(`A/B ${tag} built ${apps.size} app trees`);
+  const { runs: _runs, machine: _machine, host: _host, when: _when, ...rest } = line;
+  ab.push({
+    ...rest,
+    appHash: [...apps][0],
+    a: { ...line.a, ...cellOf(A) },
+    b: { ...line.b, ...cellOf(B) },
+  });
+}
+
 const profiles = {};
 for (const spec of a.profile || []) {
   const [name, file] = spec.split(/=(.*)/s);
@@ -267,6 +300,7 @@ if (workers.size !== 1)
   throw new Error(`the sweeps mix page-data worker settings (${[...workers].join(", ")})`);
 if (pristine.size !== 1) throw new Error(`the sweeps started from ${pristine.size} app trees`);
 const apps = [...Object.values(sweeps), ...(taskCounts ? [taskCounts] : [])].map((x) => x.app);
+if (!apps.length) throw new Error("a record needs a sweep (--tags or --task-counts)");
 const appDir = join(APPS, apps[0]);
 if (apps.some((x) => join(APPS, x) !== appDir))
   throw new Error("the sweeps built more than one app");
@@ -297,6 +331,7 @@ const rec = {
   bindings,
   sweeps,
   ...(taskCounts ? { taskCounts } : {}),
+  ...(ab.length ? { ab } : {}),
   ...(Object.keys(profiles).length ? { profiles } : {}),
 };
 writeFileSync(a.out, JSON.stringify(rec, null, 1) + "\n");

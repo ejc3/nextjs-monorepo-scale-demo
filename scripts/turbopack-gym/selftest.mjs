@@ -693,6 +693,7 @@ rmSync(scratch, { recursive: true, force: true });
   const machine = { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" };
   let lastErr = "";
   let canaryArgs = ["--tags", "t"];
+  let extraFiles = () => {};
   const canaryMap = JSON.parse(
     readFileSync(
       new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url),
@@ -754,6 +755,7 @@ rmSync(scratch, { recursive: true, force: true });
     jsonl("drift.jsonl", lines);
     jsonl("drift-plans.jsonl", [plan]);
     jsonl("drift-sweeps.jsonl", [plan]);
+    extraFiles();
     const r = spawnSync(
       "node",
       [
@@ -832,6 +834,34 @@ rmSync(scratch, { recursive: true, force: true });
         .join() === "cold,warm,warm",
     "canary record keeps the cache mode of each task-count build",
   );
+  // a paired A/B (ab.mjs's log) joins the record: both sides' cells, checked like sweep runs
+  const abLine = {
+    tag: "x",
+    a: { binding: "base", env: {} },
+    b: { binding: "base", env: {} },
+    app: "drift-t",
+    lanes: ["0-0", "0-0"],
+    reps: 1,
+    metric: "turbopack",
+    ratio: 1,
+    sameOutput: true,
+    runs: [["w0", "w1"]],
+  };
+  const withAb = () =>
+    writeFileSync(join(root, "results", "ab.jsonl"), JSON.stringify(abLine) + "\n");
+  canaryArgs = ["--tags", "t", "--ab", "x"];
+  extraFiles = withAb;
+  const recAb = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).ab;
+  check(
+    attempt() === 0 && recAb()?.[0]?.a.turbopack.median === 6 && recAb()[0].sameOutput === true,
+    "canary record takes a paired A/B with both sides' cells",
+  );
+  check(
+    attempt((_, runs) => (runs.w1.bindingSource = { ...runs.w1.bindingSource, head: "other" })) !==
+      0,
+    "canary record refuses an A/B run of another binding source",
+  );
+  extraFiles = () => {};
   canaryArgs = ["--tags", "t"];
   check(
     attempt((lines) => lines.shift()) !== 0 && /has no attempt line/.test(lastErr),
