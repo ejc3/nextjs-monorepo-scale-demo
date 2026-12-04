@@ -151,6 +151,21 @@
         "91-canary-layer-binding-usage-consistent.patch"
       ],
       "diffSha256": "1d3b9e3f7d20b354"
+    },
+    "layerfix": {
+      "patches": [
+        "91-canary-layer-binding-usage-consistent.patch"
+      ],
+      "diffSha256": "debe3203c1904663"
+    },
+    "proposedfix": {
+      "patches": [
+        "82-canary-manifest-shared.patch",
+        "84-canary-merged-crossing.patch",
+        "86-canary-client-reference-source-groups.patch",
+        "91-canary-layer-binding-usage-consistent.patch"
+      ],
+      "diffSha256": "9fa5d748b6b9e134"
     }
   },
   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",

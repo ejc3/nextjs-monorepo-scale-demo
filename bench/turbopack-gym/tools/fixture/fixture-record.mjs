@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 // Assemble bench/turbopack-canary-fixture.json from fixture-bench.mjs's log and the comparison files.
-//   node fixture-record.mjs <fixture.jsonl> <logs dir> <out.json>
+//   node fixture-record.mjs <fixture.jsonl> <logs dir> <out.json> [<fixture tag> <monolith tag>]
+// The two tags name the sweeps to record (default: fixture, edits); a log can hold more than one pair.
 // Refuses builds of more than one machine boot, a binding whose source is not the one canary-bindings.json lists,
 // and a state whose builds are fewer than its reps. Output mismatches are counted, not hidden.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-const [LOG, LOGS, OUT] = process.argv.slice(2);
+const [LOG, LOGS, OUT, FIXTURE_TAG = "fixture", EDITS_TAG = "edits"] = process.argv.slice(2);
 const MAP = JSON.parse(
   readFileSync(new URL("../../canary-bindings.json", import.meta.url), "utf8"),
 );
 const lines = readFileSync(LOG, "utf8")
   .trim()
   .split("\n")
-  .map((l) => JSON.parse(l));
+  .map((l) => JSON.parse(l))
+  .filter((l) => l.tag === FIXTURE_TAG || l.tag === EDITS_TAG);
+for (const t of [FIXTURE_TAG, EDITS_TAG])
+  if (!lines.some((l) => l.tag === t)) throw new Error(`no builds tagged ${t} in ${LOG}`);
 const r3 = (x) => +x.toFixed(3);
 const stat = (xs) => {
   const s = [...xs].sort((x, y) => x - y);
@@ -101,9 +105,9 @@ const rec = {
     standaloneChange:
       "package.json only: next from workspace:* to the release, react and react-dom added at the gym app's versions, and that app's devDependencies (typescript, @types/react, @types/node); the workspace provides these upstream",
     shape: json("fixture-shape.json"),
-    ...apps.fixture,
+    ...apps[FIXTURE_TAG],
   },
-  monolith: { shape: (({ out: _o, ...m }) => m)(json("monolith.json")), ...apps.edits },
+  monolith: { shape: (({ out: _o, ...m }) => m)(json("monolith.json")), ...apps[EDITS_TAG] },
 };
 const s = JSON.stringify(rec, null, 1);
 if (/\/home\/|\/mnt\/|ip-\d|i-0[0-9a-f]{8}/.test(s))
