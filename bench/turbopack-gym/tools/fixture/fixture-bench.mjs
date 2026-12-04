@@ -19,6 +19,10 @@
 //   binding; a warm build's must equal a cold build's of the same tree (checked where a cold one is taken);
 // - with --keep, one cold build per edit with the first binding is kept under $GYM_ROOT/fixture-out/<app>/<edit>,
 //   beside `pristine` and `pristine-again` (two cold builds of the unedited tree), for a file-by-file comparison.
+// - with --chain K (the monolith), the reps are chains instead: per binding the snapshot is restored once, then K
+//   times one more page gains a client import and the app is built on the previous build's `.next` (states
+//   chain:1 to chain:K, with the persistent cache's size after each); a cold build of the last tree checks the
+//   output of the last step.
 // Every build is a line of $GYM_RESULTS/fixture.jsonl.
 
 import {
@@ -27,6 +31,7 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  statSync,
   writeFileSync,
   appendFileSync,
 } from "node:fs";
@@ -42,7 +47,7 @@ import {
   sh,
   withCpus,
 } from "../../../../scripts/turbopack-gym/lib.mjs";
-import { EDITS } from "./edits.mjs";
+import { EDITS, chainEdits } from "./edits.mjs";
 
 const a = parseArgs(process.argv.slice(2), {
   app: 1,
@@ -51,6 +56,7 @@ const a = parseArgs(process.argv.slice(2), {
   reps: 1,
   edits: 1,
   tag: 1,
+  chain: 1,
   keep: "bool",
 });
 if (!a.app || !a.tag)
@@ -62,6 +68,7 @@ const bindings = (a.bindings || "base,proposed").split(",");
 const cpus = a.cpus || "0-23";
 const reps = Number(a.reps || 3);
 const edits = a.edits ? a.edits.split(",") : [];
+const chain = Number(a.chain || 0);
 for (const e of edits) if (!EDITS[e]) throw new Error(`no edit named ${e}`);
 const DIST = ".next";
 const dist = join(app, DIST);
@@ -99,6 +106,11 @@ function fingerprint(dir) {
   return { files: files.length, sha: sha16(files.sort().join("\n")), buildIdPinned: id.length < 8 };
 }
 
+const read = (rel) => readFileSync(join(app, rel), "utf8");
+const dirBytes = (d) =>
+  readdirSync(d, { withFileTypes: true, recursive: true })
+    .filter((e) => e.isFile())
+    .reduce((n, e) => n + statSync(join(e.parentPath, e.name)).size, 0);
 function restoreJournal() {
   if (!existsSync(JOURNAL)) return;
   const j = JSON.parse(readFileSync(JOURNAL, "utf8"));
@@ -131,13 +143,13 @@ await withCpus(cpus, async () => {
   const log = (rec) =>
     appendFileSync(LOG, JSON.stringify({ tag: a.tag, app: a.app, cpus, ...rec }) + "\n");
   // one build; `then` gets the kept output before it is removed
-  const build = async ({ state, binding, rep, warm, what }, then = () => {}) => {
-    rmSync(dist, { recursive: true, force: true });
-    if (warm) {
-      copyTree(join(SNAP, binding), dist);
+  // `onto`: build on the `.next` that is there (a chain step), and leave it for the next step
+  const build = async ({ state, binding, rep, warm, what, onto }, then = () => {}) => {
+    if (!onto) rmSync(dist, { recursive: true, force: true });
+    if (warm) copyTree(join(SNAP, binding), dist);
+    if (warm || onto)
       for (const t of ["trace", "trace-build", "trace-turbopack"])
         rmSync(join(dist, t), { force: true });
-    }
     const rec = await bench({
       binding,
       cpus,
@@ -146,7 +158,7 @@ await withCpus(cpus, async () => {
       keep: true,
       label: `fixture-${state}`,
       env: { TURBO_ENGINE_IGNORE_DIRTY: "1" },
-      optional: warm ? WARM_OPTIONAL : [],
+      optional: warm || onto ? WARM_OPTIONAL : [],
     });
     if (
       readFileSync(join(RUNS, rec.id, "build.log"), "utf8").includes(
@@ -171,6 +183,7 @@ await withCpus(cpus, async () => {
       appHash: rec.appHash,
       output: fp,
       sameOutput: same,
+      ...(onto ? { cacheGiB: +(dirBytes(join(dist, "cache")) / 2 ** 30).toFixed(3) } : {}),
       what,
       machine: rec.machine,
       bindingSource: rec.bindingSource,
@@ -179,7 +192,7 @@ await withCpus(cpus, async () => {
       `[fixture] ${a.app} ${state} ${binding} rep ${rep}: run-turbopack ${rec.turbopack.s}s wall ${rec.wall}s out ${fp.sha}${same ? "" : " DIFFERS"}`,
     );
     then();
-    rmSync(dist, { recursive: true, force: true });
+    if (!onto) rmSync(dist, { recursive: true, force: true });
     return rec;
   };
   const order = (rep) => (rep % 2 ? [...bindings].reverse() : bindings);
@@ -190,7 +203,28 @@ await withCpus(cpus, async () => {
       copyTree(dist, join(SNAP, binding));
       if (a.keep && binding === bindings[0]) copyTree(dist, join(OUT, "pristine"));
     });
-  for (let rep = 0; rep < reps; rep++) {
+  for (let rep = 0; chain && rep < reps; rep++) {
+    const steps = chainEdits(app, chain);
+    const files = steps.flatMap((e) => e.files.map(([rel]) => [rel, read(rel)]));
+    try {
+      for (const binding of order(rep)) {
+        writeFileSync(JOURNAL, JSON.stringify({ files, created: [] }));
+        copyTree(join(SNAP, binding), dist);
+        for (const [i, e] of steps.entries()) {
+          for (const [rel, text] of e.files) writeFileSync(join(app, rel), text);
+          await build({ state: `chain:${i + 1}`, binding, rep, onto: true, what: e.what });
+        }
+        if (rep === 0 && binding === order(rep).at(-1))
+          await build({ state: `cold:chain:${chain}`, binding: bindings[0], rep });
+        rmSync(dist, { recursive: true, force: true });
+        restoreJournal();
+      }
+    } finally {
+      restoreJournal();
+    }
+    if (appTreeHash(app) !== pristine) throw new Error("chain: the tree did not restore");
+  }
+  for (let rep = 0; !chain && rep < reps; rep++) {
     if (rep > 0)
       for (const binding of order(rep))
         await build({ state: "cold", binding, rep }, () => {

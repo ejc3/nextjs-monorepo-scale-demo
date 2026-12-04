@@ -1,12 +1,26 @@
 #!/usr/bin/env node
 // Assemble bench/turbopack-canary-fixture.json from fixture-bench.mjs's log and the comparison files.
-//   node fixture-record.mjs <fixture.jsonl> <logs dir> <out.json> [<fixture tag> <monolith tag>]
-// The two tags name the sweeps to record (default: fixture, edits); a log can hold more than one pair.
+//   node fixture-record.mjs <fixture.jsonl> <logs dir> <out.json> [<key>=<tag>]...
+// Each pair puts fixture-bench.mjs's sweep <tag> under <key> of the record (default: fixture=fixture
+// monolith=edits). A sweep of large-app-router gets the fixture's source and shape, any other the monolith's.
+// Builds with task counters (GYM_TASK_STATS=1) get their execution counts, read from the run directories.
 // Refuses builds of more than one machine boot, a binding whose source is not the one canary-bindings.json lists,
 // and a state whose builds are fewer than its reps. Output mismatches are counted, not hidden.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-const [LOG, LOGS, OUT, FIXTURE_TAG = "fixture", EDITS_TAG = "edits"] = process.argv.slice(2);
+import { RUNS } from "../../../../scripts/turbopack-gym/lib.mjs";
+const [LOG, LOGS, OUT, ...PAIRS] = process.argv.slice(2);
+const KEYS = (PAIRS.length ? PAIRS : ["fixture=fixture", "monolith=edits"]).map((x) => x.split("="));
+// the functions canary-record.mjs counts
+const STAT_FNS = {
+  singleModuleGraphNewInner: "turbopack_core::module_graph::SingleModuleGraph::new_inner",
+  moduleGraphLayerNew: "turbopack_core::module_graph::ModuleGraphLayer::new",
+  moduleGraphLayerNewInner: "turbopack_core::module_graph::ModuleGraphLayer::new_inner",
+  bindingUsageInfo: "turbopack_core::module_graph::binding_usage_info::compute_binding_usage_info",
+  appClientReferencesChunks:
+    "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+  appEndpointOutput: "next_api::app::AppEndpoint::output",
+};
 const MAP = JSON.parse(
   readFileSync(new URL("../../canary-bindings.json", import.meta.url), "utf8"),
 );
@@ -14,8 +28,8 @@ const lines = readFileSync(LOG, "utf8")
   .trim()
   .split("\n")
   .map((l) => JSON.parse(l))
-  .filter((l) => l.tag === FIXTURE_TAG || l.tag === EDITS_TAG);
-for (const t of [FIXTURE_TAG, EDITS_TAG])
+  .filter((l) => KEYS.some(([, t]) => l.tag === t));
+for (const [, t] of KEYS)
   if (!lines.some((l) => l.tag === t)) throw new Error(`no builds tagged ${t} in ${LOG}`);
 const r3 = (x) => +x.toFixed(3);
 const stat = (xs) => {
@@ -39,6 +53,18 @@ for (const l of lines) {
     );
   bindings[l.binding] = { patches: e.patches, head: src.head, diffSha256: src.diffSha256 };
 }
+// per build, how often each counted function started executing; absent unless every build of the cell has counters
+function taskCounts(ls) {
+  const fs = ls.map((l) => join(RUNS, l.id, "task-stats.json"));
+  if (!fs.every((f) => existsSync(f))) return {};
+  const sts = fs.map((f) => JSON.parse(readFileSync(f, "utf8")));
+  return {
+    executionsTotalRuns: sts.map((st) => Object.values(st).reduce((x, v) => x + v.executions, 0)),
+    executionsRuns: Object.fromEntries(
+      Object.keys(STAT_FNS).map((k) => [k, sts.map((st) => st[STAT_FNS[k]]?.executions ?? 0)]),
+    ),
+  };
+}
 const json = (f) =>
   existsSync(join(LOGS, f)) ? JSON.parse(readFileSync(join(LOGS, f), "utf8")) : null;
 const apps = {};
@@ -61,6 +87,10 @@ for (const tag of [...new Set(lines.map((l) => l.tag))]) {
       turbopackCpuS: stat(ls.map((l) => l.turbopack.s * l.turbopack.cores)),
       wall: stat(ls.map((l) => l.wall)),
       memPeakGiB: stat(ls.map((l) => l.memPeakGiB)),
+      ...(ls.every((l) => l.cacheGiB != null)
+        ? { cacheGiBRuns: ls.map((l) => l.cacheGiB) }
+        : {}),
+      ...taskCounts(ls),
       graphSpan: ls.filter((l) => l.graph).length,
       outputs: [...new Set(ls.map((l) => l.output.sha))],
     };
@@ -86,6 +116,7 @@ for (const tag of [...new Set(lines.map((l) => l.tag))]) {
     outputsPerTree: Object.fromEntries([...byTree].map(([t, s]) => [t, s.size])),
     twoColdBuildsOfTheUneditedTree: json(`changed-${app}-pristine-again.json`),
     edits,
+    ...(cells.some((c) => c.executionsRuns) ? { executionsCounted: true } : {}),
     cells,
   };
 }
@@ -100,14 +131,28 @@ const rec = {
   method:
     "next build --experimental-build-mode=compile, one build at a time on the CPUs given; run-turbopack from trace-build. cold: no .next. warm: the binding's .next of the unedited tree restored first. warm:<edit>: the same after the edit. Output fingerprints as bench.mjs's with the build id replaced",
   bindings,
-  fixture: {
-    source: `vercel/next.js bench/large-app-router at ${(readFileSync(join(LOGS, "fixture-source-commit.txt"), "utf8") || "").trim()}, generated with its defaults`,
-    standaloneChange:
-      "package.json only: next from workspace:* to the release, react and react-dom added at the gym app's versions, and that app's devDependencies (typescript, @types/react, @types/node); the workspace provides these upstream",
-    shape: json("fixture-shape.json"),
-    ...apps[FIXTURE_TAG],
-  },
-  monolith: { shape: (({ out: _o, ...m }) => m)(json("monolith.json")), ...apps[EDITS_TAG] },
+  ...(Object.values(apps).some((x) => x.executionsCounted)
+    ? {
+        taskCounters: {
+          note: "GYM_TASK_STATS=1: Turbopack's task counters are on, which costs time; compare these builds only with each other",
+          functions: STAT_FNS,
+        },
+      }
+    : {}),
+  ...Object.fromEntries(
+    KEYS.map(([key, tag]) => [
+      key,
+      apps[tag].app === "large-app-router"
+        ? {
+            source: `vercel/next.js bench/large-app-router at ${(readFileSync(join(LOGS, "fixture-source-commit.txt"), "utf8") || "").trim()}, generated with its defaults`,
+            standaloneChange:
+              "package.json only: next from workspace:* to the release, react and react-dom added at the gym app's versions, and that app's devDependencies (typescript, @types/react, @types/node); the workspace provides these upstream",
+            shape: json("fixture-shape.json"),
+            ...apps[tag],
+          }
+        : { shape: (({ out: _o, ...m }) => m)(json("monolith.json")), ...apps[tag] },
+    ]),
+  ),
 };
 const s = JSON.stringify(rec, null, 1);
 if (/\/home\/|\/mnt\/|ip-\d|i-0[0-9a-f]{8}/.test(s))

@@ -97,6 +97,24 @@ function monoLayoutBody(app) {
   };
 }
 
+// A chain of edits for successive builds: step i gives one more page of the monolith's first section the client
+// import above. Each step edits its own file, so the steps apply on top of each other.
+export function chainEdits(app, k) {
+  const dir = "app/(g1)/g1s1";
+  const steps = [];
+  for (const p of pages(app).filter((x) => x.startsWith(dir + "/"))) {
+    const text = read(app, p);
+    if (text.includes("@/ui") || text.split("\nexport const metadata").length !== 2) continue;
+    if (text.split("    <main>\n").length !== 2) continue;
+    const out = text
+      .replace("\nexport const metadata", `import { C001 } from "@/ui";\n\nexport const metadata`)
+      .replace("    <main>\n", `    <main>\n      <C001 label="chain-edit" />\n`);
+    steps.push({ files: [[p, out]], what: `${p} imports C001 from "@/ui" and renders it` });
+    if (steps.length === k) return steps;
+  }
+  throw new Error(`${dir} has ${steps.length} pages to edit, ${k} asked`);
+}
+
 export const EDITS = {
   "fixture-client-import": fixtureClientImport,
   "client-import": monoClientImport,
