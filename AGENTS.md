@@ -1261,8 +1261,18 @@ edits of the gym's monolith (a client import in a page, a new route, a section l
 each with the changed-file counts of a cold pair. `bench/turbopack-gym/tools/fixture/` holds its
 runner (`fixture-bench.mjs`, the gym's `bench()` on the app's default `.next` with a snapshot
 restored for warm builds and the build id replaced in the output fingerprint), the edits, the
-fixture's standalone setup and the record assembler. No doc cites these records yet, and numbers from
-different boots are not compared with each other.
+fixture's standalone setup and the record assembler. `bench/turbopack-canary-fix91.json`
+(`canary-record.mjs`) and `bench/turbopack-canary-fix91-edits.json` (`fixture-record.mjs`) are one
+further boot of a dedicated 96-vCPU i8g.24xlarge, 24 CPUs: canary, 91, 82 + 84 + 86 and
+82 + 84 + 86 + 91 (91 without 85) at 1 and 10 imports, warm and cold; the same on the monolith
+cold, warm, and warm after a client import and after a new route, and without 82 + 84 + 86 alone
+on the fixture; two rounds of the monolith's client import with task counters, each with its own
+seed caches; chains of six successive client-import edits, each built on the previous build's
+`.next` (`fixture-bench.mjs --chain`), without task counters; and vercel/next.js#101627
+as posted (89) against canary on the fixture and on the monolith's new route and client import.
+A sweep's warm builds of one binding all start from one seed cache, so their range understates
+the spread between sweeps; the seed rounds give that spread. No doc cites these records yet, and
+numbers from different boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from
