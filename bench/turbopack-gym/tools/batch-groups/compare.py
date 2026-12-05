@@ -4,7 +4,8 @@ one util import, as dump.patch writes them (TURBOPACK_DUMP_BATCH_GROUPS), compar
 
   compare.py --runs <runs dir> --out <file> <binding>=<seed run id>,<seed dump>,<warm run id>,<warm dump> ...
 
-A batch group is its chunk groups (the dump's hash of the bitset) and its items in order. Per binding the record
+A batch group is its chunk groups (the dump's hash of the bitset) and its items in order; the dump prints a batch
+as its size and first module, and only groups of two items or more (a single item gets no group). Per binding the record
 gives the groups that are equal before and after, and for each of the others whether a group with the same chunk
 groups and the same set of items exists after the edit in another order. Refused: runs of more than one boot or
 of a shared box, a binding whose source is not the one canary-bindings.json lists, a dump with more than one
@@ -37,7 +38,7 @@ def load(path):
         if line.startswith("=== "):
             calls.append([])
         elif line.startswith("G "):
-            first, bits, n, _items = line[2:].rsplit(" ", 3)
+            _first, _items, n, bits = line[2:].rsplit(" ", 3)
             group = {"bits": bits.split("=", 1)[1], "chunkGroups": int(n.split("=", 1)[1]), "items": []}
             calls[-1].append(group)
         elif line.startswith("  "):
@@ -96,7 +97,11 @@ rec = {
     "what": "the batch groups (compute_module_batches) of a cold build and of the warm build after one util import, "
     "vercel/next.js v16.6.0-canary.1 with tools/batch-groups/dump.patch, next.js's release profile; one build each",
     "machine": {k: v for k, v in machines[0].items() if k not in ("boot", "buildNode")},
-    "note": "a group is its chunk groups and its items in order; the dump prints both. groupsWithTheSameItemsInAnotherOrder: "
+    "note": "a group is its chunk groups and its items in order; the dump prints both, for every ModuleBatchGroup that "
+    "compute_module_batches creates (two items or more; a single item gets no group). It prints a batch as its "
+    "size and first module, so two batches of one size and first module compare equal here; the task counts of "
+    "bench/turbopack-canary-batch-order.json (ModuleBatchGroup::new executions in the warm build) are the check "
+    "that does not depend on that. groupsWithTheSameItemsInAnotherOrder: "
     "a group of the cold build that has no equal after the edit, while a group with the same chunk groups and the "
     "same set of items exists there",
     "bindings": bindings,

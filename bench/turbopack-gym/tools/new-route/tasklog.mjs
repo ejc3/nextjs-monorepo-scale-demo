@@ -7,6 +7,7 @@ import { APPS, ROOT, RUNS } from "../../../../scripts/turbopack-gym/lib.mjs";
 import { EDITS } from "../fixture/edits.mjs";
 const app = join(APPS, "drift-monolith");
 if (!process.env.NEW_ROUTE_OUT) throw new Error("set NEW_ROUTE_OUT, the directory the results go to");
+if (!process.env.TL_FNS) throw new Error("set TL_FNS, the task functions to log (TURBO_TASKS_LOG_FNS)");
 const OUT = join(process.env.NEW_ROUTE_OUT, "tl");
 mkdirSync(OUT, { recursive: true });
 const JOURNAL = join(ROOT, "fixture-journal-drift-monolith.json");

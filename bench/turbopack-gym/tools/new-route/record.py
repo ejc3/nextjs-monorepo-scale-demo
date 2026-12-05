@@ -141,6 +141,9 @@ for line in open(a.tasklog, errors="replace"):
         first_exec.setdefault(fn, ms)
         continue
     marks[fn] += 1
+    if m.group(4) not in ("clean", "dirty"):
+        # a session-dependent task is neither: say so instead of counting it as one of the two
+        raise SystemExit(f"{a.tasklog}: a mark on a task in state {m.group(4)!r}, which this record does not classify")
     kind = "invalidation" if m.group(4) == "clean" else "alreadyDirty"
     if kind == "invalidation":
         inval[fn] += 1
@@ -165,7 +168,7 @@ invalidations = {
     "dirty mark of the named functions with the mark's cause (turbo-tasks-backend's task_dirty_cause). "
     "The printing slows the build several times: the counts and the order are the result, not the times. "
     "invalidations: a clean task is marked dirty. marks: all marks; the others reach a task that is already dirty "
-    "(if it is executing, that execution is discarded and the task runs again, which the log does not show). "
+    "(a mark made with make_stale on an executing task discards that execution; the log does not show which did). "
     "The counts are of marks, not of distinct tasks. causes: by function, cause and kind (invalidation, "
     "alreadyDirty), the forty most frequent",
     "binding": tl_run["binding"],

@@ -11,7 +11,7 @@
   "node": "v22.23.3",
   "sharedBox": false
  },
- "note": "a group is its chunk groups and its items in order; the dump prints both. groupsWithTheSameItemsInAnotherOrder: a group of the cold build that has no equal after the edit, while a group with the same chunk groups and the same set of items exists there",
+ "note": "a group is its chunk groups and its items in order; the dump prints both, for every ModuleBatchGroup that compute_module_batches creates (two items or more; a single item gets no group). It prints a batch as its size and first module, so two batches of one size and first module compare equal here; the task counts of bench/turbopack-canary-batch-order.json (ModuleBatchGroup::new executions in the warm build) are the check that does not depend on that. groupsWithTheSameItemsInAnotherOrder: a group of the cold build that has no equal after the edit, while a group with the same chunk groups and the same set of items exists there",
  "bindings": [
   {
    "binding": "basedump-ship",

@@ -630,7 +630,7 @@
   }
  },
  "invalidations": {
-  "note": "one warm build after the edit with tools/task-log.patch, which prints every execution and dirty mark of the named functions with the mark's cause (turbo-tasks-backend's task_dirty_cause). The printing slows the build several times: the counts and the order are the result, not the times. invalidations: a clean task is marked dirty. marks: all marks; the others reach a task that is already dirty (if it is executing, that execution is discarded and the task runs again, which the log does not show). The counts are of marks, not of distinct tasks. causes: by function, cause and kind (invalidation, alreadyDirty), the forty most frequent",
+  "note": "one warm build after the edit with tools/task-log.patch, which prints every execution and dirty mark of the named functions with the mark's cause (turbo-tasks-backend's task_dirty_cause). The printing slows the build several times: the counts and the order are the result, not the times. invalidations: a clean task is marked dirty. marks: all marks; the others reach a task that is already dirty (a mark made with make_stale on an executing task discards that execution; the log does not show which did). The counts are of marks, not of distinct tasks. causes: by function, cause and kind (invalidation, alreadyDirty), the forty most frequent",
   "binding": "basetl-ship",
   "bindingSource": {
    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
