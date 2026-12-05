@@ -166,6 +166,10 @@
         "91-canary-layer-binding-usage-consistent.patch"
       ],
       "diffSha256": "9fa5d748b6b9e134"
+    },
+    "restorewait": {
+      "patches": ["94-canary-restore-wait-block-in-place.patch"],
+      "diffSha256": "211596ba3b39e768"
     }
   },
   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
