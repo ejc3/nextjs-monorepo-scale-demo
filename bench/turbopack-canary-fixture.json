@@ -1,0 +1,1055 @@
+{
+ "generator": "bench/turbopack-gym/tools/fixture/: fixture-bench.mjs (the builds), edits.mjs (the edits), fixture-record.mjs (this record), with ../cascade/quick.py for the changed-file counts; medians with [min, max] over the reps",
+ "next": "16.6.0-canary.1 (vercel/next.js v16.6.0-canary.1)",
+ "bindingBuild": "next-napi-bindings, cargo --release, CARGO_PROFILE_RELEASE_LTO=false, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, features tracing/release_max_level_trace; a name ending in -fp adds -Cforce-frame-pointers=yes",
+ "machine": {
+  "arch": "arm64",
+  "cpuModel": "Neoverse-V2",
+  "cores": 96,
+  "numaNodes": 1,
+  "memGiB": 742,
+  "instanceType": "i8g.24xlarge",
+  "node": "v22.23.3",
+  "sharedBox": false
+ },
+ "env": {
+  "TURBO_ENGINE_IGNORE_DIRTY": "1"
+ },
+ "method": "next build --experimental-build-mode=compile, one build at a time on the CPUs given; run-turbopack from trace-build. cold: no .next. warm: the binding's .next of the unedited tree restored first. warm:<edit>: the same after the edit. Output fingerprints as bench.mjs's with the build id replaced",
+ "bindings": {
+  "base": {
+   "patches": [],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "e3b0c44298fc1c14"
+  },
+  "proposed": {
+   "patches": [
+    "82-canary-manifest-shared.patch",
+    "84-canary-merged-crossing.patch",
+    "86-canary-client-reference-source-groups.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "b946ca60c005f0c9"
+  }
+ },
+ "fixture": {
+  "source": "vercel/next.js bench/large-app-router at 79b447119c68224ea340b8b8a26d0b4f088bd535, generated with its defaults",
+  "standaloneChange": "package.json only: next from workspace:* to the release, react and react-dom added at the gym app's versions, and that app's devDependencies (typescript, @types/react, @types/node); the workspace provides these upstream",
+  "shape": {
+   "app": 14254,
+   "components": 6000,
+   "lib": 750,
+   "tracedAssets": 1000,
+   "pages": "5101",
+   "routeHandlers": "500",
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7",
+   "deps": {
+    "clsx": "2.1.1",
+    "dayjs": "1.11.11",
+    "lodash-es": "4.17.21",
+    "lucide-react": "0.554.0",
+    "next": "16.6.0-canary.1",
+    "zod": "3.25.76",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+   }
+  },
+  "app": "large-app-router",
+  "cpus": "0-23",
+  "buildIdPinned": false,
+  "outputsPerTree": {
+   "pristine": 1,
+   "fixture-client-import": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": {
+   "client JS chunk": {
+    "inA": 9078,
+    "inB": 9078,
+    "same": 9078
+   },
+   "client reference manifest": {
+    "inA": 5603,
+    "inB": 5603,
+    "same": 5603
+   },
+   "file trace (nft.json)": {
+    "inA": 5605,
+    "inB": 5605,
+    "same": 5605
+   },
+   "other": {
+    "inA": 32150,
+    "inB": 32150,
+    "samePathDifferent": 6,
+    "same": 32141,
+    "onlyInB": 3,
+    "onlyInA": 3
+   },
+   "server chunk": {
+    "inA": 55128,
+    "inB": 55128,
+    "same": 55128
+   },
+   "server entry (page.js, route.js)": {
+    "inA": 5603,
+    "inB": 5603,
+    "same": 5603
+   },
+   "source map": {
+    "inA": 60731,
+    "inB": 60731,
+    "same": 60731
+   }
+  },
+  "edits": {
+   "fixture-client-import": {
+    "what": "app/s0/r1/page.tsx imports and renders C2, a 'use client' component other pages already import",
+    "changedFilesAgainstPristine": {
+     "client JS chunk": {
+      "inA": 9078,
+      "inB": 9078,
+      "same": 9077,
+      "onlyInB": 1,
+      "onlyInA": 1
+     },
+     "client reference manifest": {
+      "inA": 5603,
+      "inB": 5603,
+      "same": 5602,
+      "samePathDifferent": 1
+     },
+     "file trace (nft.json)": {
+      "inA": 5605,
+      "inB": 5605,
+      "same": 5604,
+      "samePathDifferent": 1
+     },
+     "other": {
+      "inA": 32150,
+      "inB": 32150,
+      "samePathDifferent": 7,
+      "same": 32140,
+      "onlyInA": 3,
+      "onlyInB": 3
+     },
+     "server chunk": {
+      "inA": 55128,
+      "inB": 55128,
+      "same": 55126,
+      "onlyInA": 2,
+      "onlyInB": 2
+     },
+     "server entry (page.js, route.js)": {
+      "inA": 5603,
+      "inB": 5603,
+      "same": 5602,
+      "samePathDifferent": 1
+     },
+     "source map": {
+      "inA": 60731,
+      "inB": 60731,
+      "same": 60729,
+      "onlyInA": 2,
+      "onlyInB": 2
+     }
+    }
+   }
+  },
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base",
+    "reps": 3,
+    "turbopack": {
+     "median": 34.318,
+     "min": 34.096,
+     "max": 34.603
+    },
+    "turbopackRuns": [
+     34.603,
+     34.096,
+     34.318
+    ],
+    "turbopackCpuS": {
+     "median": 493.493,
+     "min": 490.641,
+     "max": 497.591
+    },
+    "wall": {
+     "median": 39.456,
+     "min": 38.956,
+     "max": 39.75
+    },
+    "memPeakGiB": {
+     "median": 15.83,
+     "min": 15.81,
+     "max": 16.09
+    },
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "proposed",
+    "reps": 3,
+    "turbopack": {
+     "median": 34.352,
+     "min": 34.208,
+     "max": 35.019
+    },
+    "turbopackRuns": [
+     34.352,
+     35.019,
+     34.208
+    ],
+    "turbopackCpuS": {
+     "median": 489.916,
+     "min": 489.859,
+     "max": 491.234
+    },
+    "wall": {
+     "median": 39.955,
+     "min": 39.457,
+     "max": 39.957
+    },
+    "memPeakGiB": {
+     "median": 16.16,
+     "min": 15.74,
+     "max": 16.21
+    },
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base",
+    "reps": 3,
+    "turbopack": {
+     "median": 7.319,
+     "min": 7.314,
+     "max": 7.34
+    },
+    "turbopackRuns": [
+     7.314,
+     7.319,
+     7.34
+    ],
+    "turbopackCpuS": {
+     "median": 33.103,
+     "min": 32.62,
+     "max": 33.521
+    },
+    "wall": {
+     "median": 15.936,
+     "min": 15.933,
+     "max": 16.131
+    },
+    "memPeakGiB": {
+     "median": 8.79,
+     "min": 8.39,
+     "max": 8.84
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "proposed",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.602,
+     "min": 6.574,
+     "max": 6.616
+    },
+    "turbopackRuns": [
+     6.574,
+     6.602,
+     6.616
+    ],
+    "turbopackCpuS": {
+     "median": 33.345,
+     "min": 33.208,
+     "max": 33.725
+    },
+    "wall": {
+     "median": 15.332,
+     "min": 15.139,
+     "max": 15.332
+    },
+    "memPeakGiB": {
+     "median": 8.47,
+     "min": 8.44,
+     "max": 8.58
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "base",
+    "reps": 3,
+    "turbopack": {
+     "median": 44.308,
+     "min": 44.289,
+     "max": 44.704
+    },
+    "turbopackRuns": [
+     44.704,
+     44.308,
+     44.289
+    ],
+    "turbopackCpuS": {
+     "median": 503.123,
+     "min": 498.908,
+     "max": 506.496
+    },
+    "wall": {
+     "median": 58.376,
+     "min": 58.375,
+     "max": 58.681
+    },
+    "memPeakGiB": {
+     "median": 17.7,
+     "min": 17.66,
+     "max": 17.79
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "proposed",
+    "reps": 3,
+    "turbopack": {
+     "median": 42.426,
+     "min": 42.054,
+     "max": 42.794
+    },
+    "turbopackRuns": [
+     42.054,
+     42.794,
+     42.426
+    ],
+    "turbopackCpuS": {
+     "median": 510.104,
+     "min": 509.112,
+     "max": 511.797
+    },
+    "wall": {
+     "median": 56.379,
+     "min": 56.073,
+     "max": 57.374
+    },
+    "memPeakGiB": {
+     "median": 18.18,
+     "min": 18.18,
+     "max": 18.27
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "cold:fixture-client-import",
+    "binding": "base",
+    "reps": 1,
+    "turbopack": {
+     "median": 34.459,
+     "min": 34.459,
+     "max": 34.459
+    },
+    "turbopackRuns": [
+     34.459
+    ],
+    "turbopackCpuS": {
+     "median": 496.21,
+     "min": 496.21,
+     "max": 496.21
+    },
+    "wall": {
+     "median": 39.87,
+     "min": 39.87,
+     "max": 39.87
+    },
+    "memPeakGiB": {
+     "median": 16.18,
+     "min": 16.18,
+     "max": 16.18
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   }
+  ]
+ },
+ "monolith": {
+  "shape": {
+   "generator": "node-monorepo-perf scripts/monolith-gen.mjs",
+   "files": 16071,
+   "tsFiles": 16068,
+   "routes": 2071,
+   "pages": 1709,
+   "handlers": 362,
+   "layouts": 192,
+   "features": 420,
+   "featureModules": 29,
+   "ui": 700,
+   "utils": 500,
+   "options": {
+    "routes": 2070,
+    "handlerPct": 19,
+    "dynamicPct": 30,
+    "groups": 12,
+    "sections": 16,
+    "crossPct": 25
+   },
+   "seed": 98043,
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7"
+  },
+  "app": "drift-monolith",
+  "cpus": "0-23",
+  "buildIdPinned": true,
+  "outputsPerTree": {
+   "pristine": 1,
+   "client-import": 1,
+   "new-route": 1,
+   "layout-body": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": {
+   "client JS chunk": {
+    "inA": 2139,
+    "inB": 2139,
+    "same": 2139
+   },
+   "client reference manifest": {
+    "inA": 2073,
+    "inB": 2073,
+    "same": 2073
+   },
+   "file trace (nft.json)": {
+    "inA": 2076,
+    "inB": 2076,
+    "same": 2076
+   },
+   "other": {
+    "inA": 9679,
+    "inB": 9679,
+    "same": 9677,
+    "samePathDifferent": 2
+   },
+   "server chunk": {
+    "inA": 10269,
+    "inB": 10269,
+    "same": 10269
+   },
+   "server entry (page.js, route.js)": {
+    "inA": 2073,
+    "inB": 2073,
+    "same": 2073
+   },
+   "source map": {
+    "inA": 12345,
+    "inB": 12345,
+    "same": 12345
+   }
+  },
+  "edits": {
+   "client-import": {
+    "what": "app/(g1)/g1s1/p192/page.tsx imports C001 from \"@/ui\" (a 'use client' component used across the app) and renders it",
+    "changedFilesAgainstPristine": {
+     "client JS chunk": {
+      "inA": 2139,
+      "inB": 2139,
+      "same": 2139
+     },
+     "client reference manifest": {
+      "inA": 2073,
+      "inB": 2073,
+      "same": 2073
+     },
+     "file trace (nft.json)": {
+      "inA": 2076,
+      "inB": 2076,
+      "same": 2075,
+      "samePathDifferent": 1,
+      "sameLinesInAnotherOrder": 1
+     },
+     "other": {
+      "inA": 9679,
+      "inB": 9679,
+      "same": 9677,
+      "samePathDifferent": 2
+     },
+     "server chunk": {
+      "inA": 10269,
+      "inB": 10269,
+      "same": 10268,
+      "samePathDifferent": 1
+     },
+     "server entry (page.js, route.js)": {
+      "inA": 2073,
+      "inB": 2073,
+      "same": 2073
+     },
+     "source map": {
+      "inA": 12345,
+      "inB": 12345,
+      "same": 12344,
+      "samePathDifferent": 1
+     }
+    }
+   },
+   "new-route": {
+    "what": "new route app/(g1)/g1s1/p192x/page.tsx, a copy of app/(g1)/g1s1/p192/page.tsx with another title",
+    "changedFilesAgainstPristine": {
+     "client JS chunk": {
+      "inA": 2139,
+      "inB": 2139,
+      "same": 2134,
+      "onlyInA": 5,
+      "onlyInB": 5
+     },
+     "client reference manifest": {
+      "inA": 2073,
+      "inB": 2074,
+      "same": 2062,
+      "onlyInB": 1,
+      "samePathDifferent": 11
+     },
+     "file trace (nft.json)": {
+      "inA": 2076,
+      "inB": 2077,
+      "same": 2064,
+      "samePathDifferent": 12,
+      "onlyInB": 1
+     },
+     "other": {
+      "inA": 9679,
+      "inB": 9684,
+      "same": 9669,
+      "samePathDifferent": 10,
+      "onlyInB": 5
+     },
+     "server chunk": {
+      "inA": 10269,
+      "inB": 10273,
+      "same": 10245,
+      "onlyInB": 28,
+      "onlyInA": 24
+     },
+     "server entry (page.js, route.js)": {
+      "inA": 2073,
+      "inB": 2074,
+      "same": 2072,
+      "samePathDifferent": 1,
+      "onlyInB": 1
+     },
+     "source map": {
+      "inA": 12345,
+      "inB": 12350,
+      "same": 12321,
+      "onlyInB": 29,
+      "onlyInA": 24
+     }
+    }
+   },
+   "layout-body": {
+    "what": "app/(g1)/g1s11/layout.tsx: one prop value in the section layout's body changes (120 to 121); its imports do not",
+    "changedFilesAgainstPristine": {
+     "client JS chunk": {
+      "inA": 2139,
+      "inB": 2139,
+      "same": 2139
+     },
+     "client reference manifest": {
+      "inA": 2073,
+      "inB": 2073,
+      "same": 2073
+     },
+     "file trace (nft.json)": {
+      "inA": 2076,
+      "inB": 2076,
+      "same": 2067,
+      "samePathDifferent": 9,
+      "sameLinesInAnotherOrder": 9
+     },
+     "other": {
+      "inA": 9679,
+      "inB": 9679,
+      "same": 9677,
+      "samePathDifferent": 2
+     },
+     "server chunk": {
+      "inA": 10269,
+      "inB": 10269,
+      "same": 10268,
+      "samePathDifferent": 1
+     },
+     "server entry (page.js, route.js)": {
+      "inA": 2073,
+      "inB": 2073,
+      "same": 2073
+     },
+     "source map": {
+      "inA": 12345,
+      "inB": 12345,
+      "same": 12344,
+      "samePathDifferent": 1
+     }
+    }
+   }
+  },
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base",
+    "reps": 3,
+    "turbopack": {
+     "median": 20.046,
+     "min": 19.982,
+     "max": 20.055
+    },
+    "turbopackRuns": [
+     20.055,
+     19.982,
+     20.046
+    ],
+    "turbopackCpuS": {
+     "median": 334.116,
+     "min": 331.302,
+     "max": 334.367
+    },
+    "wall": {
+     "median": 21.935,
+     "min": 21.934,
+     "max": 22.036
+    },
+    "memPeakGiB": {
+     "median": 5.48,
+     "min": 5.48,
+     "max": 5.58
+    },
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "proposed",
+    "reps": 3,
+    "turbopack": {
+     "median": 14.266,
+     "min": 13.982,
+     "max": 14.359
+    },
+    "turbopackRuns": [
+     14.266,
+     13.982,
+     14.359
+    ],
+    "turbopackCpuS": {
+     "median": 246.831,
+     "min": 239.651,
+     "max": 248.228
+    },
+    "wall": {
+     "median": 16.23,
+     "min": 15.93,
+     "max": 16.231
+    },
+    "memPeakGiB": {
+     "median": 5.44,
+     "min": 5.38,
+     "max": 5.56
+    },
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.151,
+     "min": 2.142,
+     "max": 2.154
+    },
+    "turbopackRuns": [
+     2.151,
+     2.154,
+     2.142
+    ],
+    "turbopackCpuS": {
+     "median": 7.09,
+     "min": 7.022,
+     "max": 7.249
+    },
+    "wall": {
+     "median": 4.52,
+     "min": 4.518,
+     "max": 4.619
+    },
+    "memPeakGiB": {
+     "median": 2.68,
+     "min": 2.65,
+     "max": 2.72
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "proposed",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.201,
+     "min": 2.194,
+     "max": 2.202
+    },
+    "turbopackRuns": [
+     2.202,
+     2.194,
+     2.201
+    ],
+    "turbopackCpuS": {
+     "median": 7.153,
+     "min": 7.065,
+     "max": 7.223
+    },
+    "wall": {
+     "median": 4.52,
+     "min": 4.519,
+     "max": 4.621
+    },
+    "memPeakGiB": {
+     "median": 2.66,
+     "min": 2.62,
+     "max": 2.68
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm:client-import",
+    "binding": "base",
+    "reps": 3,
+    "turbopack": {
+     "median": 7.154,
+     "min": 7.125,
+     "max": 7.157
+    },
+    "turbopackRuns": [
+     7.154,
+     7.125,
+     7.157
+    ],
+    "turbopackCpuS": {
+     "median": 33.495,
+     "min": 33.06,
+     "max": 33.695
+    },
+    "wall": {
+     "median": 9.925,
+     "min": 9.924,
+     "max": 9.928
+    },
+    "memPeakGiB": {
+     "median": 3.59,
+     "min": 3.59,
+     "max": 3.59
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "445bfe7795d3cb7d"
+    ]
+   },
+   {
+    "state": "warm:client-import",
+    "binding": "proposed",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.25,
+     "min": 6.241,
+     "max": 6.525
+    },
+    "turbopackRuns": [
+     6.525,
+     6.241,
+     6.25
+    ],
+    "turbopackCpuS": {
+     "median": 30.994,
+     "min": 30.688,
+     "max": 31.08
+    },
+    "wall": {
+     "median": 9.027,
+     "min": 8.926,
+     "max": 9.224
+    },
+    "memPeakGiB": {
+     "median": 3.56,
+     "min": 3.45,
+     "max": 3.6
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "445bfe7795d3cb7d"
+    ]
+   },
+   {
+    "state": "cold:client-import",
+    "binding": "base",
+    "reps": 1,
+    "turbopack": {
+     "median": 20.082,
+     "min": 20.082,
+     "max": 20.082
+    },
+    "turbopackRuns": [
+     20.082
+    ],
+    "turbopackCpuS": {
+     "median": 335.771,
+     "min": 335.771,
+     "max": 335.771
+    },
+    "wall": {
+     "median": 22.05,
+     "min": 22.05,
+     "max": 22.05
+    },
+    "memPeakGiB": {
+     "median": 5.6,
+     "min": 5.6,
+     "max": 5.6
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "445bfe7795d3cb7d"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "base",
+    "reps": 3,
+    "turbopack": {
+     "median": 25.03,
+     "min": 24.872,
+     "max": 25.434
+    },
+    "turbopackRuns": [
+     25.434,
+     24.872,
+     25.03
+    ],
+    "turbopackCpuS": {
+     "median": 363.706,
+     "min": 357.162,
+     "max": 364.187
+    },
+    "wall": {
+     "median": 29.442,
+     "min": 29.241,
+     "max": 29.742
+    },
+    "memPeakGiB": {
+     "median": 6.34,
+     "min": 6.3,
+     "max": 6.35
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "proposed",
+    "reps": 3,
+    "turbopack": {
+     "median": 21.222,
+     "min": 18.942,
+     "max": 22.689
+    },
+    "turbopackRuns": [
+     22.689,
+     18.942,
+     21.222
+    ],
+    "turbopackCpuS": {
+     "median": 268.458,
+     "min": 251.929,
+     "max": 285.881
+    },
+    "wall": {
+     "median": 25.755,
+     "min": 23.537,
+     "max": 27.241
+    },
+    "memPeakGiB": {
+     "median": 6.19,
+     "min": 6.16,
+     "max": 6.21
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "cold:new-route",
+    "binding": "base",
+    "reps": 1,
+    "turbopack": {
+     "median": 19.81,
+     "min": 19.81,
+     "max": 19.81
+    },
+    "turbopackRuns": [
+     19.81
+    ],
+    "turbopackCpuS": {
+     "median": 330.629,
+     "min": 330.629,
+     "max": 330.629
+    },
+    "wall": {
+     "median": 21.735,
+     "min": 21.735,
+     "max": 21.735
+    },
+    "memPeakGiB": {
+     "median": 5.6,
+     "min": 5.6,
+     "max": 5.6
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:layout-body",
+    "binding": "base",
+    "reps": 3,
+    "turbopack": {
+     "median": 3.011,
+     "min": 2.983,
+     "max": 3.023
+    },
+    "turbopackRuns": [
+     3.023,
+     3.011,
+     2.983
+    ],
+    "turbopackCpuS": {
+     "median": 8.102,
+     "min": 7.935,
+     "max": 8.16
+    },
+    "wall": {
+     "median": 5.42,
+     "min": 5.42,
+     "max": 5.421
+    },
+    "memPeakGiB": {
+     "median": 2.7,
+     "min": 2.63,
+     "max": 2.74
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "ba83825730c30436"
+    ]
+   },
+   {
+    "state": "warm:layout-body",
+    "binding": "proposed",
+    "reps": 3,
+    "turbopack": {
+     "median": 3.092,
+     "min": 3.087,
+     "max": 3.106
+    },
+    "turbopackRuns": [
+     3.106,
+     3.092,
+     3.087
+    ],
+    "turbopackCpuS": {
+     "median": 8.045,
+     "min": 7.964,
+     "max": 8.07
+    },
+    "wall": {
+     "median": 5.52,
+     "min": 5.52,
+     "max": 5.635
+    },
+    "memPeakGiB": {
+     "median": 2.71,
+     "min": 2.68,
+     "max": 2.74
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "ba83825730c30436"
+    ]
+   },
+   {
+    "state": "cold:layout-body",
+    "binding": "base",
+    "reps": 1,
+    "turbopack": {
+     "median": 20.041,
+     "min": 20.041,
+     "max": 20.041
+    },
+    "turbopackRuns": [
+     20.041
+    ],
+    "turbopackCpuS": {
+     "median": 331.077,
+     "min": 331.077,
+     "max": 331.077
+    },
+    "wall": {
+     "median": 21.935,
+     "min": 21.935,
+     "max": 21.935
+    },
+    "memPeakGiB": {
+     "median": 5.49,
+     "min": 5.49,
+     "max": 5.49
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "ba83825730c30436"
+    ]
+   }
+  ]
+ }
+}

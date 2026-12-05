@@ -1,0 +1,554 @@
+{
+ "generator": "assembled by hand, with a one-off script, from the logs of the box that measured bench/turbopack-canary-ship.json (the same boot): the task-statistics files of that record's task-count sweep, two prints of TURBOPACK_PRINT_CHUNK_GROUPS=1 per binding, and tools/cascade/compare.py over two kept cold builds per binding",
+ "what": "why the warm build after one util import is slower with vercel/next.js#101627 (binding cgorder-ship) than on canary (base-ship), both built with next.js's release profile",
+ "next": "16.6.0-canary.1",
+ "machine": {
+  "arch": "arm64",
+  "cpuModel": "Neoverse-V2",
+  "cores": 96,
+  "numaNodes": 1,
+  "memGiB": 742,
+  "instanceType": "i8g.24xlarge",
+  "node": "v22.23.3",
+  "sharedBox": false
+ },
+ "edit": "src/features/f001/m01.ts gains an import of a util it did not import, used by a new export (drift.mjs's import edit, N = 1)",
+ "taskExecutions": {
+  "sweep": "drift-mx9zlj11-fc9b",
+  "note": "GYM_TASK_STATS=1: Turbopack's task counters are on, which costs time; compare these builds only with each other",
+  "mode": "warm",
+  "cpus": "0-23",
+  "functions": {
+   "appEndpointOutput": "next_api::app::AppEndpoint::output",
+   "appEndpointOutputAssets": "next_api::app::AppEndpointOutput::output_assets",
+   "entryChunkGroup": "<turbopack_nodejs::chunking_context::NodeJsChunkingContext as dyn turbopack_core::chunk::chunking_context::ChunkingContext>::entry_chunk_group",
+   "chunkItemsWithInfoWithType": "turbopack_core::chunk::chunking::chunk_items_with_info_with_type",
+   "chunkGroupResultAllAssets": "turbopack_core::chunk::chunking_context::ChunkGroupResult::all_assets",
+   "outputAssetsConcatenate": "turbopack_core::output::OutputAssets::concatenate",
+   "moduleBatchGroupNew": "turbopack_core::module_graph::module_batch::ModuleBatchGroup::new",
+   "makeChunks": "turbopack_core::chunk::chunking::make_chunks",
+   "computeChunkGroupInfo": "turbopack_core::module_graph::ModuleGraph::chunk_group_info",
+   "moduleBatches": "turbopack_core::module_graph::ModuleGraph::module_batches",
+   "allEntrypointsWriteToDisk": "next_napi_bindings::next_api::project::all_entrypoints_write_to_disk_operation",
+   "fileContentPersist": "turbo_tasks_fs::content::FileContent::persist"
+  },
+  "cells": [
+   {
+    "n": 1,
+    "binding": "base-ship",
+    "executionsTotalRuns": [
+     62771,
+     63001,
+     62960
+    ],
+    "executionsRuns": {
+     "appEndpointOutput": [
+      0,
+      0,
+      0
+     ],
+     "appEndpointOutputAssets": [
+      0,
+      0,
+      0
+     ],
+     "entryChunkGroup": [
+      681,
+      681,
+      681
+     ],
+     "chunkItemsWithInfoWithType": [
+      1,
+      1,
+      1
+     ],
+     "chunkGroupResultAllAssets": [
+      0,
+      0,
+      0
+     ],
+     "outputAssetsConcatenate": [
+      242,
+      242,
+      242
+     ],
+     "moduleBatchGroupNew": [
+      0,
+      0,
+      0
+     ],
+     "makeChunks": [
+      730,
+      730,
+      730
+     ],
+     "computeChunkGroupInfo": [
+      1,
+      1,
+      1
+     ],
+     "moduleBatches": [
+      1,
+      1,
+      1
+     ],
+     "allEntrypointsWriteToDisk": [
+      0,
+      0,
+      0
+     ],
+     "fileContentPersist": [
+      3193,
+      3192,
+      3196
+     ]
+    }
+   },
+   {
+    "n": 1,
+    "binding": "cgorder-ship",
+    "executionsTotalRuns": [
+     142452,
+     142453,
+     142454
+    ],
+    "executionsRuns": {
+     "appEndpointOutput": [
+      1711,
+      1711,
+      1711
+     ],
+     "appEndpointOutputAssets": [
+      1723,
+      1725,
+      1726
+     ],
+     "entryChunkGroup": [
+      2391,
+      2391,
+      2391
+     ],
+     "chunkItemsWithInfoWithType": [
+      2556,
+      2556,
+      2556
+     ],
+     "chunkGroupResultAllAssets": [
+      6559,
+      6559,
+      6559
+     ],
+     "outputAssetsConcatenate": [
+      25883,
+      25883,
+      25883
+     ],
+     "moduleBatchGroupNew": [
+      6,
+      6,
+      6
+     ],
+     "makeChunks": [
+      733,
+      733,
+      733
+     ],
+     "computeChunkGroupInfo": [
+      1,
+      1,
+      1
+     ],
+     "moduleBatches": [
+      1,
+      1,
+      1
+     ],
+     "allEntrypointsWriteToDisk": [
+      1,
+      1,
+      1
+     ],
+     "fileContentPersist": [
+      4188,
+      4188,
+      4188
+     ]
+    }
+   },
+   {
+    "n": 10,
+    "binding": "base-ship",
+    "executionsTotalRuns": [
+     210475,
+     210466,
+     210519
+    ],
+    "executionsRuns": {
+     "appEndpointOutput": [
+      2065,
+      2065,
+      2066
+     ],
+     "appEndpointOutputAssets": [
+      2094,
+      2099,
+      2102
+     ],
+     "entryChunkGroup": [
+      3151,
+      3151,
+      3152
+     ],
+     "chunkItemsWithInfoWithType": [
+      2556,
+      2556,
+      2556
+     ],
+     "chunkGroupResultAllAssets": [
+      6978,
+      6981,
+      6981
+     ],
+     "outputAssetsConcatenate": [
+      27255,
+      27252,
+      27251
+     ],
+     "moduleBatchGroupNew": [
+      6,
+      6,
+      6
+     ],
+     "makeChunks": [
+      3191,
+      3191,
+      3191
+     ],
+     "computeChunkGroupInfo": [
+      1,
+      1,
+      1
+     ],
+     "moduleBatches": [
+      1,
+      1,
+      1
+     ],
+     "allEntrypointsWriteToDisk": [
+      2,
+      2,
+      2
+     ],
+     "fileContentPersist": [
+      7786,
+      7786,
+      7786
+     ]
+    }
+   },
+   {
+    "n": 10,
+    "binding": "cgorder-ship",
+    "executionsTotalRuns": [
+     210466,
+     210506,
+     210472
+    ],
+    "executionsRuns": {
+     "appEndpointOutput": [
+      2065,
+      2066,
+      2065
+     ],
+     "appEndpointOutputAssets": [
+      2095,
+      2094,
+      2097
+     ],
+     "entryChunkGroup": [
+      3152,
+      3152,
+      3152
+     ],
+     "chunkItemsWithInfoWithType": [
+      2556,
+      2556,
+      2556
+     ],
+     "chunkGroupResultAllAssets": [
+      6980,
+      6980,
+      6983
+     ],
+     "outputAssetsConcatenate": [
+      27248,
+      27248,
+      27253
+     ],
+     "moduleBatchGroupNew": [
+      6,
+      6,
+      6
+     ],
+     "makeChunks": [
+      3191,
+      3191,
+      3191
+     ],
+     "computeChunkGroupInfo": [
+      1,
+      1,
+      1
+     ],
+     "moduleBatches": [
+      1,
+      1,
+      1
+     ],
+     "allEntrypointsWriteToDisk": [
+      2,
+      2,
+      2
+     ],
+     "fileContentPersist": [
+      7786,
+      7786,
+      7786
+     ]
+    }
+   }
+  ]
+ },
+ "chunkGroups": {
+  "note": "one cold build of the unedited tree and one after the edit, per binding, with TURBOPACK_PRINT_CHUNK_GROUPS=1; the group list is the printed file's lines from 'Chunk Groups:' to '# Module buckets:', one line per group, its index and key; groupListSha256 is that list's hash",
+  "base-ship": {
+   "pristine": {
+    "chunkGroups": 14998,
+    "groupListSha256": "62ab2481008ef99b",
+    "printedFileLines": 51292
+   },
+   "afterOneImport": {
+    "chunkGroups": 14998,
+    "groupListSha256": "62ab2481008ef99b",
+    "printedFileLines": 51292
+   },
+   "groupListIdentical": true,
+   "onlyDifferenceInThePrintedFile": {
+    "module": "[project]/src/lib/u012.ts [app-route] (ecmascript)",
+    "groupsBefore": 47,
+    "groupsAfter": 51,
+    "addedGroupIndices": [
+     2809,
+     2857,
+     3241,
+     3377
+    ]
+   }
+  },
+  "cgorder-ship": {
+   "pristine": {
+    "chunkGroups": 14998,
+    "groupListSha256": "703bf4128729e1d1",
+    "printedFileLines": 51292
+   },
+   "afterOneImport": {
+    "chunkGroups": 14998,
+    "groupListSha256": "703bf4128729e1d1",
+    "printedFileLines": 51292
+   },
+   "groupListIdentical": true,
+   "onlyDifferenceInThePrintedFile": {
+    "module": "[project]/src/lib/u012.ts [app-route] (ecmascript)",
+    "groupsBefore": 47,
+    "groupsAfter": 51,
+    "addedGroupIndices": [
+     1832,
+     1838,
+     1864,
+     1870
+    ]
+   }
+  }
+ },
+ "coldOutputDiff": {
+  "note": "tools/cascade/compare.py over the output of a cold build of the unedited tree (a) and of the edited tree (b), per binding",
+  "base-ship": {
+   "total": {
+    "inA": 40654,
+    "inB": 40656,
+    "samePathSameBytes": 37470,
+    "samePathDifferent": 2675,
+    "samePathDifferentOnlyInEmbeddedChunkNames": 994,
+    "onlyInA": 509,
+    "onlyInB": 511
+   },
+   "files": {
+    "client JS chunk": {
+     "inA": 2139,
+     "samePathSameBytes": 1640,
+     "onlyInA": 499,
+     "inB": 2139,
+     "onlyInB": 499
+    },
+    "client reference manifest": {
+     "inA": 2073,
+     "samePathDifferent": 991,
+     "samePathDifferentOnlyInEmbeddedChunkNames": 991,
+     "samePathSameBytes": 1082,
+     "inB": 2073
+    },
+    "file trace (nft.json)": {
+     "inA": 2076,
+     "samePathSameBytes": 1080,
+     "samePathDifferent": 996,
+     "inB": 2076
+    },
+    "other manifest": {
+     "inA": 9665,
+     "samePathSameBytes": 9662,
+     "samePathDifferent": 3,
+     "inB": 9665
+    },
+    "rest": {
+     "inA": 7,
+     "samePathSameBytes": 7,
+     "inB": 7
+    },
+    "server chunk": {
+     "inA": 10269,
+     "samePathSameBytes": 10262,
+     "onlyInA": 5,
+     "samePathDifferent": 2,
+     "inB": 10270,
+     "onlyInB": 6
+    },
+    "server entry (page.js, route.js)": {
+     "inA": 2080,
+     "samePathSameBytes": 1399,
+     "samePathDifferent": 681,
+     "samePathDifferentOnlyInEmbeddedChunkNames": 3,
+     "inB": 2080
+    },
+    "source map": {
+     "inA": 12345,
+     "samePathSameBytes": 12338,
+     "onlyInA": 5,
+     "samePathDifferent": 2,
+     "inB": 12346,
+     "onlyInB": 6
+    }
+   },
+   "strict": {
+    "client reference manifest": {
+     "checked": 991,
+     "equalAfterApplyingTheRenameMap": 991
+    },
+    "file trace (nft.json)": {
+     "checked": 996
+    },
+    "other manifest": {
+     "checked": 3
+    },
+    "server chunk": {
+     "checked": 2
+    },
+    "server entry (page.js, route.js)": {
+     "checked": 681,
+     "equalAfterApplyingTheRenameMap": 1
+    },
+    "source map": {
+     "checked": 2
+    }
+   }
+  },
+  "cgorder-ship": {
+   "total": {
+    "inA": 40654,
+    "inB": 40656,
+    "samePathSameBytes": 37470,
+    "samePathDifferent": 2675,
+    "samePathDifferentOnlyInEmbeddedChunkNames": 994,
+    "onlyInA": 509,
+    "onlyInB": 511
+   },
+   "files": {
+    "client JS chunk": {
+     "inA": 2139,
+     "onlyInA": 499,
+     "samePathSameBytes": 1640,
+     "inB": 2139,
+     "onlyInB": 499
+    },
+    "client reference manifest": {
+     "inA": 2073,
+     "samePathSameBytes": 1082,
+     "samePathDifferent": 991,
+     "samePathDifferentOnlyInEmbeddedChunkNames": 991,
+     "inB": 2073
+    },
+    "file trace (nft.json)": {
+     "inA": 2076,
+     "samePathDifferent": 996,
+     "samePathSameBytes": 1080,
+     "inB": 2076
+    },
+    "other manifest": {
+     "inA": 9665,
+     "samePathSameBytes": 9662,
+     "samePathDifferent": 3,
+     "inB": 9665
+    },
+    "rest": {
+     "inA": 7,
+     "samePathSameBytes": 7,
+     "inB": 7
+    },
+    "server chunk": {
+     "inA": 10269,
+     "samePathSameBytes": 10262,
+     "onlyInA": 5,
+     "samePathDifferent": 2,
+     "inB": 10270,
+     "onlyInB": 6
+    },
+    "server entry (page.js, route.js)": {
+     "inA": 2080,
+     "samePathSameBytes": 1399,
+     "samePathDifferent": 681,
+     "samePathDifferentOnlyInEmbeddedChunkNames": 3,
+     "inB": 2080
+    },
+    "source map": {
+     "inA": 12345,
+     "samePathSameBytes": 12338,
+     "onlyInA": 5,
+     "samePathDifferent": 2,
+     "inB": 12346,
+     "onlyInB": 6
+    }
+   },
+   "strict": {
+    "client reference manifest": {
+     "checked": 991,
+     "equalAfterApplyingTheRenameMap": 991
+    },
+    "file trace (nft.json)": {
+     "checked": 996
+    },
+    "other manifest": {
+     "checked": 3
+    },
+    "server chunk": {
+     "checked": 2
+    },
+    "server entry (page.js, route.js)": {
+     "checked": 681,
+     "equalAfterApplyingTheRenameMap": 1
+    },
+    "source map": {
+     "checked": 2
+    }
+   }
+  }
+ }
+}

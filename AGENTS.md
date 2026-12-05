@@ -1241,8 +1241,59 @@ posted (89) against canary; and cold profiles of canary on 24 and on 192 CPUs.
 the app's build output before and after one import edit (the stock `next@16.6.0-canary.1`
 package), with three controls (small-chunk merging off, a label-only edit, and the gym's
 canary binding with and without #101627); the scripts that made it are in
-`bench/turbopack-gym/tools/cascade/`. No doc cites these records yet, and numbers from
-different boots are not compared with each other.
+`bench/turbopack-gym/tools/cascade/`. `bench/turbopack-canary-close2.json` (`canary-record.mjs`,
+a fifth boot of that machine type) holds: the persistent cache off against on, cold, for
+canary and 82 + 84 + 86; warm profiles on 192 CPUs after 1,000 imports of 82 + 84 + 86 with 81
+and with 81 + 83; a warm profile with scheduler switches and its off-CPU wait sites; the
+chunk group count before and after one import (candidate 93); and the gym's second app
+(vizdash) generated for canary on the box, with a cold profile of canary and paired A/Bs of
+canary against 82 + 84 + 86 and against the six. `bench/turbopack-canary-layer.json`
+(`canary-record.mjs`, one boot of a dedicated 96-vCPU i8g.24xlarge) is candidate 85 with and
+without 91 (`ModuleGraphLayer::new` read strongly consistently), with task counts per build,
+and timings of the six and of 85 with and without 91; `bench/turbopack-canary-layer-log.json`
+is `tools/layer-log.py` over the same sweep's builds of the bindings with the layer log (90):
+which layers each warm build built with the seed build's unused reference edges. `bench/turbopack-canary-fixture.json` is one boot of a dedicated
+96-vCPU i8g.24xlarge, 24 CPUs, canary against 82 + 84 + 86: vercel/next.js's own
+`bench/large-app-router` at its default size (5,000 page routes), built standalone (its
+`package.json` given the release and the gym app's React and TypeScript; nothing else changed),
+cold, warm, and warm after one page imports an already-used client component; and three other
+edits of the gym's monolith (a client import in a page, a new route, a section layout's body),
+each with the changed-file counts of a cold pair. `bench/turbopack-gym/tools/fixture/` holds its
+runner (`fixture-bench.mjs`, the gym's `bench()` on the app's default `.next` with a snapshot
+restored for warm builds and the build id replaced in the output fingerprint), the edits, the
+fixture's standalone setup and the record assembler, which refuses a sweep whose builds are
+not exactly its plan's (the runner logs a plan line and a completion line; a sweep logged before
+it did has its plan inferred from the builds, and its `completion` says so). `bench/turbopack-canary-fix91.json`
+(`canary-record.mjs`) and `bench/turbopack-canary-fix91-edits.json` (`fixture-record.mjs`) are one
+further boot of a dedicated 96-vCPU i8g.24xlarge, 24 CPUs: canary, 91, 82 + 84 + 86 and
+82 + 84 + 86 + 91 (91 without 85) at 1 and 10 imports, warm and cold; the same on the monolith
+cold, warm, and warm after a client import and after a new route, and without 82 + 84 + 86 alone
+on the fixture; two rounds of the monolith's client import with task counters, each with its own
+seed caches; chains of six successive client-import edits, each built on the previous build's
+`.next` (`fixture-bench.mjs --chain`), without task counters; and vercel/next.js#101627
+as posted (89) against canary on the fixture and on the monolith's new route and client import.
+`bench/turbopack-canary-ship.json` (`canary-record.mjs`) and `bench/turbopack-canary-ship-fixture.json`
+(`fixture-record.mjs`) are one boot of a dedicated 96-vCPU i8g.24xlarge and compare the gym's
+binding build (LTO off, 16 codegen units) with next.js's own release profile (thin LTO, one
+codegen unit; a binding named `<name>-ship`, `build.mjs`). The first holds, on 24 CPUs: canary,
+91, 86, 82 + 84 + 86 and #101627 (89) in both profiles and 82 + 84 + 86 + 91 in the release
+profile, at 1 and 10 imports, warm and cold; the six alone and with 85, with 91, with 85 + 91, with 86 and with 85 + 86, at 1 import;
+canary against candidate 94 (the cache restore wait in `block_in_place`) on 24 and on 96 CPUs;
+and task counts of canary and #101627 in the release profile, warm, at 1 and 10 imports. The
+second holds canary in both profiles through chains of six client-import edits as restored, with
+the restored cache read once before the build (`--preread`), with `.next` replaced by a reflink
+copy of itself before each step (`--fresh-inodes`) and with the chain's pages in reverse order
+(`--chain-reverse`); the monolith's three edits as restored and with the pre-read; and #101627
+against canary in the release profile on those three edits.
+`bench/turbopack-canary-101627-one-import.json` is assembled by hand from that boot's logs and
+holds no timings: for canary and #101627 in the release profile, the executions of twelve task
+functions in the warm builds after 1 and 10 imports (the task-count sweep's files), the chunk
+group list of a cold build before and after one import (`TURBOPACK_PRINT_CHUNK_GROUPS=1`:
+identical on each side, one module in four more groups), and `tools/cascade/compare.py` over
+those two outputs.
+A sweep's warm builds of one binding all start from one seed cache, so their range understates
+the spread between sweeps; the seed rounds give that spread. No doc cites these records yet, and
+numbers from different boots are not compared with each other.
 `chart.mjs`
 (re)generates its three scaling charts (`typecheck-cold-vs-warm`, `focus-vs-full`,
 `lockfile-vs-scale`: SVG + 300 DPI PNG each, real axes, log-log with domains derived from

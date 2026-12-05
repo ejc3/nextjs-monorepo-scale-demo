@@ -1,0 +1,6 @@
+{
+  "description": "a diagnostic, not a candidate to land: compute_chunk_group_info prints how many chunk groups the build has (and how many are entries) to stderr, to tell whether an edit adds a chunk group",
+  "patch": "bench/turbopack-gym/candidates/93-canary-chunk-group-count.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}

@@ -76,13 +76,16 @@ export function resolveBinding(name) {
     throw new Error(`binding ${name}: module hash ${nodeSha} is not its store id ${id}`);
   const src = join(dir, "source.json");
   const diff = join(dir, "candidate.diff");
+  const meta = existsSync(src) ? JSON.parse(readFileSync(src, "utf8")) : {};
   return {
     id,
     dir,
     source: {
-      head: existsSync(src) ? JSON.parse(readFileSync(src, "utf8")).head : null,
+      head: meta.head ?? null,
       diffSha256: sha16(existsSync(diff) ? readFileSync(diff) : Buffer.alloc(0)),
       nodeSha256: nodeSha,
+      // build.mjs's profile, where it is not the gym's
+      ...(meta.profile && meta.profile !== "gym" ? { profile: meta.profile } : {}),
     },
   };
 }

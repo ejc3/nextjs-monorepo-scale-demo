@@ -1,0 +1,76 @@
+diff --git a/crates/next-api/src/module_graph.rs b/crates/next-api/src/module_graph.rs
+index 55b48684..e8a27729 100644
+--- a/crates/next-api/src/module_graph.rs
++++ b/crates/next-api/src/module_graph.rs
+@@ -619,6 +619,9 @@ impl ClientReferencesGraph {
+         async move {
+             let data = &*self.data.await?;
+             let graph = self.graph.await?;
++            // Diagnostic only (gym candidate 90).
++            turbopack_core::module_graph::GYM_ENDPOINT_RUNS
++                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+ 
+             let entries = if !self.is_single_page {
+                 if !graph.graphs.first().unwrap().has_entry_module(entry) {
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/mod.rs b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+index 17002384..cc5e8340 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/mod.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+@@ -1158,7 +1158,7 @@ impl ModuleGraphLayer {
+         graph_idx: u32,
+         binding_usage: Option<OperationVc<BindingUsageInfo>>,
+     ) -> Result<Vc<Self>> {
+-        Ok(Self {
++        let this = Self {
+             snapshot: ModuleGraphSnapshot {
+                 graphs: vec![graph.connect().await?],
+                 skip_visited_module_children: true,
+@@ -1170,11 +1170,46 @@ impl ModuleGraphLayer {
+                 },
+                 entry_ranks: OnceLock::new(),
+             },
+-        }
+-        .cell())
++        };
++        gym_log_layer(&this.snapshot, graph_idx);
++        Ok(this.cell())
+     }
+ }
+ 
++/// Diagnostic only (gym candidate 90): how many per-endpoint client reference traversals have
++/// read a layer so far in this process.
++pub static GYM_ENDPOINT_RUNS: std::sync::atomic::AtomicUsize =
++    std::sync::atomic::AtomicUsize::new(0);
++
++/// Diagnostic only (gym candidate 90): one line per execution of `ModuleGraphLayer::new`, with
++/// the size of the layer's graph, an order-independent hash of the unused reference edges it
++/// read, and the number of per-endpoint traversals that had run by then.
++fn gym_log_layer(snapshot: &ModuleGraphSnapshot, graph_idx: u32) {
++    let graph = &snapshot.graphs[0];
++    let (unused, hash) = match &snapshot.unused_references_edges {
++        Some(edges) => {
++            let mut sum = 0u64;
++            for edge in edges.iter() {
++                let mut hasher = std::collections::hash_map::DefaultHasher::new();
++                edge.hash(&mut hasher);
++                sum = sum.wrapping_add(hasher.finish());
++            }
++            (edges.len() as i64, sum)
++        }
++        None => (-1, 0),
++    };
++    let ms = std::time::SystemTime::now()
++        .duration_since(std::time::UNIX_EPOCH)
++        .map_or(0, |d| d.as_millis());
++    eprintln!(
++        "GYM_LAYER ms={ms} idx={graph_idx} nodes={} edges={} unused={unused} \
++         unused_hash={hash:016x} endpoint_runs={}",
++        graph.graph.node_count(),
++        graph.graph.edge_count(),
++        GYM_ENDPOINT_RUNS.load(std::sync::atomic::Ordering::Relaxed),
++    );
++}
++
+ impl Deref for ModuleGraphLayer {
+     type Target = ModuleGraphSnapshot;
+ 

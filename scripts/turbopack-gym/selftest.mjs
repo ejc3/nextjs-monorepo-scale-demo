@@ -692,6 +692,8 @@ rmSync(scratch, { recursive: true, force: true });
   const appDir = join(root, "apps", "drift-t");
   const machine = { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" };
   let lastErr = "";
+  let canaryArgs = ["--tags", "t"];
+  let extraFiles = () => {};
   const canaryMap = JSON.parse(
     readFileSync(
       new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url),
@@ -746,20 +748,21 @@ rmSync(scratch, { recursive: true, force: true });
     for (const r of Object.values(runs)) {
       mkdirSync(join(root, "runs", r.id), { recursive: true });
       writeFileSync(join(root, "runs", r.id, "run.json"), JSON.stringify(r));
+      if (r.taskStats) writeFileSync(join(root, "runs", r.id, "task-stats.json"), "{}");
     }
     const jsonl = (f, xs) =>
       writeFileSync(join(root, "results", f), xs.map((x) => JSON.stringify(x)).join("\n") + "\n");
     jsonl("drift.jsonl", lines);
     jsonl("drift-plans.jsonl", [plan]);
     jsonl("drift-sweeps.jsonl", [plan]);
+    extraFiles();
     const r = spawnSync(
       "node",
       [
         new URL("./canary-record.mjs", import.meta.url).pathname,
         "--out",
         join(root, "out.json"),
-        "--tags",
-        "t",
+        ...canaryArgs,
       ],
       {
         env: { ...process.env, GYM_ROOT: root, GYM_RESULTS: join(root, "results") },
@@ -812,6 +815,54 @@ rmSync(scratch, { recursive: true, force: true });
     attempt(() => writeFileSync(join(appDir, "app", "extra.tsx"), "export {};\n")) !== 0,
     "canary record refuses an app tree that is not the sweep's pristine one",
   );
+  // a task-count sweep keeps each build's cache mode (and the sweep's modes): two modes of one
+  // point would otherwise give entries nobody can tell apart
+  const counted = (lines, runs, plan) => {
+    for (const r of Object.values(runs)) r.taskStats = true;
+    plan.modes = ["warm", "cold"];
+    lines.splice(5, 0, { attempt: "a1", id: "c1", rep: 1, n: 1, mode: "cold" });
+    runs.c1 = { ...runs.w1, id: "c1" };
+  };
+  canaryArgs = ["--task-counts", "t"];
+  const tc = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).taskCounts;
+  check(
+    attempt(counted) === 0 &&
+      tc().modes?.join() === "warm,cold" &&
+      tc()
+        .builds.map((b) => b.mode)
+        .sort()
+        .join() === "cold,warm,warm",
+    "canary record keeps the cache mode of each task-count build",
+  );
+  // a paired A/B (ab.mjs's log) joins the record: both sides' cells, checked like sweep runs
+  const abLine = {
+    tag: "x",
+    a: { binding: "base", env: {} },
+    b: { binding: "base", env: {} },
+    app: "drift-t",
+    lanes: ["0-0", "0-0"],
+    reps: 1,
+    metric: "turbopack",
+    ratio: 1,
+    sameOutput: true,
+    runs: [["w0", "w1"]],
+  };
+  const withAb = () =>
+    writeFileSync(join(root, "results", "ab.jsonl"), JSON.stringify(abLine) + "\n");
+  canaryArgs = ["--tags", "t", "--ab", "x"];
+  extraFiles = withAb;
+  const recAb = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).ab;
+  check(
+    attempt() === 0 && recAb()?.[0]?.a.turbopack.median === 6 && recAb()[0].sameOutput === true,
+    "canary record takes a paired A/B with both sides' cells",
+  );
+  check(
+    attempt((_, runs) => (runs.w1.bindingSource = { ...runs.w1.bindingSource, head: "other" })) !==
+      0,
+    "canary record refuses an A/B run of another binding source",
+  );
+  extraFiles = () => {};
+  canaryArgs = ["--tags", "t"];
   check(
     attempt((lines) => lines.shift()) !== 0 && /has no attempt line/.test(lastErr),
     "canary record names a sweep that logged no attempt",
@@ -856,6 +907,218 @@ rmSync(scratch, { recursive: true, force: true });
     /a\.apps \? \["--apps", a\.apps\]/.test(src("./setup.mjs")),
     "setup.mjs --host passes --apps on",
   );
+}
+
+// --- fixture-record.mjs --------------------------------------------------------------
+// On a synthetic log of two bindings: the record publishes a complete sweep, and refuses a
+// binding with fewer builds of a state than another, a (state, binding, rep) built twice (a
+// retried sweep appended under the same tag), a cell where only some builds have task
+// counters, a sweep with nothing but its cold seed, and a sweep whose plan line has no
+// completion line or does not match its builds. A chain's cold build of its last tree is
+// not an edit.
+// A -ship binding needs builds of the ship profile and a plain one must not have them. A
+// sweep on reused snapshots has no seed build and names the sweep the snapshots are from.
+{
+  const root = mkdtempSync(join(tmpdir(), "gym-selftest-fixture-record-"));
+  const map = JSON.parse(
+    readFileSync(
+      new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  let lastErr = "";
+  const attempt = (mutate = () => {}, pairs = ["monolith=t"]) => {
+    rmSync(root, { recursive: true, force: true });
+    mkdirSync(join(root, "logs"), { recursive: true });
+    writeFileSync(join(root, "logs", "monolith.json"), JSON.stringify({ routes: 3 }));
+    const lines = [];
+    for (const state of ["cold", "warm"])
+      for (const binding of ["base", "proposed"])
+        for (const rep of [0, 1, 2])
+          lines.push({
+            tag: "t",
+            app: "drift-t",
+            cpus: "0-1",
+            state,
+            binding,
+            rep,
+            id: `${state}${binding}${rep}`,
+            wall: 5,
+            turbopack: { s: 4 + rep, at: 1, cores: 2 },
+            memPeakGiB: 1,
+            output: { files: 1, sha: "out", buildIdPinned: true },
+            machine: { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" },
+            bindingSource: { head: map.head, diffSha256: map.bindings[binding].diffSha256 },
+          });
+    const counted = [];
+    mutate(lines, counted);
+    for (const id of counted) {
+      mkdirSync(join(root, "runs", id), { recursive: true });
+      writeFileSync(
+        join(root, "runs", id, "task-stats.json"),
+        JSON.stringify({ f: { executions: 1 } }),
+      );
+    }
+    writeFileSync(join(root, "log.jsonl"), lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+    const r = spawnSync(
+      "node",
+      [
+        new URL("../../bench/turbopack-gym/tools/fixture/fixture-record.mjs", import.meta.url)
+          .pathname,
+        join(root, "log.jsonl"),
+        join(root, "logs"),
+        join(root, "out.json"),
+        ...pairs,
+      ],
+      { env: { ...process.env, GYM_ROOT: root }, stdio: ["ignore", "ignore", "pipe"] },
+    );
+    if (process.env.GYM_SELFTEST_VERBOSE) process.stderr.write(r.stderr);
+    lastErr = String(r.stderr);
+    return r.status;
+  };
+  const sweep = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).monolith;
+  const out = () => sweep().cells;
+  const INFERRED = "inferred from the builds";
+  const ALL = ["cold", "warm"].flatMap((s) =>
+    ["base", "proposed"].flatMap((b) => [0, 1, 2].map((r) => `${s}${b}${r}`)),
+  );
+  const plan = {
+    tag: "t",
+    sweep: "plan",
+    bindings: ["base", "proposed"],
+    reps: 3,
+    edits: [],
+    chain: 0,
+    keep: false,
+  };
+  check(
+    attempt() === 0 && out().length === 4 && out()[0].reps === 3 && sweep().completion === INFERRED,
+    "fixture record publishes a complete sweep",
+  );
+  check(
+    attempt((lines) => lines.splice(10, 2)) !== 0 && /builds of/.test(lastErr),
+    "fixture record refuses a binding with fewer builds of a state than another",
+  );
+  check(
+    attempt((lines) => lines.push({ ...lines[0], id: "again" })) !== 0 &&
+      /built more than once/.test(lastErr),
+    "fixture record refuses a build that a retried sweep repeated",
+  );
+  check(
+    attempt((_, counted) => counted.push(...ALL)) === 0 &&
+      out()[0].executionsTotalRuns.length === 3,
+    "fixture record reads task counters when every build has them",
+  );
+  check(
+    attempt((_, counted) => counted.push("warmbase0")) !== 0 && /task counters/.test(lastErr),
+    "fixture record refuses a sweep where only some builds have task counters",
+  );
+  check(
+    attempt((lines) => lines.splice(1)) !== 0 && /no warm or chain builds/.test(lastErr),
+    "fixture record refuses a sweep that stopped after its first cold seed",
+  );
+  check(
+    attempt((lines) => (lines.unshift(plan), lines.push({ tag: "t", sweep: "done" }))) === 0 &&
+      sweep().completion === "the bench's completion line" &&
+      out().length === 4,
+    "fixture record publishes a sweep with its plan and completion lines",
+  );
+  check(
+    attempt((lines) => lines.unshift(plan)) !== 0 && /did not finish/.test(lastErr),
+    "fixture record refuses a planned sweep without its completion line",
+  );
+  check(
+    attempt(
+      (lines) => (lines.unshift({ ...plan, reps: 4 }), lines.push({ tag: "t", sweep: "done" })),
+    ) !== 0 && /builds of/.test(lastErr),
+    "fixture record refuses builds that are not the plan's",
+  );
+  // a chain: one cold seed per binding, two steps of two reps, and a cold build of the last tree
+  const chainSweep = (lines) => {
+    const like = (state, binding, rep) => ({
+      ...lines[0],
+      state,
+      binding,
+      rep,
+      id: `${state}${binding}${rep}`,
+      bindingSource: { head: map.head, diffSha256: map.bindings[binding].diffSha256 },
+    });
+    const chain = ["base", "proposed"].flatMap((b) => [
+      like("cold", b, 0),
+      ...[1, 2].flatMap((i) => [0, 1].map((r) => like(`chain:${i}`, b, r))),
+    ]);
+    lines.splice(0, lines.length, ...chain, like("cold:chain:2", "base", 0));
+  };
+  check(
+    attempt(chainSweep) === 0 && out().length === 7 && Object.keys(sweep().edits).length === 0,
+    "fixture record lists no edit for a chain's cold build of its last tree",
+  );
+  // a -ship binding is the plain name's source, and its builds must say they are of the ship profile
+  const asShip = (profile) => (lines) =>
+    lines.forEach((l) => {
+      if (l.binding !== "proposed") return;
+      l.binding = "proposed-ship";
+      l.bindingSource = { ...l.bindingSource, ...(profile ? { profile } : {}) };
+    });
+  check(
+    attempt(asShip("ship")) === 0 &&
+      JSON.parse(readFileSync(join(root, "out.json"), "utf8")).bindings["proposed-ship"].profile ===
+        "ship",
+    "fixture record takes a -ship binding built with the ship profile",
+  );
+  check(
+    attempt(asShip()) !== 0 && /gym profile/.test(lastErr),
+    "fixture record refuses a -ship binding whose build is not of the ship profile",
+  );
+  check(
+    attempt((lines) => (lines[0].bindingSource.profile = "ship")) !== 0 &&
+      /ship profile/.test(lastErr),
+    "fixture record refuses a plain binding built with the ship profile",
+  );
+  // a sweep on reused snapshots builds no seed: no cold build at rep 0, and its warm builds name the cold
+  // build their snapshot is of, in a sweep that the record holds too
+  const reused =
+    (seedTag, { keepSeed, seedId = (b) => `cold${b}0-seed` } = {}) =>
+    (lines) => {
+      const seedSweep = lines.map((l) => ({ ...l, tag: "other", id: `${l.id}-seed` }));
+      const kept = lines.filter((l) => keepSeed || l.state !== "cold" || l.rep > 0);
+      for (const l of kept)
+        if (l.state === "warm") l.seed = { id: seedId(l.binding), tag: seedTag };
+      lines.splice(
+        0,
+        lines.length,
+        ...seedSweep,
+        { ...plan, reuseSeeds: true, preread: true },
+        ...kept,
+        { tag: "t", sweep: "done" },
+      );
+    };
+  const BOTH = ["monolith=t", "seeds=other"];
+  check(
+    attempt(reused("other"), BOTH) === 0 &&
+      sweep().options.seedsOfSweep === "seeds" &&
+      sweep().options.preread === true &&
+      out().find((c) => c.state === "cold").reps === 2,
+    "fixture record takes a sweep on another sweep's snapshots, naming that sweep's key, with its options",
+  );
+  check(
+    attempt(reused("other")) !== 0 && /not in this record/.test(lastErr),
+    "fixture record refuses reused snapshots of a sweep that the record does not hold",
+  );
+  check(
+    attempt(reused("other", { seedId: (b) => `warm${b}0-seed` }), BOTH) !== 0 &&
+      /not a cold build/.test(lastErr),
+    "fixture record refuses a reused snapshot that is not of a cold build of the seed sweep",
+  );
+  check(
+    attempt(reused("other", { keepSeed: true }), BOTH) !== 0 && /builds of cold/.test(lastErr),
+    "fixture record refuses a seed build in a sweep on reused snapshots",
+  );
+  check(
+    attempt(reused("t"), BOTH) !== 0 && /reused snapshots/.test(lastErr),
+    "fixture record refuses a reusing sweep whose snapshots are its own",
+  );
+  rmSync(root, { recursive: true, force: true });
 }
 
 // --- page-data workers -------------------------------------------------------------
@@ -1497,6 +1760,37 @@ function reportWith(keys, extra = {}, args = []) {
       src.search(/mode: "attempt",\s+machine: machine\(\)/) <
         src.indexOf("const restored = restoreJournal"),
     "drift chooses the sweep to resume under the app lock, and repairs the shared logs under their own lock",
+  );
+  // the fixture bench shares an app's journal, snapshots and .next between runs: it restores the journal,
+  // and does everything after, under that app's lock, which is the one drift.mjs takes
+  const fsrc = readFileSync(
+    new URL("../../bench/turbopack-gym/tools/fixture/fixture-bench.mjs", import.meta.url),
+    "utf8",
+  );
+  const fLock = fsrc.indexOf("await withLock(`drift-${a.app}`");
+  check(
+    fLock > 0 &&
+      fsrc.indexOf("withCpus(cpus") > fLock &&
+      fsrc.indexOf("  restoreJournal();") > fLock,
+    "the fixture bench restores and edits an app under the app's lock",
+  );
+  // --reuse-seeds builds no seed, so with --keep the kept pristine output is the first binding's snapshot,
+  // copied once the snapshots are checked and before the plan is logged
+  const fKeep = fsrc.indexOf(
+    'if (opts.reuseSeeds && a.keep) copyTree(join(SNAP, bindings[0]), join(OUT, "pristine"))',
+  );
+  check(
+    fKeep > fsrc.indexOf("--reuse-seeds: no snapshot of this tree") &&
+      fKeep < fsrc.indexOf('sweep: "plan"'),
+    "the fixture bench keeps the reused snapshot as the pristine output of a --reuse-seeds --keep sweep",
+  );
+  // --preread fails unless it read at least one byte of the restored cache: a pipeline without pipefail
+  // exits 0 when find fails, and the sweep would be recorded as pre-read
+  check(
+    /preread\)[\s\S]{0,200}set -o pipefail; find "\$1" -type f -print0 \| xargs -0 cat \| wc -c/.test(
+      fsrc,
+    ) && fsrc.includes("--preread read nothing"),
+    "the fixture bench's --preread fails when it reads nothing",
   );
 }
 

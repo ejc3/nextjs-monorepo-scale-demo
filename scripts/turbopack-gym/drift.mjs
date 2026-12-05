@@ -189,7 +189,7 @@ export function editTargets(app, n) {
 }
 
 // The edited text of one target; throws unless the file is as generated.
-function editText(text, { k, id, path, from }, kind, utils) {
+export function editText(text, { k, id, path, from }, kind, utils) {
   if (text.split(from).length !== 2 || text.includes("drift"))
     throw new Error(`${path} is not as generated (an edit left behind?)`);
   let out = text.replace(from, from.slice(0, -1) + MARK + '"');
@@ -204,7 +204,7 @@ function editText(text, { k, id, path, from }, kind, utils) {
   }
   return out;
 }
-const utilsOf = (app) =>
+export const utilsOf = (app) =>
   readdirSync(join(app, "src", "lib"))
     .filter((f) => /^u\d+\.ts$/.test(f))
     .sort()
