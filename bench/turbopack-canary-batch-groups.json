@@ -61,18 +61,24 @@
      "chunkGroups": 1902,
      "items": 1037,
      "positionsDiffering": 176,
+     "itemMovedFarthest": "[project]/src/lib/u012.ts [app-rsc] (ecmascript)",
+     "itsPlacesEarlier": 175,
      "firstItem": "[project]/src/ui/index.ts [app-rsc] (ecmascript) <locals>"
     },
     {
      "chunkGroups": 1902,
      "items": 843,
      "positionsDiffering": 14,
+     "itemMovedFarthest": "[project]/src/lib/u012.ts [app-client] (ecmascript)",
+     "itsPlacesEarlier": 13,
      "firstItem": "[project]/src/ui/C011.tsx [app-client] (ecmascript)"
     },
     {
      "chunkGroups": 1902,
      "items": 843,
      "positionsDiffering": 14,
+     "itemMovedFarthest": "[project]/src/lib/u012.ts [app-ssr] (ecmascript)",
+     "itsPlacesEarlier": 13,
      "firstItem": "[project]/src/ui/C011.tsx [app-ssr] (ecmascript)"
     }
    ],

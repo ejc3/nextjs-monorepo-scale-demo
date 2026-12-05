@@ -63,11 +63,15 @@ for pair in a.pairs:
         if h is None:
             continue
         new.remove(h)
+        at = {x: i for i, x in enumerate(h["items"])}
+        places, item = max((abs(at[x] - i), x) for i, x in enumerate(g["items"]))
         reordered.append(
             {
                 "chunkGroups": g["chunkGroups"],
                 "items": len(g["items"]),
                 "positionsDiffering": sum(x != y for x, y in zip(g["items"], h["items"])),
+                "itemMovedFarthest": re.sub(r"^\S+ ", "", item),
+                "itsPlacesEarlier": g["items"].index(item) - at[item],
                 "firstItem": re.sub(r"^\S+ ", "", g["items"][0]),
             }
         )

@@ -124,8 +124,8 @@ task_executions = {
 P = re.compile(r"GYM_TASK ms=(\d+) ev=(\w+)(?: stale=(\w+) was=(\w+))? fn=(.*?)(?: cause=(.*))?$")
 execs, first_exec = collections.Counter(), {}
 # an invalidation: a clean task is marked dirty. The patch also prints the marks that reach a task that is already
-# dirty; of those, the ones on a task that is executing (stale=true) make it run again
-inval, again, marks, causes = (collections.Counter() for _ in range(4))
+# dirty. Its stale field is the caller's make_stale flag, not whether the task is executing, and is not used
+inval, marks, causes = (collections.Counter() for _ in range(3))
 order, lines = {}, 0
 for line in open(a.tasklog, errors="replace"):
     i = line.find("GYM_TASK ")
@@ -141,11 +141,9 @@ for line in open(a.tasklog, errors="replace"):
         first_exec.setdefault(fn, ms)
         continue
     marks[fn] += 1
-    kind = "invalidations" if m.group(4) == "clean" else "whileExecuting" if m.group(3) == "true" else "whileDirty"
-    if kind == "invalidations":
+    kind = "invalidation" if m.group(4) == "clean" else "alreadyDirty"
+    if kind == "invalidation":
         inval[fn] += 1
-    elif kind == "whileExecuting":
-        again[fn] += 1
     cause = re.sub(r"\(keys: .*", "(keyed)", m.group(6) or "")
     causes[(fn, cause, kind)] += 1
     order.setdefault((fn, cause, kind), ms)
@@ -166,23 +164,23 @@ invalidations = {
     "note": "one warm build after the edit with tools/task-log.patch, which prints every execution and "
     "dirty mark of the named functions with the mark's cause (turbo-tasks-backend's task_dirty_cause). "
     "The printing slows the build several times: the counts and the order are the result, not the times. "
-    "invalidations: a clean task is marked dirty. marksWhileExecuting: a mark reaches a task that is executing, "
-    "which then runs again. marks: all marks, most of which reach a task that is already dirty and change nothing. "
-    "causes: by function, cause and kind (invalidations, whileExecuting, whileDirty), the forty most frequent",
+    "invalidations: a clean task is marked dirty. marks: all marks; the others reach a task that is already dirty "
+    "(if it is executing, that execution is discarded and the task runs again, which the log does not show). "
+    "The counts are of marks, not of distinct tasks. causes: by function, cause and kind (invalidation, "
+    "alreadyDirty), the forty most frequent",
     "binding": tl_run["binding"],
     "bindingSource": source(tl_run),
     "appTree": tl_run["appHash"],
     "logLines": lines,
     "executions": {k: execs[v] for k, v in NAMED.items()},
     "invalidations": {k: inval[v] for k, v in NAMED.items()},
-    "marksWhileExecuting": {k: again[v] for k, v in NAMED.items()},
     "marks": {k: marks[v] for k, v in NAMED.items()},
     "chunkGroupContent": {
-        "note": "the invalidations of the chunk group content tasks by cause, and the marks that later reach "
-        "them while dirty or executing, by cause",
-        "invalidatedBy": {c: n for (fn, c, kind), n in causes.items() if fn == CONTENT and kind == "invalidations"},
+        "note": "the invalidations of the chunk group content tasks by cause, and the marks that reach them "
+        "when they are already dirty, by cause",
+        "invalidatedBy": {c: n for (fn, c, kind), n in causes.items() if fn == CONTENT and kind == "invalidation"},
         "thenMarkedBy": dict(
-            sum((collections.Counter({c: n}) for (fn, c, kind), n in causes.items() if fn == CONTENT and kind != "invalidations"), collections.Counter())
+            sum((collections.Counter({c: n}) for (fn, c, kind), n in causes.items() if fn == CONTENT and kind != "invalidation"), collections.Counter())
         ),
     },
     "causes": [

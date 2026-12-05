@@ -1319,8 +1319,8 @@ another tree than the sweep's edited one. The three scripts write under `NEW_ROU
 boot: `tools/batch-groups/dump.patch` (`TURBOPACK_DUMP_BATCH_GROUPS`, bindings `basedump` and
 `cgdump`, builds by `tools/batch-groups/dump.mjs`) writes every batch group's chunk groups and
 ordered items, and the record compares a cold build's groups with those of the warm build after
-one import, on canary and with 89: which groups are equal, and which hold the same items in
-another order. The patch applies to canary and to 89, not on top of 95, which changes the same
+one import, on canary and with 89: which groups are equal, which hold the same items in
+another order, and the item that moved farthest in each. The patch applies to canary and to 89, not on top of 95, which changes the same
 lines.
 A sweep's warm builds of one binding all start from one seed cache, so their range understates
 the spread between sweeps; the seed rounds give that spread. No doc cites these records yet, and
