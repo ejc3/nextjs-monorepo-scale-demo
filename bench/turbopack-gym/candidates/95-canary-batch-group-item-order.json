@@ -1,0 +1,6 @@
+{
+  "description": "compute_module_batches sorts the items of every batch group by ident (a batch by its first module's) before ModuleBatchGroup::new. The items were in the order the pre batches were created in, which follows the chunk group order and each module's first occurrence; one added import can move an unrelated module in it. ModuleBatchGroup::new is keyed by the ordered list, so a reordered group with the same modules and chunk groups was a new group, and every chunk group that holds it made its chunks again. Seen on canary after ten imports and with vercel/next.js#101627 after one",
+  "patch": "bench/turbopack-gym/candidates/95-canary-batch-group-item-order.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}

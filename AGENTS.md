@@ -1291,6 +1291,22 @@ functions in the warm builds after 1 and 10 imports (the task-count sweep's file
 group list of a cold build before and after one import (`TURBOPACK_PRINT_CHUNK_GROUPS=1`:
 identical on each side, one module in four more groups), and `tools/cascade/compare.py` over
 those two outputs.
+`bench/turbopack-canary-batch-order.json` (`canary-record.mjs`) and
+`bench/turbopack-canary-new-route.json` (`tools/new-route-record.py`) are one further boot of a
+dedicated 96-vCPU i8g.24xlarge, 24 CPUs, release profile. The first holds canary and
+vercel/next.js#101627 (89), each alone and with candidate 95 (the items of every batch group
+sorted by ident before `ModuleBatchGroup::new`), at 1 and 10 imports, warm and cold: a timing
+sweep, and a task-count sweep with the executions of `AppEndpoint::output`,
+`ModuleBatchGroup::new` and `make_chunks`. The second explains the warm build after one new
+route on canary, one build each: task counts of the cold, the unchanged warm and the new-route
+warm build, split into tasks that did not exist in the cache and re-executions of tasks that
+did; the invalidation causes of the chunking functions, from a build with
+`tools/task-log.patch` (`TURBO_TASKS_LOG_FNS`: every execution and invalidation of the named
+functions, with turbo-tasks-backend's `task_dirty_cause`; its printing slows the build several
+times, so the record keeps counts and order, not times); and perf profiles of the warm build
+and of a cold build of the edited tree, from a frame-pointer build of canary with the release
+profile (`base-ship-fp`). `tools/batch-groups-dump.patch` (`TURBOPACK_DUMP_BATCH_GROUPS`) writes
+every batch group's chunk groups and ordered items, which is how the moved items were found.
 A sweep's warm builds of one binding all start from one seed cache, so their range understates
 the spread between sweeps; the seed rounds give that spread. No doc cites these records yet, and
 numbers from different boots are not compared with each other.

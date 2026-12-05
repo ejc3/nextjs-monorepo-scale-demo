@@ -1,0 +1,120 @@
+diff --git a/turbopack/crates/turbo-tasks-backend/Cargo.toml b/turbopack/crates/turbo-tasks-backend/Cargo.toml
+index 58cdc43b..cfcbb8fe 100644
+--- a/turbopack/crates/turbo-tasks-backend/Cargo.toml
++++ b/turbopack/crates/turbo-tasks-backend/Cargo.toml
+@@ -13,7 +13,8 @@ bench = false
+ workspace = true
+ 
+ [features]
+-default = []
++# Diagnostic only (gym tool task-log): the cause of every invalidation is kept and printed.
++default = ["task_dirty_cause"]
+ print_cache_item_size_with_compressed = ["print_cache_item_size", "dep:lz4_flex"]
+ print_cache_item_size = []
+ no_fast_stale = []
+diff --git a/turbopack/crates/turbo-tasks-backend/src/backend/mod.rs b/turbopack/crates/turbo-tasks-backend/src/backend/mod.rs
+index 9069e649..482e9950 100644
+--- a/turbopack/crates/turbo-tasks-backend/src/backend/mod.rs
++++ b/turbopack/crates/turbo-tasks-backend/src/backend/mod.rs
+@@ -313,6 +313,49 @@ impl TestSnapshotOutcome {
+     }
+ }
+ 
++/// Diagnostic only (gym tool task-log): prints one line to stderr when a task of a function
++/// whose name contains one of the comma separated strings in `TURBO_TASKS_LOG_FNS` starts
++/// executing, and one when such a task is marked dirty, with the cause.
++pub(crate) mod gym_task_log {
++    use std::sync::LazyLock;
++
++    use turbo_tasks::macro_helpers::NativeFunction;
++
++    static FILTER: LazyLock<Vec<String>> = LazyLock::new(|| {
++        std::env::var("TURBO_TASKS_LOG_FNS")
++            .map(|v| {
++                v.split(',')
++                    .filter(|s| !s.is_empty())
++                    .map(str::to_string)
++                    .collect()
++            })
++            .unwrap_or_default()
++    });
++
++    pub fn matches(native_fn: &NativeFunction) -> bool {
++        !FILTER.is_empty() && {
++            let name = native_fn.global_name();
++            FILTER.iter().any(|f| name.contains(f.as_str()))
++        }
++    }
++
++    pub fn ms() -> u128 {
++        std::time::SystemTime::now()
++            .duration_since(std::time::UNIX_EPOCH)
++            .map_or(0, |d| d.as_millis())
++    }
++
++    pub fn exec(native_fn: &NativeFunction) {
++        if matches(native_fn) {
++            eprintln!(
++                "GYM_TASK ms={} ev=exec fn={}",
++                ms(),
++                native_fn.global_name()
++            );
++        }
++    }
++}
++
+ impl TurboTasksBackend {
+     /// Invalidates the persistent storage so that it will be deleted the next time a turbopack
+     /// instance is created with the filesystem cache enabled.
+@@ -598,6 +641,7 @@ impl TurboTasksBackend {
+     }
+ 
+     fn track_execution_by_fn(&self, native_fn: &'static NativeFunction) {
++        gym_task_log::exec(native_fn);
+         self.task_statistics
+             .map(|stats| stats.increment_execution(native_fn));
+     }
+diff --git a/turbopack/crates/turbo-tasks-backend/src/backend/operation/invalidate.rs b/turbopack/crates/turbo-tasks-backend/src/backend/operation/invalidate.rs
+index 13b54611..db045331 100644
+--- a/turbopack/crates/turbo-tasks-backend/src/backend/operation/invalidate.rs
++++ b/turbopack/crates/turbo-tasks-backend/src/backend/operation/invalidate.rs
+@@ -113,6 +113,23 @@ pub(super) fn make_task_dirty_without_scheduling(
+         );
+     }
+ 
++    // Diagnostic only (gym tool task-log).
++    #[cfg(feature = "task_dirty_cause")]
++    if let Some(task_type) = task.get_persistent_task_type()
++        && crate::backend::gym_task_log::matches(task_type.native_fn)
++    {
++        eprintln!(
++            "GYM_TASK ms={} ev=dirty stale={make_stale} was={} fn={} cause={cause}",
++            crate::backend::gym_task_log::ms(),
++            match task.get_dirty() {
++                Some(Dirtyness::Dirty { .. }) => "dirty",
++                Some(Dirtyness::SessionDependent) => "session",
++                None => "clean",
++            },
++            task_type.native_fn.global_name(),
++        );
++    }
++
+     #[cfg(feature = "trace_task_dirty")]
+     let task_name = task.get_task_name();
+     #[cfg(feature = "trace_task_dirty")]
+diff --git a/turbopack/crates/turbo-tasks/src/native_function.rs b/turbopack/crates/turbo-tasks/src/native_function.rs
+index 9d9ce076..d06deb59 100644
+--- a/turbopack/crates/turbo-tasks/src/native_function.rs
++++ b/turbopack/crates/turbo-tasks/src/native_function.rs
+@@ -238,6 +238,11 @@ fn default_fn() {
+ pub static VTABLE_DEFAULT: NativeFunction = NativeFunction::DEFAULT;
+ 
+ impl NativeFunction {
++    /// The function's global name, as task statistics print it.
++    pub fn global_name(&self) -> &'static str {
++        self.ty.global_name
++    }
++
+     #[allow(clippy::declare_interior_mutable_const)] // Interior mutability from RegistryType::id is only written during init
+     pub const DEFAULT: NativeFunction = NativeFunction {
+         arg_meta: ArgMeta::new::<()>(),

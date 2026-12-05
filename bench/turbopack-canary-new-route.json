@@ -1,0 +1,1088 @@
+{
+ "generator": "bench/turbopack-gym/tools/new-route-record.py",
+ "what": "why a warm build after one new route takes longer than a cold build: vercel/next.js v16.6.0-canary.1, next.js's release profile, 24 CPUs",
+ "next": "16.6.0-canary.1",
+ "machine": {
+  "arch": "arm64",
+  "cpuModel": "Neoverse-V2",
+  "cores": 96,
+  "numaNodes": 1,
+  "memGiB": 742,
+  "instanceType": "i8g.24xlarge",
+  "node": "v22.23.3",
+  "sharedBox": false
+ },
+ "app": "drift-monolith",
+ "cpus": "0-23",
+ "edit": "new route app/(g1)/g1s1/p192x/page.tsx, a copy of app/(g1)/g1s1/p192/page.tsx with another title",
+ "builds": {
+  "note": "one build each, task counters on",
+  "cold": {
+   "binding": "base-ship",
+   "bindingSource": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "e3b0c44298fc1c14",
+    "profile": "ship"
+   },
+   "turbopackS": 19.115,
+   "cores": 15.98,
+   "wallS": 21.344,
+   "memPeakGiB": 5.59,
+   "outputFiles": 40653,
+   "output": "d9694dd818308abc",
+   "taskExecutions": 3013187,
+   "newTasks": 3012998
+  },
+  "warmUnchanged": {
+   "binding": "base-ship",
+   "bindingSource": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "e3b0c44298fc1c14",
+    "profile": "ship"
+   },
+   "turbopackS": 2.214,
+   "cores": 3.18,
+   "wallS": 4.62,
+   "memPeakGiB": 2.67,
+   "outputFiles": 40653,
+   "output": "d9694dd818308abc",
+   "taskExecutions": 14526,
+   "newTasks": 0
+  },
+  "warmNewRoute": {
+   "binding": "base-ship",
+   "bindingSource": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "e3b0c44298fc1c14",
+    "profile": "ship"
+   },
+   "turbopackS": 27.505,
+   "cores": 13.22,
+   "wallS": 31.847,
+   "memPeakGiB": 6.36,
+   "outputFiles": 40670,
+   "output": "6cbffd171562aa52",
+   "taskExecutions": 840414,
+   "newTasks": 592859
+  }
+ },
+ "taskExecutions": {
+  "note": "NEXT_TURBOPACK_TASK_STATISTICS (GYM_TASK_STATS=1) is on, which costs time; compare these builds only with each other. cold is the cold build of the unedited tree (one route fewer). warmNew: executions of tasks that did not exist in the cache (the counter's cache misses); warmRerun: the other executions, of tasks that existed",
+  "functionsRunMoreOftenThanCold": 44,
+  "extraExecutionsInThose": 128619,
+  "warmReruns": 247555,
+  "byRerun": [
+   {
+    "function": "turbopack_core::output::OutputAssets::concatenate",
+    "cold": 52014,
+    "warm": 83583,
+    "warmNew": 47898,
+    "warmRerun": 35685
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::ChunkGroupResult::concatenate",
+    "cold": 26007,
+    "warm": 47281,
+    "warmNew": 23949,
+    "warmRerun": 23332
+   },
+   {
+    "function": "turbopack_core::chunk::chunking::make_chunks",
+    "cold": 8156,
+    "warm": 21011,
+    "warmNew": 7790,
+    "warmRerun": 13221
+   },
+   {
+    "function": "turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+    "cold": 15840,
+    "warm": 11254,
+    "warmNew": 4,
+    "warmRerun": 11250
+   },
+   {
+    "function": "<turbo_tasks_fs::disk::DiskFileSystem as dyn turbo_tasks_fs::FileSystem>::read",
+    "cold": 10812,
+    "warm": 10813,
+    "warmNew": 1,
+    "warmRerun": 10812
+   },
+   {
+    "function": "turbopack_core::output::OutputAssetsWithReferenced::all_assets",
+    "cold": 43942,
+    "warm": 38444,
+    "warmNew": 27789,
+    "warmRerun": 10655
+   },
+   {
+    "function": "turbopack_ecmascript::chunk::item::EcmascriptChunkItemContent::new",
+    "cold": 13889,
+    "warm": 9304,
+    "warmNew": 3,
+    "warmRerun": 9301
+   },
+   {
+    "function": "turbopack_core::module_graph::chunk_group_info::ChunkGroupInfo::get_chunk_groups_for_module",
+    "cold": 4921,
+    "warm": 8233,
+    "warmNew": 1,
+    "warmRerun": 8232
+   },
+   {
+    "function": "turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+    "cold": 8156,
+    "warm": 18980,
+    "warmNew": 10824,
+    "warmRerun": 8156
+   },
+   {
+    "function": "<turbopack_nodejs::chunking_context::NodeJsChunkingContext as dyn turbopack_core::chunk::chunking_context::ChunkingContext>::entry_chunk_group",
+    "cold": 2074,
+    "warm": 9849,
+    "warmNew": 2072,
+    "warmRerun": 7777
+   },
+   {
+    "function": "next_api::operation::pick_endpoint",
+    "cold": 7578,
+    "warm": 7582,
+    "warmNew": 4,
+    "warmRerun": 7578
+   },
+   {
+    "function": "turbopack_ecmascript::chunk::code_module_ids_and_paths::item_code_module_ids_and_paths",
+    "cold": 12613,
+    "warm": 8081,
+    "warmNew": 3480,
+    "warmRerun": 4601
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::ChunkGroupResult::referenced_assets",
+    "cold": 8633,
+    "warm": 12630,
+    "warmNew": 8276,
+    "warmRerun": 4354
+   },
+   {
+    "function": "<turbopack_nodejs::chunking_context::NodeJsChunkingContext as dyn turbopack_core::chunk::chunking_context::ChunkingContext>::chunk_group",
+    "cold": 4176,
+    "warm": 8031,
+    "warmNew": 3814,
+    "warmRerun": 4217
+   },
+   {
+    "function": "turbopack_core::output::OutputAssetsWithReferenced::expand_all_assets",
+    "cold": 2074,
+    "warm": 4145,
+    "warmNew": 1,
+    "warmRerun": 4144
+   },
+   {
+    "function": "<next_api::nft_json::NftJsonAsset as dyn turbopack_core::asset::Asset>::content",
+    "cold": 2074,
+    "warm": 5856,
+    "warmNew": 2072,
+    "warmRerun": 3784
+   },
+   {
+    "function": "next_api::nft_json::all_assets_from_entries_filtered",
+    "cold": 2074,
+    "warm": 5856,
+    "warmNew": 2072,
+    "warmRerun": 3784
+   },
+   {
+    "function": "<turbo_tasks_fs::disk::DiskFileSystem as dyn turbo_tasks_fs::FileSystem>::raw_read_dir",
+    "cold": 3678,
+    "warm": 3679,
+    "warmNew": 1,
+    "warmRerun": 3678
+   },
+   {
+    "function": "turbo_tasks_fs::disk::prepare_write",
+    "cold": 40623,
+    "warm": 16587,
+    "warmNew": 13142,
+    "warmRerun": 3445
+   },
+   {
+    "function": "<turbo_tasks_fs::disk::DiskFileSystem as dyn turbo_tasks_fs::FileSystem>::write",
+    "cold": 40623,
+    "warm": 16587,
+    "warmNew": 13142,
+    "warmRerun": 3445
+   },
+   {
+    "function": "turbo_tasks_fs::content::FileContent::persist",
+    "cold": 40623,
+    "warm": 16587,
+    "warmNew": 13142,
+    "warmRerun": 3445
+   },
+   {
+    "function": "next_api::module_graph::ClientReferencesGraph::get_client_references_for_endpoint",
+    "cold": 2073,
+    "warm": 2957,
+    "warmNew": 1,
+    "warmRerun": 2956
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::ChunkGroupResult::all_assets",
+    "cold": 6561,
+    "warm": 8858,
+    "warmNew": 6564,
+    "warmRerun": 2294
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::ChunkGroupResult::primary_assets",
+    "cold": 6560,
+    "warm": 8856,
+    "warmNew": 6564,
+    "warmRerun": 2292
+   },
+   {
+    "function": "next_api::module_graph::ServerActionsGraph::get_server_actions_for_endpoint",
+    "cold": 2073,
+    "warm": 2087,
+    "warmNew": 1,
+    "warmRerun": 2086
+   },
+   {
+    "function": "next_api::app::AppEndpointOutput::output_assets",
+    "cold": 2073,
+    "warm": 2086,
+    "warmNew": 1,
+    "warmRerun": 2085
+   },
+   {
+    "function": "next_api::module_graph::NextDynamicGraph::get_next_dynamic_imports_for_endpoint",
+    "cold": 2073,
+    "warm": 2085,
+    "warmNew": 1,
+    "warmRerun": 2084
+   },
+   {
+    "function": "next_api::nft::traced_modules_for_entries",
+    "cold": 2076,
+    "warm": 2075,
+    "warmNew": 1,
+    "warmRerun": 2074
+   },
+   {
+    "function": "<turbopack_nodejs::ecmascript::node::entry::chunk::EcmascriptBuildNodeEntryChunk as dyn turbopack_core::output::OutputAssetsReference>::references",
+    "cold": 2074,
+    "warm": 4145,
+    "warmNew": 2072,
+    "warmRerun": 2073
+   },
+   {
+    "function": "turbopack_nodejs::ecmascript::node::entry::chunk::EcmascriptBuildNodeEntryChunk::code",
+    "cold": 2074,
+    "warm": 4145,
+    "warmNew": 2072,
+    "warmRerun": 2073
+   }
+  ],
+  "byNew": [
+   {
+    "function": "turbopack_core::output::OutputAssets::concatenate",
+    "cold": 52014,
+    "warm": 83583,
+    "warmNew": 47898,
+    "warmRerun": 35685
+   },
+   {
+    "function": "turbopack_core::output::OutputAssetsWithReferenced::all_assets",
+    "cold": 43942,
+    "warm": 38444,
+    "warmNew": 27789,
+    "warmRerun": 10655
+   },
+   {
+    "function": "turbopack_core::output::OutputAssetsReferences::concatenate",
+    "cold": 26007,
+    "warm": 23949,
+    "warmNew": 23949,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::ChunkGroupResult::concatenate",
+    "cold": 26007,
+    "warm": 47281,
+    "warmNew": 23949,
+    "warmRerun": 23332
+   },
+   {
+    "function": "turbopack_core::chunk::available_chunk_groups::AvailableChunkGroups::with_chunk_group",
+    "cold": 14630,
+    "warm": 20296,
+    "warmNew": 20296,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbopack_core::asset::AssetContent::file",
+    "cold": 47483,
+    "warm": 17553,
+    "warmNew": 17553,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbopack_core::asset::AssetContent::hash",
+    "cold": 29282,
+    "warm": 14382,
+    "warmNew": 14382,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbo_tasks_fs::content::FileContent::hash",
+    "cold": 29258,
+    "warm": 16104,
+    "warmNew": 14382,
+    "warmRerun": 1722
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::ChunkGroupResult::output_assets_with_referenced",
+    "cold": 13678,
+    "warm": 13693,
+    "warmNew": 13684,
+    "warmRerun": 9
+   },
+   {
+    "function": "turbopack_core::output::OutputAssetsWithReferenced::primary_assets",
+    "cold": 13398,
+    "warm": 13406,
+    "warmNew": 13406,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbopack_core::asset::AssetContent::write",
+    "cold": 40621,
+    "warm": 13142,
+    "warmNew": 13142,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbo_tasks_fs::disk::prepare_write",
+    "cold": 40623,
+    "warm": 16587,
+    "warmNew": 13142,
+    "warmRerun": 3445
+   },
+   {
+    "function": "<turbo_tasks_fs::disk::DiskFileSystem as dyn turbo_tasks_fs::FileSystem>::write",
+    "cold": 40623,
+    "warm": 16587,
+    "warmNew": 13142,
+    "warmRerun": 3445
+   },
+   {
+    "function": "turbo_tasks_fs::content::FileContent::persist",
+    "cold": 40623,
+    "warm": 16587,
+    "warmNew": 13142,
+    "warmRerun": 3445
+   },
+   {
+    "function": "<turbopack_ecmascript::chunk::chunk_type::EcmascriptChunkType as dyn turbopack_core::chunk::ChunkType>::chunk",
+    "cold": 12405,
+    "warm": 12829,
+    "warmNew": 12829,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbopack_ecmascript::chunk::EcmascriptChunk::new",
+    "cold": 12405,
+    "warm": 12829,
+    "warmNew": 12829,
+    "warmRerun": 0
+   },
+   {
+    "function": "next_core::emit::emit",
+    "cold": 38482,
+    "warm": 12050,
+    "warmNew": 12050,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+    "cold": 8156,
+    "warm": 18980,
+    "warmNew": 10824,
+    "warmRerun": 8156
+   },
+   {
+    "function": "<dyn turbopack_core::output::OutputAssetsReference>::references",
+    "cold": 19212,
+    "warm": 9264,
+    "warmNew": 9264,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::ChunkGroupResult::referenced_assets",
+    "cold": 8633,
+    "warm": 12630,
+    "warmNew": 8276,
+    "warmRerun": 4354
+   },
+   {
+    "function": "turbopack_core::chunk::chunking::make_chunks",
+    "cold": 8156,
+    "warm": 21011,
+    "warmNew": 7790,
+    "warmRerun": 13221
+   },
+   {
+    "function": "<turbopack_core::source_map::source_map_asset::SourceMapAsset as dyn turbopack_core::asset::Asset>::content",
+    "cold": 12345,
+    "warm": 7190,
+    "warmNew": 7190,
+    "warmRerun": 0
+   },
+   {
+    "function": "<turbopack_core::source_map::source_map_asset::SourceMapAsset as dyn turbopack_core::output::OutputAsset>::path",
+    "cold": 12345,
+    "warm": 7190,
+    "warmNew": 7190,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbopack_core::code_builder::Code::debug_id",
+    "cold": 12345,
+    "warm": 8901,
+    "warmNew": 7190,
+    "warmRerun": 1711
+   },
+   {
+    "function": "<turbopack_core::code_builder::Code as dyn turbopack_core::source_map::GenerateSourceMap>::generate_source_map",
+    "cold": 12345,
+    "warm": 9000,
+    "warmNew": 7190,
+    "warmRerun": 1810
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::ChunkGroupResult::all_assets",
+    "cold": 6561,
+    "warm": 8858,
+    "warmNew": 6564,
+    "warmRerun": 2294
+   },
+   {
+    "function": "turbopack_core::output::OutputAssetsWithReferenced::referenced_assets",
+    "cold": 6560,
+    "warm": 6564,
+    "warmNew": 6564,
+    "warmRerun": 0
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::ChunkGroupResult::primary_assets",
+    "cold": 6560,
+    "warm": 8856,
+    "warmNew": 6564,
+    "warmRerun": 2292
+   },
+   {
+    "function": "<turbopack_ecmascript::chunk::EcmascriptChunk as dyn turbopack_core::output::OutputAssetsReference>::references",
+    "cold": 12405,
+    "warm": 6210,
+    "warmNew": 6210,
+    "warmRerun": 0
+   },
+   {
+    "function": "<turbopack_ecmascript::chunk::EcmascriptChunk as dyn turbopack_core::chunk::Chunk>::ident",
+    "cold": 12405,
+    "warm": 6210,
+    "warmNew": 6210,
+    "warmRerun": 0
+   }
+  ],
+  "chunkLevel": {
+   "moduleBatchGroupNew": {
+    "cold": 3539,
+    "warm": 3531,
+    "warmNew": 3531,
+    "warmRerun": 0
+   },
+   "moduleBatchNew": {
+    "cold": 4128,
+    "warm": 4119,
+    "warmNew": 4119,
+    "warmRerun": 0
+   },
+   "chunkGroupsForModule": {
+    "cold": 4921,
+    "warm": 8233,
+    "warmNew": 1,
+    "warmRerun": 8232
+   },
+   "chunkGroupContent": {
+    "cold": 8156,
+    "warm": 18980,
+    "warmNew": 10824,
+    "warmRerun": 8156
+   },
+   "makeChunks": {
+    "cold": 8156,
+    "warm": 21011,
+    "warmNew": 7790,
+    "warmRerun": 13221
+   },
+   "ecmascriptChunkNew": {
+    "cold": 12405,
+    "warm": 12829,
+    "warmNew": 12829,
+    "warmRerun": 0
+   },
+   "appClientReferencesChunks": {
+    "cold": 2073,
+    "warm": 1713,
+    "warmNew": 1,
+    "warmRerun": 1712
+   },
+   "buildManifest": {
+    "cold": 2073,
+    "warm": 1712,
+    "warmNew": 1,
+    "warmRerun": 1711
+   },
+   "appEndpointOutput": {
+    "cold": 2073,
+    "warm": 2073,
+    "warmNew": 1,
+    "warmRerun": 2072
+   }
+  }
+ },
+ "invalidations": {
+  "note": "one warm build after the edit with tools/task-log.patch, which prints every execution and invalidation of the named functions with the invalidation's cause (turbo-tasks-backend's task_dirty_cause). The printing slows the build several times: the counts and the order are the result, not the times",
+  "binding": "basetl-ship",
+  "bindingSource": {
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "459c9617332285c0",
+   "profile": "ship"
+  },
+  "executions": {
+   "appEndpointOutput": 2073,
+   "chunkGroupContent": 18983,
+   "makeChunks": 21164,
+   "appClientReferencesChunks": 1713
+  },
+  "invalidations": {
+   "appEndpointOutput": 11099,
+   "chunkGroupContent": 40734,
+   "makeChunks": 26407,
+   "appClientReferencesChunks": 2380417
+  },
+  "chunkGroupContentInvalidatedByItsIndex": 8133,
+  "causes": [
+   {
+    "function": "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ChunkGroupSummaries cell changed",
+    "count": 2361996,
+    "firstAtMs": 3120
+   },
+   {
+    "function": "next_api::operation::entrypoints_without_collectibles_operation_turbo_tasks_function_inline::{{closure}}::inner_entrypoints_without_collectibles_operation",
+    "cause": "Effect collectible changed",
+    "count": 26267,
+    "firstAtMs": 63711
+   },
+   {
+    "function": "turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ModuleToChunkGroups cell changed (keyed)",
+    "count": 16312,
+    "firstAtMs": 2368
+   },
+   {
+    "function": "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+    "cause": "ChunkGroupInfo::get_chunk_groups_for_module output changed",
+    "count": 10266,
+    "firstAtMs": 3264
+   },
+   {
+    "function": "next_api::app::AppEndpoint::output",
+    "cause": "turbopack_core::output::OutputAssets cell changed",
+    "count": 9386,
+    "firstAtMs": 52516
+   },
+   {
+    "function": "turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+    "cause": "turbopack_core::module_graph::module_batches::ModuleBatchesGraph cell changed",
+    "count": 8156,
+    "firstAtMs": 30746
+   },
+   {
+    "function": "turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ChunkGroupKeyToIndex cell changed (keyed)",
+    "count": 8133,
+    "firstAtMs": 5422
+   },
+   {
+    "function": "turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ChunkGroupsByIndex cell changed (keyed)",
+    "count": 8133,
+    "firstAtMs": 11490
+   },
+   {
+    "function": "turbopack_core::chunk::chunking::make_chunks",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ChunkingHeuristicsInfo cell changed",
+    "count": 8065,
+    "firstAtMs": 9871
+   },
+   {
+    "function": "turbopack_core::chunk::chunking::make_chunks",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ModuleToChunkGroups cell changed (keyed)",
+    "count": 8049,
+    "firstAtMs": 2199
+   },
+   {
+    "function": "<turbopack_nodejs::chunking_context::NodeJsChunkingContext as dyn turbopack_core::chunk::chunking_context::ChunkingContext>::entry_chunk_group",
+    "cause": "turbopack_core::output::OutputAssets cell changed",
+    "count": 5487,
+    "firstAtMs": 52507
+   },
+   {
+    "function": "turbopack_core::chunk::chunking::make_chunks",
+    "cause": "turbopack_core::chunk::chunk_item_batch::ChunkItemOrBatchWithAsyncModuleInfos cell changed",
+    "count": 5306,
+    "firstAtMs": 34162
+   },
+   {
+    "function": "turbopack_core::chunk::chunking::make_chunks",
+    "cause": "turbopack_core::chunk::chunk_item_batch::ChunkItemBatchGroups cell changed",
+    "count": 4987,
+    "firstAtMs": 34163
+   },
+   {
+    "function": "turbopack_core::module_graph::chunk_group_info::ChunkGroupInfo::get_chunk_groups_for_module",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ModuleToChunkGroups cell changed (keyed)",
+    "count": 4921,
+    "firstAtMs": 2249
+   },
+   {
+    "function": "turbopack_core::module_graph::chunk_group_info::ChunkGroupInfo::get_chunk_groups_for_module",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ChunkGroupsByIndex cell changed (keyed)",
+    "count": 4921,
+    "firstAtMs": 11491
+   },
+   {
+    "function": "next_api::module_graph::ClientReferencesGraph::get_client_references_for_endpoint",
+    "cause": "turbopack_core::module_graph::ModuleGraphLayer cell changed",
+    "count": 4148,
+    "firstAtMs": 1552
+   },
+   {
+    "function": "next_api::module_graph::NextDynamicGraph::get_next_dynamic_imports_for_endpoint",
+    "cause": "turbopack_core::module_graph::ModuleGraphLayer cell changed",
+    "count": 4148,
+    "firstAtMs": 1552
+   },
+   {
+    "function": "next_api::module_graph::ServerActionsGraph::get_server_actions_for_endpoint",
+    "cause": "turbopack_core::module_graph::ModuleGraphLayer cell changed",
+    "count": 4148,
+    "firstAtMs": 1552
+   },
+   {
+    "function": "<turbopack_nodejs::chunking_context::NodeJsChunkingContext as dyn turbopack_core::chunk::chunking_context::ChunkingContext>::entry_chunk_group",
+    "cause": "turbopack_core::chunk::Chunks cell changed",
+    "count": 4146,
+    "firstAtMs": 34106
+   },
+   {
+    "function": "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+    "cause": "<BrowserChunkingContext as ChunkingContext>::chunk_group output changed",
+    "count": 4064,
+    "firstAtMs": 30592
+   },
+   {
+    "function": "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+    "cause": "<NodeJsChunkingContext as ChunkingContext>::chunk_group output changed",
+    "count": 4064,
+    "firstAtMs": 30592
+   },
+   {
+    "function": "<next_api::nft_json::NftJsonAsset as dyn turbopack_core::asset::Asset>::content",
+    "cause": "turbopack_core::output::OutputAssets cell changed",
+    "count": 3784,
+    "firstAtMs": 55902
+   },
+   {
+    "function": "next_api::operation::entrypoints_without_collectibles_operation_turbo_tasks_function_inline::{{closure}}::inner_entrypoints_without_collectibles_operation",
+    "cause": "turbo_tasks_fs::disk::WriteEffect cell changed",
+    "count": 3445,
+    "firstAtMs": 58510
+   },
+   {
+    "function": "next_napi_bindings::next_api::project::output_assets_operation",
+    "cause": "turbopack_core::output::OutputAssets cell changed",
+    "count": 2079,
+    "firstAtMs": 55501
+   },
+   {
+    "function": "next_api::module_graph::ClientReferencesGraph::get_client_references_for_endpoint",
+    "cause": "next_api::client_references::ClientReferenceData cell changed",
+    "count": 2074,
+    "firstAtMs": 2719
+   },
+   {
+    "function": "<turbopack_nodejs::chunking_context::NodeJsChunkingContext as dyn turbopack_core::chunk::chunking_context::ChunkingContext>::entry_chunk_group",
+    "cause": "turbopack_core::chunk::ChunkGroupContentInner cell changed",
+    "count": 2073,
+    "firstAtMs": 36128
+   },
+   {
+    "function": "<turbopack_nodejs::chunking_context::NodeJsChunkingContext as dyn turbopack_core::chunk::chunking_context::ChunkingContext>::entry_chunk_group",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ChunkGroupKeyToIndex cell changed (keyed)",
+    "count": 2064,
+    "firstAtMs": 5429
+   },
+   {
+    "function": "<turbopack_nodejs::chunking_context::NodeJsChunkingContext as dyn turbopack_core::chunk::chunking_context::ChunkingContext>::entry_chunk_group",
+    "cause": "turbopack_core::module_graph::chunk_group_info::ChunkGroupsByIndex cell changed (keyed)",
+    "count": 2064,
+    "firstAtMs": 11493
+   },
+   {
+    "function": "turbopack_core::chunk::chunking_context::entry_chunk_group_asset",
+    "cause": "turbopack_core::chunk::chunking_context::EntryChunkGroupResult cell changed",
+    "count": 2064,
+    "firstAtMs": 36136
+   },
+   {
+    "function": "<next_api::nft_json::NftJsonAsset as dyn turbopack_core::asset::Asset>::content",
+    "cause": "turbo_rcstr::RcStr cell changed",
+    "count": 1722,
+    "firstAtMs": 58465
+   },
+   {
+    "function": "next_api::app::AppEndpoint::output",
+    "cause": "next_core::next_app::app_client_references_chunks::ClientReferencesChunks cell changed",
+    "count": 1712,
+    "firstAtMs": 42786
+   },
+   {
+    "function": "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+    "cause": "next_core::next_client_reference::visit_client_reference::ClientReferenceGraphResult cell changed",
+    "count": 26,
+    "firstAtMs": 2420
+   },
+   {
+    "function": "turbopack_core::module_graph::ModuleGraph::from_graphs_inner",
+    "cause": "turbopack_core::module_graph::SingleModuleGraph cell changed",
+    "count": 8,
+    "firstAtMs": 304
+   },
+   {
+    "function": "turbopack_core::module_graph::ModuleGraphLayer::new",
+    "cause": "turbopack_core::module_graph::SingleModuleGraph cell changed",
+    "count": 7,
+    "firstAtMs": 304
+   },
+   {
+    "function": "turbopack_core::module_graph::ModuleGraph::from_graphs",
+    "cause": "turbopack_core::module_graph::ModuleGraph cell changed",
+    "count": 7,
+    "firstAtMs": 1531
+   },
+   {
+    "function": "turbopack_core::module_graph::ModuleGraph::iter_graphs",
+    "cause": "turbopack_core::module_graph::ModuleGraph cell changed",
+    "count": 4,
+    "firstAtMs": 1531
+   },
+   {
+    "function": "turbopack_core::module_graph::ModuleGraphLayer::new",
+    "cause": "turbopack_core::module_graph::binding_usage_info::UnusedReferenceEdges cell changed (keyed)",
+    "count": 3,
+    "firstAtMs": 1603
+   },
+   {
+    "function": "turbopack_core::module_graph::async_module_info::compute_async_module_info_single",
+    "cause": "turbopack_core::module_graph::ModuleGraphLayer cell changed",
+    "count": 3,
+    "firstAtMs": 1618
+   },
+   {
+    "function": "next_core::app_structure::directory_tree_to_entrypoints_internal",
+    "cause": "next_core::app_structure::Entrypoints cell changed",
+    "count": 2,
+    "firstAtMs": 2
+   },
+   {
+    "function": "next_api::operation::EntrypointsOperation::new",
+    "cause": "next_api::entrypoints::Entrypoints cell changed",
+    "count": 2,
+    "firstAtMs": 96
+   }
+  ]
+ },
+ "profile": {
+  "note": "perf cpu-clock at 999 Hz with frame-pointer call chains over the build's CPUs, one build each, of a build of canary with the release profile and -Cforce-frame-pointers=yes (base-ship-fp); attribution by scripts/turbopack-gym/perf-attrib.py inside the run-turbopack window. warm: the warm build after the edit; cold: a cold build of the edited tree. groups: samples whose call chain holds a frame of the named analysis (perf-attrib.py's patterns; a sample can be in more than one group). byTaskFunction: the innermost task function frame",
+  "warm": {
+   "binding": "base-ship-fp",
+   "bindingSource": {
+    "diffSha256": "e3b0c44298fc1c14"
+   },
+   "turbopackS": 23.292,
+   "cores": 13.97,
+   "cpuS": 317.41,
+   "serialS": 3.5,
+   "output": "4269f960cacc6fd2"
+  },
+  "cold": {
+   "binding": "base-ship-fp",
+   "bindingSource": {
+    "diffSha256": "e3b0c44298fc1c14"
+   },
+   "turbopackS": 17.972,
+   "cores": 16.44,
+   "cpuS": 288.6,
+   "serialS": 1.85,
+   "output": "4269f960cacc6fd2"
+  },
+  "groups": [
+   {
+    "name": "module graph construction",
+    "warmCpuS": 1.04,
+    "coldCpuS": 1.89
+   },
+   {
+    "name": "binding usage",
+    "warmCpuS": 1.5,
+    "coldCpuS": 0.56
+   },
+   {
+    "name": "chunk group info",
+    "warmCpuS": 137.67,
+    "coldCpuS": 100.51
+   },
+   {
+    "name": "merged modules",
+    "warmCpuS": 6.07,
+    "coldCpuS": 4.81
+   },
+   {
+    "name": "module batches",
+    "warmCpuS": 2.94,
+    "coldCpuS": 1.2
+   },
+   {
+    "name": "async module info",
+    "warmCpuS": 34.64,
+    "coldCpuS": 13.1
+   },
+   {
+    "name": "module ids",
+    "warmCpuS": 0.05,
+    "coldCpuS": 0.05
+   },
+   {
+    "name": "client reference manifests",
+    "warmCpuS": 57.35,
+    "coldCpuS": 35.27
+   },
+   {
+    "name": "whole-app graph traversals (any)",
+    "warmCpuS": 8.78,
+    "coldCpuS": 7.43
+   },
+   {
+    "name": "persistent cache restore",
+    "warmCpuS": 18.87,
+    "coldCpuS": 3.77
+   },
+   {
+    "name": "aggregation updates",
+    "warmCpuS": 47.25,
+    "coldCpuS": 33.63
+   },
+   {
+    "name": "chunking (make chunks)",
+    "warmCpuS": 41.79,
+    "coldCpuS": 14.9
+   },
+   {
+    "name": "code generation",
+    "warmCpuS": 5.43,
+    "coldCpuS": 15.28
+   },
+   {
+    "name": "minify",
+    "warmCpuS": 4.48,
+    "coldCpuS": 7.09
+   },
+   {
+    "name": "parse / analyze",
+    "warmCpuS": 0.56,
+    "coldCpuS": 11.87
+   },
+   {
+    "name": "resolve",
+    "warmCpuS": 0.18,
+    "coldCpuS": 29.35
+   },
+   {
+    "name": "source maps",
+    "warmCpuS": 2.4,
+    "coldCpuS": 4.3
+   },
+   {
+    "name": "hashing",
+    "warmCpuS": 0.59,
+    "coldCpuS": 0.63
+   }
+  ],
+  "byTaskFunction": [
+   {
+    "function": "next_core::next_manifests::client_reference_manifest::build_manifest",
+    "warmCpuS": 51.17,
+    "coldCpuS": 28.46
+   },
+   {
+    "function": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+    "warmCpuS": 13.56,
+    "coldCpuS": 2.31
+   },
+   {
+    "function": "<turbopack_ecmascript::parse::parse",
+    "warmCpuS": 0,
+    "coldCpuS": 9.96
+   },
+   {
+    "function": "<turbopack_ecmascript::references::analyze_ecmascript_module",
+    "warmCpuS": 0,
+    "coldCpuS": 8.8
+   },
+   {
+    "function": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+    "warmCpuS": 8.51,
+    "coldCpuS": 0.86
+   },
+   {
+    "function": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+    "warmCpuS": 5.17,
+    "coldCpuS": 0
+   },
+   {
+    "function": "<tracing::instrument::Instrumented<<turbopack_browser::chunking_context::BrowserChunkingContext as turbopack_browser::chunking_context::BrowserChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+    "warmCpuS": 4.56,
+    "coldCpuS": 0
+   },
+   {
+    "function": "<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+    "warmCpuS": 0,
+    "coldCpuS": 4.33
+   },
+   {
+    "function": "(none)",
+    "warmCpuS": 48.74,
+    "coldCpuS": 44.69
+   },
+   {
+    "function": "<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+    "warmCpuS": 3.98,
+    "coldCpuS": 1.16
+   },
+   {
+    "function": "<<turbopack_ecmascript::EcmascriptModuleContent>::new",
+    "warmCpuS": 0,
+    "coldCpuS": 2.81
+   },
+   {
+    "function": "<<turbopack_ecmascript::references::esm::base::EsmAssetReference as turbopack_ecmascript::references::esm::base::EsmAssetReference_ModuleReference_resolve_reference_inline>::resolve_reference",
+    "warmCpuS": 0,
+    "coldCpuS": 2.8
+   },
+   {
+    "function": "<next_api::nft_json::all_assets_from_entries_filtered",
+    "warmCpuS": 3.8,
+    "coldCpuS": 1.11
+   },
+   {
+    "function": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+    "warmCpuS": 4.6,
+    "coldCpuS": 7.28
+   },
+   {
+    "function": "<<turbopack_core::module_graph::chunk_group_info::ChunkGroupInfo>::get_chunk_groups_for_module",
+    "warmCpuS": 2.66,
+    "coldCpuS": 0
+   },
+   {
+    "function": "<tracing::instrument::Instrumented<next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+    "warmCpuS": 120.64,
+    "coldCpuS": 118.08
+   },
+   {
+    "function": "<turbopack_core::chunk::chunking::make_chunks",
+    "warmCpuS": 2.22,
+    "coldCpuS": 0
+   },
+   {
+    "function": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+    "warmCpuS": 3.1,
+    "coldCpuS": 0.95
+   },
+   {
+    "function": "<tracing::instrument::Instrumented<<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+    "warmCpuS": 0,
+    "coldCpuS": 2.03
+   },
+   {
+    "function": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+    "warmCpuS": 1.94,
+    "coldCpuS": 0
+   },
+   {
+    "function": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_process_inline>::process",
+    "warmCpuS": 0,
+    "coldCpuS": 1.93
+   },
+   {
+    "function": "<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+    "warmCpuS": 1.58,
+    "coldCpuS": 0
+   },
+   {
+    "function": "<turbopack_core::resolve::resolve_internal",
+    "warmCpuS": 0,
+    "coldCpuS": 1.43
+   },
+   {
+    "function": "<<turbopack_core::chunk::chunking_context::ChunkGroupResult>::concatenate",
+    "warmCpuS": 1.42,
+    "coldCpuS": 0
+   },
+   {
+    "function": "turbopack_core::reference::primary_chunkable_referenced_modules",
+    "warmCpuS": 0,
+    "coldCpuS": 1.27
+   },
+   {
+    "function": "<turbopack_core::resolve::resolve",
+    "warmCpuS": 0,
+    "coldCpuS": 1.19
+   },
+   {
+    "function": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_resolve_asset_inline>::resolve_asset",
+    "warmCpuS": 0,
+    "coldCpuS": 1.17
+   },
+   {
+    "function": "<tracing::instrument::Instrumented<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+    "warmCpuS": 1.14,
+    "coldCpuS": 0
+   },
+   {
+    "function": "turbopack_core::chunk::chunk_item_batch::batch_info::<turbopack_core::chunk::chunk_item_batch::ChunkItemBatchGroup, turbopack_core::chunk::chunk_item_batch::ChunkItemOrBatchWithAsyncModuleInfo, turbo_tasks::vc::resolved::ResolvedVc<turbopack_core::chunk::chunking::ChunkItemsWithInfo>, turbo_tasks::read_ref::ReadRef<turbopack_core::chunk::chunking::BatchChunkItemsWithInfo>, turbo_tasks::vc::read::ReadVcFuture<turbopack_core::chunk::chunking::BatchChunkItemsWithInfo>, turbo_tasks::vc::ToResolvedVcFuture<turbopack_core::chunk::chunking::ChunkItemsWithInfo>, turbopack_core::chunk::chunking::make_chunks",
+    "warmCpuS": 1.07,
+    "coldCpuS": 0
+   },
+   {
+    "function": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+    "warmCpuS": 2.76,
+    "coldCpuS": 1.69
+   }
+  ]
+ }
+}
