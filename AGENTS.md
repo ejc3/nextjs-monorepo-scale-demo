@@ -1285,6 +1285,12 @@ the restored cache read once before the build (`--preread`), with `.next` replac
 copy of itself before each step (`--fresh-inodes`) and with the chain's pages in reverse order
 (`--chain-reverse`); the monolith's three edits as restored and with the pre-read; and #101627
 against canary in the release profile on those three edits.
+`bench/turbopack-canary-101627-one-import.json` is assembled by hand from that boot's logs and
+holds no timings: for canary and #101627 in the release profile, the executions of twelve task
+functions in the warm builds after 1 and 10 imports (the task-count sweep's files), the chunk
+group list of a cold build before and after one import (`TURBOPACK_PRINT_CHUNK_GROUPS=1`:
+identical on each side, one module in four more groups), and `tools/cascade/compare.py` over
+those two outputs.
 A sweep's warm builds of one binding all start from one seed cache, so their range understates
 the spread between sweeps; the seed rounds give that spread. No doc cites these records yet, and
 numbers from different boots are not compared with each other.
