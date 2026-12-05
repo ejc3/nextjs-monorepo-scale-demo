@@ -909,6 +909,94 @@ rmSync(scratch, { recursive: true, force: true });
   );
 }
 
+// --- fixture-record.mjs --------------------------------------------------------------
+// On a synthetic log of two bindings: the record publishes a complete sweep, and refuses a
+// binding with fewer builds of a state than another, a (state, binding, rep) built twice (a
+// retried sweep appended under the same tag), and a cell where only some builds have task counters.
+{
+  const root = mkdtempSync(join(tmpdir(), "gym-selftest-fixture-record-"));
+  const map = JSON.parse(
+    readFileSync(
+      new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  let lastErr = "";
+  const attempt = (mutate = () => {}) => {
+    rmSync(root, { recursive: true, force: true });
+    mkdirSync(join(root, "logs"), { recursive: true });
+    writeFileSync(join(root, "logs", "monolith.json"), JSON.stringify({ routes: 3 }));
+    const lines = [];
+    for (const binding of ["base", "proposed"])
+      for (const rep of [0, 1, 2])
+        lines.push({
+          tag: "t",
+          app: "drift-t",
+          cpus: "0-1",
+          state: "warm",
+          binding,
+          rep,
+          id: `${binding}${rep}`,
+          wall: 5,
+          turbopack: { s: 4 + rep, at: 1, cores: 2 },
+          memPeakGiB: 1,
+          output: { files: 1, sha: "out", buildIdPinned: true },
+          machine: { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" },
+          bindingSource: { head: map.head, diffSha256: map.bindings[binding].diffSha256 },
+        });
+    const counted = [];
+    mutate(lines, counted);
+    for (const id of counted) {
+      mkdirSync(join(root, "runs", id), { recursive: true });
+      writeFileSync(
+        join(root, "runs", id, "task-stats.json"),
+        JSON.stringify({ f: { executions: 1 } }),
+      );
+    }
+    writeFileSync(join(root, "log.jsonl"), lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
+    const r = spawnSync(
+      "node",
+      [
+        new URL("../../bench/turbopack-gym/tools/fixture/fixture-record.mjs", import.meta.url)
+          .pathname,
+        join(root, "log.jsonl"),
+        join(root, "logs"),
+        join(root, "out.json"),
+        "monolith=t",
+      ],
+      { env: { ...process.env, GYM_ROOT: root }, stdio: ["ignore", "ignore", "pipe"] },
+    );
+    if (process.env.GYM_SELFTEST_VERBOSE) process.stderr.write(r.stderr);
+    lastErr = String(r.stderr);
+    return r.status;
+  };
+  const out = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).monolith.cells;
+  check(
+    attempt() === 0 && out().length === 2 && out()[0].reps === 3,
+    "fixture record publishes a complete sweep",
+  );
+  check(
+    attempt((lines) => lines.splice(4, 2)) !== 0 && /builds of/.test(lastErr),
+    "fixture record refuses a binding with fewer builds of a state than another",
+  );
+  check(
+    attempt((lines) => lines.push({ ...lines[0], id: "again" })) !== 0 &&
+      /built more than once/.test(lastErr),
+    "fixture record refuses a build that a retried sweep repeated",
+  );
+  check(
+    attempt((_, counted) =>
+      counted.push("base0", "base1", "base2", "proposed0", "proposed1", "proposed2"),
+    ) === 0 && out()[0].executionsTotalRuns.length === 3,
+    "fixture record reads task counters when every build has them",
+  );
+  check(
+    attempt((_, counted) => counted.push("base0")) !== 0 && /task counters/.test(lastErr),
+    "fixture record refuses a sweep where only some builds have task counters",
+  );
+  rmSync(root, { recursive: true, force: true });
+}
+
 // --- page-data workers -------------------------------------------------------------
 // "match" sizes Next's page-data pool to the build's CPUs through CIRCLE_NODE_TOTAL; the
 // default leaves Next's own (every CPU of the machine) and an unknown mode is refused.
@@ -1548,6 +1636,19 @@ function reportWith(keys, extra = {}, args = []) {
       src.search(/mode: "attempt",\s+machine: machine\(\)/) <
         src.indexOf("const restored = restoreJournal"),
     "drift chooses the sweep to resume under the app lock, and repairs the shared logs under their own lock",
+  );
+  // the fixture bench shares an app's journal, snapshots and .next between runs: it restores the journal,
+  // and does everything after, under that app's lock, which is the one drift.mjs takes
+  const fsrc = readFileSync(
+    new URL("../../bench/turbopack-gym/tools/fixture/fixture-bench.mjs", import.meta.url),
+    "utf8",
+  );
+  const fLock = fsrc.indexOf("await withLock(`drift-${a.app}`");
+  check(
+    fLock > 0 &&
+      fsrc.indexOf("withCpus(cpus") > fLock &&
+      fsrc.indexOf("  restoreJournal();") > fLock,
+    "the fixture bench restores and edits an app under the app's lock",
   );
 }
 

@@ -46,6 +46,7 @@ import {
   parseArgs,
   sh,
   withCpus,
+  withLock,
 } from "../../../../scripts/turbopack-gym/lib.mjs";
 import { EDITS, chainEdits } from "./edits.mjs";
 
@@ -135,7 +136,9 @@ function applyEdit(name) {
 }
 
 mkdirSync(RESULTS, { recursive: true });
-await withCpus(cpus, async () => {
+// one run per app at a time: the journal, the snapshots and .next are the app's, not the run's
+await withLock(`drift-${a.app}`, () => withCpus(cpus, run));
+async function run() {
   restoreJournal();
   rmSync(dist, { recursive: true, force: true });
   const pristine = appTreeHash(app);
@@ -252,4 +255,4 @@ await withCpus(cpus, async () => {
     for (const d of readdirSync(OUT))
       rmSync(join(OUT, d, "cache"), { recursive: true, force: true });
   console.error(`[fixture] ${a.app} done`);
-});
+}

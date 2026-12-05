@@ -5,7 +5,8 @@
 // monolith=edits). A sweep of large-app-router gets the fixture's source and shape, any other the monolith's.
 // Builds with task counters (GYM_TASK_STATS=1) get their execution counts, read from the run directories.
 // Refuses builds of more than one machine boot, a binding whose source is not the one canary-bindings.json lists,
-// and a state whose builds are fewer than its reps. Output mismatches are counted, not hidden.
+// a (state, binding, rep) built more than once, bindings with different reps of one state, and a sweep where
+// only some builds have task counters. Output mismatches are counted, not hidden.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RUNS } from "../../../../scripts/turbopack-gym/lib.mjs";
@@ -53,10 +54,11 @@ for (const l of lines) {
     );
   bindings[l.binding] = { patches: e.patches, head: src.head, diffSha256: src.diffSha256 };
 }
-// per build, how often each counted function started executing; absent unless every build of the cell has counters
+// per build, how often each counted function started executing; a sweep has counters for every build or for none
+const hasCounters = (l) => existsSync(join(RUNS, l.id, "task-stats.json"));
 function taskCounts(ls) {
   const fs = ls.map((l) => join(RUNS, l.id, "task-stats.json"));
-  if (!fs.every((f) => existsSync(f))) return {};
+  if (!ls.some(hasCounters)) return {};
   const sts = fs.map((f) => JSON.parse(readFileSync(f, "utf8")));
   return {
     executionsTotalRuns: sts.map((st) => Object.values(st).reduce((x, v) => x + v.executions, 0)),
@@ -75,6 +77,24 @@ for (const tag of [...new Set(lines.map((l) => l.tag))]) {
   for (const l of mine) {
     const k = `${l.state}\t${l.binding}`;
     groups.set(k, [...(groups.get(k) || []), l]);
+  }
+  // a sweep interrupted and run again under its tag appends to the log: refuse a build taken twice, bindings
+  // with different builds of one state, and counters for only some builds
+  const counted = mine.filter(hasCounters).length;
+  if (counted && counted !== mine.length)
+    throw new Error(`sweep ${tag}: ${counted} of ${mine.length} builds have task counters`);
+  const repsOf = new Map();
+  for (const [k, ls] of groups) {
+    const [state, binding] = k.split("\t");
+    const reps = ls.map((l) => l.rep).sort((x, y) => x - y);
+    if (new Set(reps).size !== reps.length)
+      throw new Error(`sweep ${tag}: ${state} ${binding} has a rep built more than once (${reps})`);
+    const other = repsOf.get(state);
+    if (other && other.reps.join() !== reps.join())
+      throw new Error(
+        `sweep ${tag}: builds of ${state} differ, ${other.binding} reps ${other.reps} and ${binding} reps ${reps}`,
+      );
+    repsOf.set(state, { binding, reps });
   }
   const cells = [...groups].map(([k, ls]) => {
     const [state, binding] = k.split("\t");
