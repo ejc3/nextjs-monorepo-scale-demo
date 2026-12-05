@@ -1,4 +1,4 @@
-// Diagnostic, not a measurement: the batch groups (TURBOPACK_DUMP_BATCH_GROUPS, tools/batch-groups-dump.patch) of
+// Diagnostic, not a measurement: the batch groups (TURBOPACK_DUMP_BATCH_GROUPS, dump.patch) of
 // a seed build and of the warm build after one util import, for canary and for #101627, with task counts of
 // the warm build. The dumps go to BATCH_GROUPS_OUT.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from "node:fs";
