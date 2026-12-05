@@ -912,7 +912,9 @@ rmSync(scratch, { recursive: true, force: true });
 // --- fixture-record.mjs --------------------------------------------------------------
 // On a synthetic log of two bindings: the record publishes a complete sweep, and refuses a
 // binding with fewer builds of a state than another, a (state, binding, rep) built twice (a
-// retried sweep appended under the same tag), and a cell where only some builds have task counters.
+// retried sweep appended under the same tag), a cell where only some builds have task
+// counters, a sweep with nothing but its cold seed, and a sweep whose plan line has no
+// completion line or does not match its builds.
 {
   const root = mkdtempSync(join(tmpdir(), "gym-selftest-fixture-record-"));
   const map = JSON.parse(
@@ -927,23 +929,24 @@ rmSync(scratch, { recursive: true, force: true });
     mkdirSync(join(root, "logs"), { recursive: true });
     writeFileSync(join(root, "logs", "monolith.json"), JSON.stringify({ routes: 3 }));
     const lines = [];
-    for (const binding of ["base", "proposed"])
-      for (const rep of [0, 1, 2])
-        lines.push({
-          tag: "t",
-          app: "drift-t",
-          cpus: "0-1",
-          state: "warm",
-          binding,
-          rep,
-          id: `${binding}${rep}`,
-          wall: 5,
-          turbopack: { s: 4 + rep, at: 1, cores: 2 },
-          memPeakGiB: 1,
-          output: { files: 1, sha: "out", buildIdPinned: true },
-          machine: { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" },
-          bindingSource: { head: map.head, diffSha256: map.bindings[binding].diffSha256 },
-        });
+    for (const state of ["cold", "warm"])
+      for (const binding of ["base", "proposed"])
+        for (const rep of [0, 1, 2])
+          lines.push({
+            tag: "t",
+            app: "drift-t",
+            cpus: "0-1",
+            state,
+            binding,
+            rep,
+            id: `${state}${binding}${rep}`,
+            wall: 5,
+            turbopack: { s: 4 + rep, at: 1, cores: 2 },
+            memPeakGiB: 1,
+            output: { files: 1, sha: "out", buildIdPinned: true },
+            machine: { arch: "arm64", cpuModel: "test", cores: 2, sharedBox: false, boot: "b" },
+            bindingSource: { head: map.head, diffSha256: map.bindings[binding].diffSha256 },
+          });
     const counted = [];
     mutate(lines, counted);
     for (const id of counted) {
@@ -970,13 +973,27 @@ rmSync(scratch, { recursive: true, force: true });
     lastErr = String(r.stderr);
     return r.status;
   };
-  const out = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).monolith.cells;
+  const sweep = () => JSON.parse(readFileSync(join(root, "out.json"), "utf8")).monolith;
+  const out = () => sweep().cells;
+  const INFERRED = "inferred from the builds";
+  const ALL = ["cold", "warm"].flatMap((s) =>
+    ["base", "proposed"].flatMap((b) => [0, 1, 2].map((r) => `${s}${b}${r}`)),
+  );
+  const plan = {
+    tag: "t",
+    sweep: "plan",
+    bindings: ["base", "proposed"],
+    reps: 3,
+    edits: [],
+    chain: 0,
+    keep: false,
+  };
   check(
-    attempt() === 0 && out().length === 2 && out()[0].reps === 3,
+    attempt() === 0 && out().length === 4 && out()[0].reps === 3 && sweep().completion === INFERRED,
     "fixture record publishes a complete sweep",
   );
   check(
-    attempt((lines) => lines.splice(4, 2)) !== 0 && /builds of/.test(lastErr),
+    attempt((lines) => lines.splice(10, 2)) !== 0 && /builds of/.test(lastErr),
     "fixture record refuses a binding with fewer builds of a state than another",
   );
   check(
@@ -985,14 +1002,33 @@ rmSync(scratch, { recursive: true, force: true });
     "fixture record refuses a build that a retried sweep repeated",
   );
   check(
-    attempt((_, counted) =>
-      counted.push("base0", "base1", "base2", "proposed0", "proposed1", "proposed2"),
-    ) === 0 && out()[0].executionsTotalRuns.length === 3,
+    attempt((_, counted) => counted.push(...ALL)) === 0 &&
+      out()[0].executionsTotalRuns.length === 3,
     "fixture record reads task counters when every build has them",
   );
   check(
-    attempt((_, counted) => counted.push("base0")) !== 0 && /task counters/.test(lastErr),
+    attempt((_, counted) => counted.push("warmbase0")) !== 0 && /task counters/.test(lastErr),
     "fixture record refuses a sweep where only some builds have task counters",
+  );
+  check(
+    attempt((lines) => lines.splice(1)) !== 0 && /no warm or chain builds/.test(lastErr),
+    "fixture record refuses a sweep that stopped after its first cold seed",
+  );
+  check(
+    attempt((lines) => (lines.unshift(plan), lines.push({ tag: "t", sweep: "done" }))) === 0 &&
+      sweep().completion === "the bench's completion line" &&
+      out().length === 4,
+    "fixture record publishes a sweep with its plan and completion lines",
+  );
+  check(
+    attempt((lines) => lines.unshift(plan)) !== 0 && /did not finish/.test(lastErr),
+    "fixture record refuses a planned sweep without its completion line",
+  );
+  check(
+    attempt(
+      (lines) => (lines.unshift({ ...plan, reps: 4 }), lines.push({ tag: "t", sweep: "done" })),
+    ) !== 0 && /builds of/.test(lastErr),
+    "fixture record refuses builds that are not the plan's",
   );
   rmSync(root, { recursive: true, force: true });
 }

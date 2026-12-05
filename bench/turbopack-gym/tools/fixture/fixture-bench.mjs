@@ -145,6 +145,8 @@ async function run() {
   const seen = new Map(); // state -> fingerprint
   const log = (rec) =>
     appendFileSync(LOG, JSON.stringify({ tag: a.tag, app: a.app, cpus, ...rec }) + "\n");
+  // the sweep's plan, and at the end its completion: fixture-record.mjs refuses a sweep without both
+  log({ sweep: "plan", bindings, reps, edits, chain, keep: !!a.keep });
   // one build; `then` gets the kept output before it is removed
   // `onto`: build on the `.next` that is there (a chain step), and leave it for the next step
   const build = async ({ state, binding, rep, warm, what, onto }, then = () => {}) => {
@@ -254,5 +256,6 @@ async function run() {
   if (a.keep)
     for (const d of readdirSync(OUT))
       rmSync(join(OUT, d, "cache"), { recursive: true, force: true });
+  log({ sweep: "done" });
   console.error(`[fixture] ${a.app} done`);
 }

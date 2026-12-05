@@ -1261,7 +1261,9 @@ edits of the gym's monolith (a client import in a page, a new route, a section l
 each with the changed-file counts of a cold pair. `bench/turbopack-gym/tools/fixture/` holds its
 runner (`fixture-bench.mjs`, the gym's `bench()` on the app's default `.next` with a snapshot
 restored for warm builds and the build id replaced in the output fingerprint), the edits, the
-fixture's standalone setup and the record assembler. `bench/turbopack-canary-fix91.json`
+fixture's standalone setup and the record assembler, which refuses a sweep whose builds are
+not exactly its plan's (the runner logs a plan line and a completion line; a sweep logged before
+it did has its plan inferred from the builds, and its `completion` says so). `bench/turbopack-canary-fix91.json`
 (`canary-record.mjs`) and `bench/turbopack-canary-fix91-edits.json` (`fixture-record.mjs`) are one
 further boot of a dedicated 96-vCPU i8g.24xlarge, 24 CPUs: canary, 91, 82 + 84 + 86 and
 82 + 84 + 86 + 91 (91 without 85) at 1 and 10 imports, warm and cold; the same on the monolith

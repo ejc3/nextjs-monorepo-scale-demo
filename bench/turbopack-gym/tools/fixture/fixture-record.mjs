@@ -5,8 +5,10 @@
 // monolith=edits). A sweep of large-app-router gets the fixture's source and shape, any other the monolith's.
 // Builds with task counters (GYM_TASK_STATS=1) get their execution counts, read from the run directories.
 // Refuses builds of more than one machine boot, a binding whose source is not the one canary-bindings.json lists,
-// a (state, binding, rep) built more than once, bindings with different reps of one state, and a sweep where
-// only some builds have task counters. Output mismatches are counted, not hidden.
+// a sweep whose builds are not exactly its plan's (a build repeated by a retry under the tag, a state or rep
+// missing), a planned sweep without its completion line, and a sweep where only some builds have task counters.
+// A log written before fixture-bench.mjs logged plans has its plan inferred from the builds, and the record
+// says so (`completion`). Output mismatches are counted, not hidden.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RUNS } from "../../../../scripts/turbopack-gym/lib.mjs";
@@ -25,11 +27,44 @@ const STAT_FNS = {
 const MAP = JSON.parse(
   readFileSync(new URL("../../canary-bindings.json", import.meta.url), "utf8"),
 );
-const lines = readFileSync(LOG, "utf8")
+const logged = readFileSync(LOG, "utf8")
   .trim()
   .split("\n")
   .map((l) => JSON.parse(l))
   .filter((l) => KEYS.some(([, t]) => l.tag === t));
+const marks = logged.filter((l) => l.sweep); // fixture-bench.mjs's plan and completion lines
+const lines = logged.filter((l) => !l.sweep);
+// the builds fixture-bench.mjs makes for a plan: "state\tbinding" -> reps
+function planned({ bindings, reps, edits, chain, keep }) {
+  const all = Array.from({ length: reps }, (_, i) => i);
+  const want = new Map();
+  for (const b of bindings) {
+    want.set(`cold\t${b}`, chain ? [0] : all);
+    if (!chain) for (const s of ["warm", ...edits.map((e) => `warm:${e}`)]) want.set(`${s}\t${b}`, all);
+    for (let i = 1; i <= chain; i++) want.set(`chain:${i}\t${b}`, all);
+  }
+  if (chain) want.set(`cold:chain:${chain}\t${bindings[0]}`, [0]);
+  else if (keep) for (const e of edits) want.set(`cold:${e}\t${bindings[0]}`, [0]);
+  return want;
+}
+// the plan of a sweep logged without one, from its builds
+function inferPlan(tag, groups) {
+  const states = [...new Set([...groups.keys()].map((k) => k.split("\t")[0]))];
+  const chain = Math.max(0, ...states.map((s) => Number(s.match(/^chain:(\d+)$/)?.[1] || 0)));
+  const main = groups.get([...groups.keys()].find((k) => /^(warm|chain:1)\t/.test(k)));
+  if (!main) throw new Error(`sweep ${tag}: no warm or chain builds`);
+  const edits = states.filter((s) => /^warm:/.test(s)).map((s) => s.slice(5));
+  const extra = [...groups.keys()].find((k) => /^cold:/.test(k));
+  const first = extra?.split("\t")[1];
+  const bindings = [...new Set([...groups.keys()].map((k) => k.split("\t")[1]))];
+  return {
+    bindings: first ? [first, ...bindings.filter((b) => b !== first)] : bindings,
+    reps: Math.max(...main.map((l) => l.rep)) + 1,
+    edits,
+    chain,
+    keep: !chain && !!extra,
+  };
+}
 for (const [, t] of KEYS)
   if (!lines.some((l) => l.tag === t)) throw new Error(`no builds tagged ${t} in ${LOG}`);
 const r3 = (x) => +x.toFixed(3);
@@ -78,24 +113,25 @@ for (const tag of [...new Set(lines.map((l) => l.tag))]) {
     const k = `${l.state}\t${l.binding}`;
     groups.set(k, [...(groups.get(k) || []), l]);
   }
-  // a sweep interrupted and run again under its tag appends to the log: refuse a build taken twice, bindings
-  // with different builds of one state, and counters for only some builds
+  // the builds are exactly the plan's: a sweep interrupted, or run again under its tag (which appends), is not
+  const plans = marks.filter((l) => l.tag === tag && l.sweep === "plan");
+  const done = marks.filter((l) => l.tag === tag && l.sweep === "done");
+  if (plans.length > 1) throw new Error(`sweep ${tag}: run ${plans.length} times under its tag`);
+  if (plans.length && done.length !== 1) throw new Error(`sweep ${tag} did not finish`);
+  const want = planned(plans[0] || inferPlan(tag, groups));
+  for (const k of new Set([...want.keys(), ...groups.keys()])) {
+    const [state, binding] = k.split("\t");
+    const reps = (groups.get(k) || []).map((l) => l.rep).sort((x, y) => x - y);
+    if (new Set(reps).size !== reps.length)
+      throw new Error(`sweep ${tag}: ${state} ${binding} has a rep built more than once (${reps})`);
+    if (reps.join() !== (want.get(k) || []).join())
+      throw new Error(
+        `sweep ${tag}: builds of ${state} ${binding} are reps [${reps}], the plan has [${want.get(k) || []}]`,
+      );
+  }
   const counted = mine.filter(hasCounters).length;
   if (counted && counted !== mine.length)
     throw new Error(`sweep ${tag}: ${counted} of ${mine.length} builds have task counters`);
-  const repsOf = new Map();
-  for (const [k, ls] of groups) {
-    const [state, binding] = k.split("\t");
-    const reps = ls.map((l) => l.rep).sort((x, y) => x - y);
-    if (new Set(reps).size !== reps.length)
-      throw new Error(`sweep ${tag}: ${state} ${binding} has a rep built more than once (${reps})`);
-    const other = repsOf.get(state);
-    if (other && other.reps.join() !== reps.join())
-      throw new Error(
-        `sweep ${tag}: builds of ${state} differ, ${other.binding} reps ${other.reps} and ${binding} reps ${reps}`,
-      );
-    repsOf.set(state, { binding, reps });
-  }
   const cells = [...groups].map(([k, ls]) => {
     const [state, binding] = k.split("\t");
     return {
@@ -131,6 +167,7 @@ for (const tag of [...new Set(lines.map((l) => l.tag))]) {
   }
   apps[tag] = {
     app,
+    completion: plans.length ? "the bench's completion line" : "inferred from the builds",
     cpus: mine[0].cpus,
     buildIdPinned: mine[0].output.buildIdPinned,
     outputsPerTree: Object.fromEntries([...byTree].map(([t, s]) => [t, s.size])),

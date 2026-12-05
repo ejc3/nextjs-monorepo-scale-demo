@@ -91,6 +91,7 @@
    }
   },
   "app": "large-app-router",
+  "completion": "inferred from the builds",
   "cpus": "0-23",
   "buildIdPinned": false,
   "outputsPerTree": {
@@ -439,6 +440,7 @@
    "react": "19.2.7"
   },
   "app": "drift-monolith",
+  "completion": "inferred from the builds",
   "cpus": "0-23",
   "buildIdPinned": true,
   "outputsPerTree": {
@@ -1030,6 +1032,7 @@
    "react": "19.2.7"
   },
   "app": "drift-monolith",
+  "completion": "inferred from the builds",
   "cpus": "0-23",
   "buildIdPinned": true,
   "outputsPerTree": {
@@ -1925,6 +1928,7 @@
    "react": "19.2.7"
   },
   "app": "drift-monolith",
+  "completion": "inferred from the builds",
   "cpus": "0-23",
   "buildIdPinned": true,
   "outputsPerTree": {
@@ -2820,6 +2824,7 @@
    "react": "19.2.7"
   },
   "app": "drift-monolith",
+  "completion": "inferred from the builds",
   "cpus": "0-23",
   "buildIdPinned": true,
   "outputsPerTree": {
@@ -3658,6 +3663,7 @@
    }
   },
   "app": "large-app-router",
+  "completion": "inferred from the builds",
   "cpus": "0-23",
   "buildIdPinned": false,
   "outputsPerTree": {
@@ -3904,6 +3910,7 @@
    "react": "19.2.7"
   },
   "app": "drift-monolith",
+  "completion": "inferred from the builds",
   "cpus": "0-23",
   "buildIdPinned": true,
   "outputsPerTree": {
