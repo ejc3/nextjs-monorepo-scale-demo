@@ -158,7 +158,8 @@ for (const tag of [...new Set(lines.map((l) => l.tag))]) {
   }
   const edits = {};
   for (const l of mine) {
-    const m = l.state.match(/^(?:cold|warm):(.+)$/);
+    // a chain's cold build of its last tree (cold:chain:K) is not an edit
+    const m = l.state.match(/^(?:cold|warm):(?!chain:)(.+)$/);
     if (!m) continue;
     edits[m[1]] ||= {
       what: l.what,

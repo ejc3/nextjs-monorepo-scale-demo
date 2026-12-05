@@ -2837,11 +2837,7 @@
    "chain:6": 1
   },
   "twoColdBuildsOfTheUneditedTree": null,
-  "edits": {
-   "chain:6": {
-    "changedFilesAgainstPristine": null
-   }
-  },
+  "edits": {},
   "cells": [
    {
     "state": "cold",

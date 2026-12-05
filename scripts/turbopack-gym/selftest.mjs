@@ -914,7 +914,8 @@ rmSync(scratch, { recursive: true, force: true });
 // binding with fewer builds of a state than another, a (state, binding, rep) built twice (a
 // retried sweep appended under the same tag), a cell where only some builds have task
 // counters, a sweep with nothing but its cold seed, and a sweep whose plan line has no
-// completion line or does not match its builds.
+// completion line or does not match its builds. A chain's cold build of its last tree is
+// not an edit.
 {
   const root = mkdtempSync(join(tmpdir(), "gym-selftest-fixture-record-"));
   const map = JSON.parse(
@@ -1029,6 +1030,26 @@ rmSync(scratch, { recursive: true, force: true });
       (lines) => (lines.unshift({ ...plan, reps: 4 }), lines.push({ tag: "t", sweep: "done" })),
     ) !== 0 && /builds of/.test(lastErr),
     "fixture record refuses builds that are not the plan's",
+  );
+  // a chain: one cold seed per binding, two steps of two reps, and a cold build of the last tree
+  const chainSweep = (lines) => {
+    const like = (state, binding, rep) => ({
+      ...lines[0],
+      state,
+      binding,
+      rep,
+      id: `${state}${binding}${rep}`,
+      bindingSource: { head: map.head, diffSha256: map.bindings[binding].diffSha256 },
+    });
+    const chain = ["base", "proposed"].flatMap((b) => [
+      like("cold", b, 0),
+      ...[1, 2].flatMap((i) => [0, 1].map((r) => like(`chain:${i}`, b, r))),
+    ]);
+    lines.splice(0, lines.length, ...chain, like("cold:chain:2", "base", 0));
+  };
+  check(
+    attempt(chainSweep) === 0 && out().length === 7 && Object.keys(sweep().edits).length === 0,
+    "fixture record lists no edit for a chain's cold build of its last tree",
   );
   rmSync(root, { recursive: true, force: true });
 }
