@@ -44,13 +44,13 @@ def machine(run):
 
 
 def source(run):
-    """The run's binding source, checked against canary-bindings.json. A binding installed without build.mjs
-    (the frame-pointer one) has no head or profile field."""
+    """The run's binding source, checked against canary-bindings.json: its diff and its head. A binding whose
+    store entry has no source record (no head) is refused."""
     name = re.sub(r"-(ship|fp)\b", "", run["binding"])
     entry, src = MAP["bindings"].get(name), run["bindingSource"]
     if entry is None:
         raise SystemExit(f"binding {run['binding']} is not in canary-bindings.json")
-    if src["diffSha256"] != entry["diffSha256"] or src.get("head") not in (None, MAP["head"]):
+    if src["diffSha256"] != entry["diffSha256"] or src.get("head") != MAP["head"]:
         raise SystemExit(f"binding {run['binding']} is not the source canary-bindings.json lists for it")
     return {**{k: src[k] for k in ("head", "diffSha256", "profile") if src.get(k) is not None}, "patches": entry["patches"]}
 
@@ -215,8 +215,8 @@ if prof["warm"]["output"] != prof["cold"]["output"]:
 W, C = prof["warm"]["byTaskFunction"], prof["cold"]["byTaskFunction"]
 profile = {
     "note": "perf cpu-clock at 999 Hz with frame-pointer call chains over the build's CPUs, one build each, of a "
-    "build of canary with the release profile and -Cforce-frame-pointers=yes (base-ship-fp, built by fp-binding.mjs and "
-    "installed without build.mjs, so its runs record no head or profile); attribution by scripts/turbopack-gym/perf-attrib.py "
+    "build of canary with the release profile and -Cforce-frame-pointers=yes (base-ship-fp, built by fp-binding.mjs); "
+    "attribution by scripts/turbopack-gym/perf-attrib.py "
     "inside the run-turbopack window. warm: the warm build after the edit; cold: a cold build of the edited tree. "
     "groups: samples whose call chain holds a frame of the named analysis (perf-attrib.py's patterns; a sample can "
     "be in more than one group). byTaskFunction: the innermost task function frame, for the thirty functions "

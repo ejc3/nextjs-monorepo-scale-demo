@@ -1689,6 +1689,60 @@ function reportWith(keys, extra = {}, args = []) {
   );
 }
 
+// --- every installed binding carries its source ---------------------------------------
+{
+  // a store entry without candidate.diff and source.json resolves to "no head, empty diff",
+  // which a record reads as unpatched canary: writeSource writes both, and each script that
+  // installs a binding it built calls it
+  const { writeSource } = await import("./build.mjs");
+  const repo = mkdtempSync(join(tmpdir(), "gym-selftest-src-"));
+  const out = mkdtempSync(join(tmpdir(), "gym-selftest-entry-"));
+  const git = (...args) =>
+    execFileSync(
+      "git",
+      ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", ...args],
+      { encoding: "utf8" },
+    );
+  try {
+    git("init", "-q");
+    writeFileSync(join(repo, "tracked.rs"), "fn a() {}\n");
+    git("add", "-A");
+    git("commit", "-q", "-m", "base");
+    git("branch", "gym/base");
+    writeFileSync(join(repo, "tracked.rs"), "fn a() { patched(); }\n");
+    writeFileSync(join(repo, "untracked.rs"), "fn b() {}\n");
+    writeSource(repo, out, "x-fp", { profile: "ship" });
+    const diff = readFileSync(join(out, "candidate.diff"), "utf8");
+    const src = JSON.parse(readFileSync(join(out, "source.json"), "utf8"));
+    check(
+      /patched\(\)/.test(diff) && /untracked\.rs/.test(diff),
+      "writeSource: the stored diff holds a tracked change and an untracked file",
+    );
+    check(
+      src.name === "x-fp" &&
+        src.head === git("rev-parse", "HEAD").trim() &&
+        src.base === git("rev-parse", "gym/base").trim() &&
+        src.profile === "ship",
+      "writeSource: source.json names the head, gym/base and the profile",
+    );
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+    rmSync(out, { recursive: true, force: true });
+  }
+  const installers = [
+    new URL("./build.mjs", import.meta.url),
+    new URL("../../bench/turbopack-gym/tools/new-route/fp-binding.mjs", import.meta.url),
+  ];
+  for (const u of installers) {
+    const text = readFileSync(u, "utf8");
+    const at = text.indexOf("installBinding(name, tmp)");
+    check(
+      at > 0 && text.lastIndexOf("writeSource(", at) > text.lastIndexOf("cargoBuild(", at),
+      `${u.pathname.split("/").at(-1)} writes the source record of the binding it installs`,
+    );
+  }
+}
+
 // --- record writers check each build's binding against bindings.json ------------------
 {
   // a record names a binding from bindings.json; each build's binding source must be that
