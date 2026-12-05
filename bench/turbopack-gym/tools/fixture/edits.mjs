@@ -87,6 +87,31 @@ function monoNewRoute(app) {
     what: `new route ${to}, a copy of ${MONO_PAGE} with another title`,
   };
 }
+// Controls for the new route: the same kind of copy, placed where its route path sorts after every other
+// route's, or before them. Chunk groups are numbered in route order, so a route added last renumbers none.
+const routePath = (page) =>
+  page
+    .split("/")
+    .slice(1, -1)
+    .filter((seg) => !/^\(.*\)$/.test(seg))
+    .join("/");
+function monoNewRouteAt(app, last) {
+  const sorted = pages(app)
+    .filter((p) => p.split("/").length > 2 && !p.includes("["))
+    .sort((x, y) => (routePath(x) < routePath(y) ? -1 : routePath(x) > routePath(y) ? 1 : 0));
+  const from = last ? sorted.at(-1) : sorted[0];
+  const dir = from.split("/").slice(0, -1);
+  const name = dir.at(-1);
+  const copy = last ? `${name}zz` : `0${name}`;
+  const to = [...dir.slice(0, -1), copy, "page.tsx"].join("/");
+  if (existsSync(join(app, to))) throw new Error(`${to} exists`);
+  const text = once(read(app, from), `title: "${name}"`, `title: "${copy}"`, from);
+  return {
+    files: [[to, text]],
+    created: [to.split("/").slice(0, -1).join("/")],
+    what: `new route ${to}, a copy of ${from} with another title; its route path sorts ${last ? "after" : "before"} every other route's`,
+  };
+}
 function monoLayoutBody(app) {
   const rel = "app/(g1)/g1s11/layout.tsx";
   const text = read(app, rel);
@@ -131,6 +156,8 @@ export const EDITS = {
   "fixture-client-import": fixtureClientImport,
   "client-import": monoClientImport,
   "new-route": monoNewRoute,
+  "new-route-last": (app) => monoNewRouteAt(app, true),
+  "new-route-first": (app) => monoNewRouteAt(app, false),
   "layout-body": monoLayoutBody,
   "util-import": monoUtilImport,
 };
