@@ -111,8 +111,15 @@ const seedFile = (binding) => join(SNAP, `${binding}.seed.json`);
 // a binding's snapshot as `.next`; with --preread its cache files are then in the page cache
 const restore = (binding) => {
   copyTree(join(SNAP, binding), dist);
-  if (opts.preread)
-    sh("bash", ["-c", 'find "$1" -type f -print0 | xargs -0 cat > /dev/null', "-", join(dist, "cache")]);
+  if (opts.preread) {
+    const read = sh("bash", [
+      "-c",
+      'set -o pipefail; find "$1" -type f -print0 | xargs -0 cat | wc -c',
+      "-",
+      join(dist, "cache"),
+    ]);
+    if (!(Number(read) > 0)) throw new Error(`--preread read nothing from ${binding}'s snapshot`);
+  }
 };
 
 // bench.mjs's fingerprint, after the build id is replaced in every path and content
@@ -187,6 +194,8 @@ async function run() {
       throw new Error(`--reuse-seeds: no snapshot of this tree built with ${binding} as it is now`);
     seeds[binding] = { id: s.id, tag: s.tag };
   }
+  // no seed is built, so the kept pristine output is the first binding's snapshot: the same build's .next
+  if (opts.reuseSeeds && a.keep) copyTree(join(SNAP, bindings[0]), join(OUT, "pristine"));
   // the sweep's plan, and at the end its completion: fixture-record.mjs refuses a sweep without both
   log({
     sweep: "plan",

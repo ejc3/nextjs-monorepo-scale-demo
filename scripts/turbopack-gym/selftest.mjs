@@ -927,7 +927,7 @@ rmSync(scratch, { recursive: true, force: true });
     ),
   );
   let lastErr = "";
-  const attempt = (mutate = () => {}) => {
+  const attempt = (mutate = () => {}, pairs = ["monolith=t"]) => {
     rmSync(root, { recursive: true, force: true });
     mkdirSync(join(root, "logs"), { recursive: true });
     writeFileSync(join(root, "logs", "monolith.json"), JSON.stringify({ routes: 3 }));
@@ -968,7 +968,7 @@ rmSync(scratch, { recursive: true, force: true });
         join(root, "log.jsonl"),
         join(root, "logs"),
         join(root, "out.json"),
-        "monolith=t",
+        ...pairs,
       ],
       { env: { ...process.env, GYM_ROOT: root }, stdio: ["ignore", "ignore", "pipe"] },
     );
@@ -1075,28 +1075,47 @@ rmSync(scratch, { recursive: true, force: true });
       /ship profile/.test(lastErr),
     "fixture record refuses a plain binding built with the ship profile",
   );
-  // a sweep on reused snapshots builds no seed: no cold build at rep 0, warm builds name the seeds' sweep
-  const reused = (seedTag, keepSeed) => (lines) => {
-    const kept = lines.filter((l) => keepSeed || l.state !== "cold" || l.rep > 0);
-    for (const l of kept) if (l.state === "warm") l.seed = { id: `s${l.binding}`, tag: seedTag };
-    lines.splice(0, lines.length, { ...plan, reuseSeeds: true, preread: true }, ...kept, {
-      tag: "t",
-      sweep: "done",
-    });
-  };
+  // a sweep on reused snapshots builds no seed: no cold build at rep 0, and its warm builds name the cold
+  // build their snapshot is of, in a sweep that the record holds too
+  const reused =
+    (seedTag, { keepSeed, seedId = (b) => `cold${b}0-seed` } = {}) =>
+    (lines) => {
+      const seedSweep = lines.map((l) => ({ ...l, tag: "other", id: `${l.id}-seed` }));
+      const kept = lines.filter((l) => keepSeed || l.state !== "cold" || l.rep > 0);
+      for (const l of kept)
+        if (l.state === "warm") l.seed = { id: seedId(l.binding), tag: seedTag };
+      lines.splice(
+        0,
+        lines.length,
+        ...seedSweep,
+        { ...plan, reuseSeeds: true, preread: true },
+        ...kept,
+        { tag: "t", sweep: "done" },
+      );
+    };
+  const BOTH = ["monolith=t", "seeds=other"];
   check(
-    attempt(reused("other")) === 0 &&
-      sweep().options.seedsOfSweep === "other" &&
+    attempt(reused("other"), BOTH) === 0 &&
+      sweep().options.seedsOfSweep === "seeds" &&
       sweep().options.preread === true &&
       out().find((c) => c.state === "cold").reps === 2,
-    "fixture record takes a sweep on another sweep's snapshots, with its options",
+    "fixture record takes a sweep on another sweep's snapshots, naming that sweep's key, with its options",
   );
   check(
-    attempt(reused("other", true)) !== 0 && /builds of cold/.test(lastErr),
+    attempt(reused("other")) !== 0 && /not in this record/.test(lastErr),
+    "fixture record refuses reused snapshots of a sweep that the record does not hold",
+  );
+  check(
+    attempt(reused("other", { seedId: (b) => `warm${b}0-seed` }), BOTH) !== 0 &&
+      /not a cold build/.test(lastErr),
+    "fixture record refuses a reused snapshot that is not of a cold build of the seed sweep",
+  );
+  check(
+    attempt(reused("other", { keepSeed: true }), BOTH) !== 0 && /builds of cold/.test(lastErr),
     "fixture record refuses a seed build in a sweep on reused snapshots",
   );
   check(
-    attempt(reused("t")) !== 0 && /reused snapshots/.test(lastErr),
+    attempt(reused("t"), BOTH) !== 0 && /reused snapshots/.test(lastErr),
     "fixture record refuses a reusing sweep whose snapshots are its own",
   );
   rmSync(root, { recursive: true, force: true });
@@ -1754,6 +1773,24 @@ function reportWith(keys, extra = {}, args = []) {
       fsrc.indexOf("withCpus(cpus") > fLock &&
       fsrc.indexOf("  restoreJournal();") > fLock,
     "the fixture bench restores and edits an app under the app's lock",
+  );
+  // --reuse-seeds builds no seed, so with --keep the kept pristine output is the first binding's snapshot,
+  // copied once the snapshots are checked and before the plan is logged
+  const fKeep = fsrc.indexOf(
+    'if (opts.reuseSeeds && a.keep) copyTree(join(SNAP, bindings[0]), join(OUT, "pristine"))',
+  );
+  check(
+    fKeep > fsrc.indexOf("--reuse-seeds: no snapshot of this tree") &&
+      fKeep < fsrc.indexOf('sweep: "plan"'),
+    "the fixture bench keeps the reused snapshot as the pristine output of a --reuse-seeds --keep sweep",
+  );
+  // --preread fails unless it read at least one byte of the restored cache: a pipeline without pipefail
+  // exits 0 when find fails, and the sweep would be recorded as pre-read
+  check(
+    /preread\)[\s\S]{0,200}set -o pipefail; find "\$1" -type f -print0 \| xargs -0 cat \| wc -c/.test(
+      fsrc,
+    ) && fsrc.includes("--preread read nothing"),
+    "the fixture bench's --preread fails when it reads nothing",
   );
 }
 

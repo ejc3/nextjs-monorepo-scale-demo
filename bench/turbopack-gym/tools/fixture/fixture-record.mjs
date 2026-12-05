@@ -11,8 +11,9 @@
 // says so (`completion`). Output mismatches are counted, not hidden.
 // A binding named <name>-ship is <name>'s source built with next.js's own release profile (build.mjs); the
 // record refuses one whose build does not say so, and a plain name whose build does.
-// A sweep's options (--preread, --fresh-inodes, --chain-reverse, --reuse-seeds) are its plan's, and a sweep
-// that reused snapshots names the sweep whose cold builds they are.
+// A sweep's options (--preread, --fresh-inodes, --chain-reverse, --reuse-seeds) are its plan's. A sweep that
+// reused snapshots names the key of the sweep whose cold builds they are; the record must hold that sweep,
+// so its builds are under the same checks (one boot, the listed sources).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RUNS } from "../../../../scripts/turbopack-gym/lib.mjs";
@@ -189,11 +190,29 @@ for (const tag of [...new Set(lines.map((l) => l.tag))]) {
     throw new Error(`sweep ${tag}: reused snapshots of sweeps [${seedTags}]`);
   if (!reuseSeeds && seedTags.some((t) => t !== tag))
     throw new Error(`sweep ${tag}: builds on snapshots of sweeps [${seedTags}] without --reuse-seeds`);
+  const seedKey = KEYS.find(([, t]) => t === seedTags[0])?.[0];
+  if (reuseSeeds && !seedKey)
+    throw new Error(
+      `sweep ${tag}: its snapshots are of sweep ${seedTags[0]}, which is not in this record`,
+    );
+  for (const l of reuseSeeds ? mine.filter((l) => l.seed) : [])
+    if (
+      !lines.some(
+        (s) =>
+          s.tag === l.seed.tag &&
+          s.id === l.seed.id &&
+          s.state === "cold" &&
+          s.binding === l.binding,
+      )
+    )
+      throw new Error(
+        `run ${l.id}: its snapshot ${l.seed.id} is not a cold build of ${l.binding} in sweep ${l.seed.tag}`,
+      );
   const options = {
     ...(preread ? { preread: true } : {}),
     ...(freshInodes ? { freshInodes: true } : {}),
     ...(chainReverse ? { chainReverse: true } : {}),
-    ...(reuseSeeds ? { seedsOfSweep: seedTags[0] } : {}),
+    ...(reuseSeeds ? { seedsOfSweep: seedKey } : {}),
   };
   apps[tag] = {
     app,
