@@ -7,9 +7,13 @@
 // (default gym/incumbent) and applies each --patch once, at creation; an existing
 // worktree is rebuilt as it stands (an agent edits it and re-runs this command), and
 // must contain --from if one is given. Builds next-napi-bindings with --release, LTO off
-// and 16 codegen units (the same settings for every binding the gym compares), cargo
-// pinned to GYM_BUILD_CPUS under their CPU locks. A new target dir is seeded from the
-// base target (a reflink copy where the filesystem supports it). The module, its diff
+// and 16 codegen units (the gym's profile), cargo pinned to GYM_BUILD_CPUS under their CPU
+// locks. A new target dir is seeded from the base target (a reflink copy where the
+// filesystem supports it).
+//
+// <name>-ship builds the worktree of <name> (which must exist, or be base) with next.js's own
+// release profile instead: the repository's Cargo.toml as it is, thin LTO and one codegen
+// unit, as the published @next/swc is built. Its target dir is seeded from base-ship's. The module, its diff
 // against gym/base (untracked files included) and source.json become an immutable store
 // entry that $GYM_ROOT/bindings/<name> is flipped to (bindings.mjs).
 
@@ -33,10 +37,13 @@ import {
   withCpus,
 } from "./lib.mjs";
 
-export const CARGO_ENV = {
-  CARGO_PROFILE_RELEASE_LTO: "false",
-  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16",
+// The cargo profile overrides per build profile. "ship" overrides nothing.
+export const PROFILES = {
+  gym: { CARGO_PROFILE_RELEASE_LTO: "false", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" },
+  ship: {},
 };
+export const profileOf = (name) => (name.endsWith("-ship") ? "ship" : "gym");
+const plain = (name) => name.replace(/-ship$/, "");
 // The features of next.js's own release build (packages/next-swc `build-native-release`).
 // v16.4.0's adds image-extended; canary's next-napi-bindings no longer declares it, so it is
 // passed only where the worktree's manifest has it.
@@ -49,11 +56,14 @@ export function featuresFor(cwd) {
 }
 
 export function worktreeFor(name) {
-  return name === "base" ? NEXTJS : join(WORKTREES, name);
+  return plain(name) === "base" ? NEXTJS : join(WORKTREES, plain(name));
 }
 
 export async function build(name, { from, patches = [], jobs } = {}) {
   const wt = worktreeFor(name);
+  const profile = profileOf(name);
+  if (profile === "ship" && (patches.length || !existsSync(wt)))
+    throw new Error(`${name}: build ${plain(name)} first; a -ship binding builds its worktree`);
   if (!existsSync(wt)) {
     ensureDir(WORKTREES);
     sh("git", [
@@ -81,12 +91,11 @@ export async function build(name, { from, patches = [], jobs } = {}) {
   }
 
   const target = join(TARGETS, name);
-  if (!existsSync(target) && existsSync(join(TARGETS, "base"))) {
-    sh("cp", ["-a", "--reflink=auto", join(TARGETS, "base"), target]);
-  }
+  const seed = join(TARGETS, profile === "ship" ? "base-ship" : "base");
+  if (!existsSync(target) && existsSync(seed)) sh("cp", ["-a", "--reflink=auto", seed, target]);
   const log = join(ensureDir(join(ROOT, "logs")), `build-${name}.log`);
   const t0 = Date.now();
-  await cargoBuild({ cwd: wt, target, log, jobs });
+  await cargoBuild({ cwd: wt, target, log, jobs, profile });
   // the diff covers new (untracked) files too: mark them intent-to-add first
   sh("git", ["-C", wt, "add", "-A", "-N"]);
   const tmp = ensureDir(join(BINDINGS, `.build-${name}-${process.pid}`));
@@ -100,7 +109,8 @@ export async function build(name, { from, patches = [], jobs } = {}) {
         head: sh("git", ["-C", wt, "rev-parse", "HEAD"]).trim(),
         base: sh("git", ["-C", wt, "rev-parse", "gym/base"]).trim(),
         built: new Date().toISOString(),
-        cargo: CARGO_ENV,
+        profile,
+        cargo: PROFILES[profile],
         features: featuresFor(wt),
         seconds: (Date.now() - t0) / 1000,
       },
@@ -115,7 +125,11 @@ export async function build(name, { from, patches = [], jobs } = {}) {
 // cargo build of next-napi-bindings pinned to GYM_BUILD_CPUS under their CPU locks, as
 // a killable process group: on SIGINT/SIGTERM (lib.onAbort) the whole build stops, so
 // no cargo outlives the locks.
-export async function cargoBuild({ cwd, target, log, jobs, env = {} }) {
+export async function cargoBuild({ cwd, target, log, jobs, env = {}, profile = "gym" }) {
+  // an inherited CARGO_PROFILE_RELEASE_* would change either profile
+  const inherited = Object.fromEntries(
+    Object.entries(process.env).filter(([k]) => !k.startsWith("CARGO_PROFILE_RELEASE_")),
+  );
   await withCpus(BUILD_CPUS, async () => {
     const child = spawn(
       "bash",
@@ -125,7 +139,7 @@ export async function cargoBuild({ cwd, target, log, jobs, env = {} }) {
       ],
       {
         cwd,
-        env: { ...process.env, ...CARGO_ENV, CARGO_TARGET_DIR: target, ...env },
+        env: { ...inherited, ...PROFILES[profile], CARGO_TARGET_DIR: target, ...env },
         stdio: "ignore",
         detached: true,
       },

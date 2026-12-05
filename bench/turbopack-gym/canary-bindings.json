@@ -1,6 +1,6 @@
 {
   "release": "vercel/next.js v16.6.0-canary.1",
-  "bindingBuild": "next-napi-bindings, cargo --release, CARGO_PROFILE_RELEASE_LTO=false, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, features tracing/release_max_level_trace; a name ending in -fp adds -Cforce-frame-pointers=yes",
+  "bindingBuild": "next-napi-bindings, cargo --release, CARGO_PROFILE_RELEASE_LTO=false, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, features tracing/release_max_level_trace; a name ending in -fp adds -Cforce-frame-pointers; a name ending in -ship is that name's source built without the two CARGO_PROFILE_RELEASE overrides, so with the release profile of the repository's Cargo.toml (thin LTO, one codegen unit), as the published @next/swc is=yes",
   "bindings": {
     "base": {
       "patches": [],

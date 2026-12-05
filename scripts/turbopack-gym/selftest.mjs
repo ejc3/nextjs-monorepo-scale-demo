@@ -916,6 +916,8 @@ rmSync(scratch, { recursive: true, force: true });
 // counters, a sweep with nothing but its cold seed, and a sweep whose plan line has no
 // completion line or does not match its builds. A chain's cold build of its last tree is
 // not an edit.
+// A -ship binding needs builds of the ship profile and a plain one must not have them. A
+// sweep on reused snapshots has no seed build and names the sweep the snapshots are from.
 {
   const root = mkdtempSync(join(tmpdir(), "gym-selftest-fixture-record-"));
   const map = JSON.parse(
@@ -1050,6 +1052,52 @@ rmSync(scratch, { recursive: true, force: true });
   check(
     attempt(chainSweep) === 0 && out().length === 7 && Object.keys(sweep().edits).length === 0,
     "fixture record lists no edit for a chain's cold build of its last tree",
+  );
+  // a -ship binding is the plain name's source, and its builds must say they are of the ship profile
+  const asShip = (profile) => (lines) =>
+    lines.forEach((l) => {
+      if (l.binding !== "proposed") return;
+      l.binding = "proposed-ship";
+      l.bindingSource = { ...l.bindingSource, ...(profile ? { profile } : {}) };
+    });
+  check(
+    attempt(asShip("ship")) === 0 &&
+      JSON.parse(readFileSync(join(root, "out.json"), "utf8")).bindings["proposed-ship"].profile ===
+        "ship",
+    "fixture record takes a -ship binding built with the ship profile",
+  );
+  check(
+    attempt(asShip()) !== 0 && /gym profile/.test(lastErr),
+    "fixture record refuses a -ship binding whose build is not of the ship profile",
+  );
+  check(
+    attempt((lines) => (lines[0].bindingSource.profile = "ship")) !== 0 &&
+      /ship profile/.test(lastErr),
+    "fixture record refuses a plain binding built with the ship profile",
+  );
+  // a sweep on reused snapshots builds no seed: no cold build at rep 0, warm builds name the seeds' sweep
+  const reused = (seedTag, keepSeed) => (lines) => {
+    const kept = lines.filter((l) => keepSeed || l.state !== "cold" || l.rep > 0);
+    for (const l of kept) if (l.state === "warm") l.seed = { id: `s${l.binding}`, tag: seedTag };
+    lines.splice(0, lines.length, { ...plan, reuseSeeds: true, preread: true }, ...kept, {
+      tag: "t",
+      sweep: "done",
+    });
+  };
+  check(
+    attempt(reused("other")) === 0 &&
+      sweep().options.seedsOfSweep === "other" &&
+      sweep().options.preread === true &&
+      out().find((c) => c.state === "cold").reps === 2,
+    "fixture record takes a sweep on another sweep's snapshots, with its options",
+  );
+  check(
+    attempt(reused("other", true)) !== 0 && /builds of cold/.test(lastErr),
+    "fixture record refuses a seed build in a sweep on reused snapshots",
+  );
+  check(
+    attempt(reused("t")) !== 0 && /reused snapshots/.test(lastErr),
+    "fixture record refuses a reusing sweep whose snapshots are its own",
   );
   rmSync(root, { recursive: true, force: true });
 }

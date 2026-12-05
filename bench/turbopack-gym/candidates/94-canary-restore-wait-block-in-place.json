@@ -1,0 +1,6 @@
+{
+  "description": "restore_task's wait for a task that another thread is restoring (storage.restored's listener) runs inside turbo_tasks::block_in_place. prepare_tasks claims every missing task of a batch before its batch_get, whose decoding is handed to helper tasks on the runtime's workers (scope_bounded); a worker that needs one of the claimed tasks blocks in listener.wait() without telling the runtime, so the helpers have fewer workers to run on. Measurement candidate: block_in_place panics on a current-thread runtime, which some tests use",
+  "patch": "bench/turbopack-gym/candidates/94-canary-restore-wait-block-in-place.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}

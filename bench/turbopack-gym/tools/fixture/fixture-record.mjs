@@ -9,6 +9,10 @@
 // missing), a planned sweep without its completion line, and a sweep where only some builds have task counters.
 // A log written before fixture-bench.mjs logged plans has its plan inferred from the builds, and the record
 // says so (`completion`). Output mismatches are counted, not hidden.
+// A binding named <name>-ship is <name>'s source built with next.js's own release profile (build.mjs); the
+// record refuses one whose build does not say so, and a plain name whose build does.
+// A sweep's options (--preread, --fresh-inodes, --chain-reverse, --reuse-seeds) are its plan's, and a sweep
+// that reused snapshots names the sweep whose cold builds they are.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RUNS } from "../../../../scripts/turbopack-gym/lib.mjs";
@@ -35,11 +39,13 @@ const logged = readFileSync(LOG, "utf8")
 const marks = logged.filter((l) => l.sweep); // fixture-bench.mjs's plan and completion lines
 const lines = logged.filter((l) => !l.sweep);
 // the builds fixture-bench.mjs makes for a plan: "state\tbinding" -> reps
-function planned({ bindings, reps, edits, chain, keep }) {
+function planned({ bindings, reps, edits, chain, keep, reuseSeeds }) {
   const all = Array.from({ length: reps }, (_, i) => i);
   const want = new Map();
   for (const b of bindings) {
-    want.set(`cold\t${b}`, chain ? [0] : all);
+    // rep 0's cold build is the seed, which a sweep on reused snapshots does not build
+    const cold = (chain ? [0] : all).slice(reuseSeeds ? 1 : 0);
+    if (cold.length) want.set(`cold\t${b}`, cold);
     if (!chain) for (const s of ["warm", ...edits.map((e) => `warm:${e}`)]) want.set(`${s}\t${b}`, all);
     for (let i = 1; i <= chain; i++) want.set(`chain:${i}\t${b}`, all);
   }
@@ -81,13 +87,23 @@ const boots = new Set(lines.map((l) => l.machine.boot));
 if (boots.size !== 1) throw new Error(`builds of ${boots.size} machine boots`);
 const bindings = {};
 for (const l of lines) {
-  const e = MAP.bindings[l.binding];
+  const ship = l.binding.endsWith("-ship");
+  const e = MAP.bindings[l.binding.replace(/-ship$/, "")];
   const src = l.bindingSource;
   if (!e || src.diffSha256 !== e.diffSha256 || src.head !== MAP.head)
     throw new Error(
       `run ${l.id}: binding ${l.binding} (${src.head}, ${src.diffSha256}) is not the listed source`,
     );
-  bindings[l.binding] = { patches: e.patches, head: src.head, diffSha256: src.diffSha256 };
+  if ((src.profile === "ship") !== ship)
+    throw new Error(
+      `run ${l.id}: binding ${l.binding} was built with the ${src.profile || "gym"} profile`,
+    );
+  bindings[l.binding] = {
+    patches: e.patches,
+    head: src.head,
+    diffSha256: src.diffSha256,
+    ...(ship ? { profile: "ship" } : {}),
+  };
 }
 // per build, how often each counted function started executing; a sweep has counters for every build or for none
 const hasCounters = (l) => existsSync(join(RUNS, l.id, "task-stats.json"));
@@ -166,9 +182,23 @@ for (const tag of [...new Set(lines.map((l) => l.tag))]) {
       changedFilesAgainstPristine: json(`changed-${app}-${m[1]}.json`),
     };
   }
+  // the sweep whose cold builds the warm state is: its own, or with --reuse-seeds an earlier one
+  const { preread, freshInodes, chainReverse, reuseSeeds } = plans[0] || {};
+  const seedTags = [...new Set(mine.filter((l) => l.seed).map((l) => l.seed.tag))];
+  if (reuseSeeds && (seedTags.length !== 1 || seedTags[0] === tag))
+    throw new Error(`sweep ${tag}: reused snapshots of sweeps [${seedTags}]`);
+  if (!reuseSeeds && seedTags.some((t) => t !== tag))
+    throw new Error(`sweep ${tag}: builds on snapshots of sweeps [${seedTags}] without --reuse-seeds`);
+  const options = {
+    ...(preread ? { preread: true } : {}),
+    ...(freshInodes ? { freshInodes: true } : {}),
+    ...(chainReverse ? { chainReverse: true } : {}),
+    ...(reuseSeeds ? { seedsOfSweep: seedTags[0] } : {}),
+  };
   apps[tag] = {
     app,
     completion: plans.length ? "the bench's completion line" : "inferred from the builds",
+    ...(Object.keys(options).length ? { options } : {}),
     cpus: mine[0].cpus,
     buildIdPinned: mine[0].output.buildIdPinned,
     outputsPerTree: Object.fromEntries([...byTree].map(([t, s]) => [t, s.size])),
@@ -187,7 +217,7 @@ const rec = {
   machine,
   env: { TURBO_ENGINE_IGNORE_DIRTY: "1" },
   method:
-    "next build --experimental-build-mode=compile, one build at a time on the CPUs given; run-turbopack from trace-build. cold: no .next. warm: the binding's .next of the unedited tree restored first. warm:<edit>: the same after the edit. Output fingerprints as bench.mjs's with the build id replaced",
+    "next build --experimental-build-mode=compile, one build at a time on the CPUs given; run-turbopack from trace-build. cold: no .next. warm: the binding's .next of the unedited tree restored first. warm:<edit>: the same after the edit. Output fingerprints as bench.mjs's with the build id replaced. A sweep's options: preread, a restored snapshot's cache files are read once before the build (a reflink copy has new inodes, so none of its pages are in the page cache); freshInodes, before each chain step after the first .next is replaced by a reflink copy of itself; chainReverse, the chain's pages are edited in reverse order; seedsOfSweep, the snapshots are those of that sweep's cold builds",
   bindings,
   ...(Object.values(apps).some((x) => x.executionsCounted)
     ? {

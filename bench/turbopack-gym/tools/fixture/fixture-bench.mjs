@@ -23,6 +23,15 @@
 //   times one more page gains a client import and the app is built on the previous build's `.next` (states
 //   chain:1 to chain:K, with the persistent cache's size after each); a cold build of the last tree checks the
 //   output of the last step.
+// Options that separate what a warm build starts from (each is in the sweep's plan line):
+// - --reuse-seeds: no cold seed builds; the snapshots a previous sweep on this tree left are the warm state
+//   (refused unless each is of this tree and of the binding as it is now), so sweeps with different options
+//   start from the same cold builds;
+// - --preread: after a snapshot is restored, its cache files are read once. A reflink copy has new inodes, so
+//   without this a warm build starts with none of its cache in the page cache;
+// - --fresh-inodes (with --chain): before every step after the first, `.next` is replaced by a reflink copy
+//   of itself, so that step also starts with none of its cache in the page cache;
+// - --chain-reverse (with --chain): the same pages are edited in the reverse order.
 // Every build is a line of $GYM_RESULTS/fixture.jsonl.
 
 import {
@@ -30,6 +39,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -38,6 +48,7 @@ import {
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { appTreeHash, bench, normalizer } from "../../../../scripts/turbopack-gym/bench.mjs";
+import { resolveBinding } from "../../../../scripts/turbopack-gym/bindings.mjs";
 import {
   APPS,
   RESULTS,
@@ -59,6 +70,10 @@ const a = parseArgs(process.argv.slice(2), {
   tag: 1,
   chain: 1,
   keep: "bool",
+  preread: "bool",
+  "fresh-inodes": "bool",
+  "chain-reverse": "bool",
+  "reuse-seeds": "bool",
 });
 if (!a.app || !a.tag)
   throw new Error(
@@ -71,6 +86,14 @@ const reps = Number(a.reps || 3);
 const edits = a.edits ? a.edits.split(",") : [];
 const chain = Number(a.chain || 0);
 for (const e of edits) if (!EDITS[e]) throw new Error(`no edit named ${e}`);
+const opts = {
+  preread: !!a.preread,
+  freshInodes: !!a["fresh-inodes"],
+  chainReverse: !!a["chain-reverse"],
+  reuseSeeds: !!a["reuse-seeds"],
+};
+if ((opts.freshInodes || opts.chainReverse) && !chain)
+  throw new Error("--fresh-inodes and --chain-reverse need --chain");
 const DIST = ".next";
 const dist = join(app, DIST);
 const SNAP = join(ROOT, "fixture-snap", a.app);
@@ -83,6 +106,13 @@ const copyTree = (from, to) => {
   rmSync(to, { recursive: true, force: true });
   mkdirSync(dirname(to), { recursive: true });
   sh("cp", ["-a", "--reflink=always", from, to]);
+};
+const seedFile = (binding) => join(SNAP, `${binding}.seed.json`);
+// a binding's snapshot as `.next`; with --preread its cache files are then in the page cache
+const restore = (binding) => {
+  copyTree(join(SNAP, binding), dist);
+  if (opts.preread)
+    sh("bash", ["-c", 'find "$1" -type f -print0 | xargs -0 cat > /dev/null', "-", join(dist, "cache")]);
 };
 
 // bench.mjs's fingerprint, after the build id is replaced in every path and content
@@ -145,13 +175,33 @@ async function run() {
   const seen = new Map(); // state -> fingerprint
   const log = (rec) =>
     appendFileSync(LOG, JSON.stringify({ tag: a.tag, app: a.app, cpus, ...rec }) + "\n");
+  // binding -> the cold build its snapshot is of, and the sweep that made it
+  const seeds = {};
+  for (const binding of opts.reuseSeeds ? bindings : []) {
+    const s = existsSync(seedFile(binding)) ? JSON.parse(readFileSync(seedFile(binding), "utf8")) : {};
+    if (
+      !existsSync(join(SNAP, binding)) ||
+      s.appHash !== pristine ||
+      s.nodeSha256 !== resolveBinding(binding).source.nodeSha256
+    )
+      throw new Error(`--reuse-seeds: no snapshot of this tree built with ${binding} as it is now`);
+    seeds[binding] = { id: s.id, tag: s.tag };
+  }
   // the sweep's plan, and at the end its completion: fixture-record.mjs refuses a sweep without both
-  log({ sweep: "plan", bindings, reps, edits, chain, keep: !!a.keep });
+  log({
+    sweep: "plan",
+    bindings,
+    reps,
+    edits,
+    chain,
+    keep: !!a.keep,
+    ...Object.fromEntries(Object.entries(opts).filter(([, on]) => on)),
+  });
   // one build; `then` gets the kept output before it is removed
   // `onto`: build on the `.next` that is there (a chain step), and leave it for the next step
   const build = async ({ state, binding, rep, warm, what, onto }, then = () => {}) => {
     if (!onto) rmSync(dist, { recursive: true, force: true });
-    if (warm) copyTree(join(SNAP, binding), dist);
+    if (warm) restore(binding);
     if (warm || onto)
       for (const t of ["trace", "trace-build", "trace-turbopack"])
         rmSync(join(dist, t), { force: true });
@@ -190,6 +240,7 @@ async function run() {
       sameOutput: same,
       ...(onto ? { cacheGiB: +(dirBytes(join(dist, "cache")) / 2 ** 30).toFixed(3) } : {}),
       what,
+      ...(warm || onto ? { seed: seeds[binding] } : {}),
       machine: rec.machine,
       bindingSource: rec.bindingSource,
     });
@@ -203,20 +254,37 @@ async function run() {
   const order = (rep) => (rep % 2 ? [...bindings].reverse() : bindings);
 
   // seeds: cold builds of the unedited tree, kept as each binding's warm state; they are cold rep 0
-  for (const binding of bindings)
-    await build({ state: "cold", binding, rep: 0 }, () => {
+  for (const binding of opts.reuseSeeds ? [] : bindings) {
+    rmSync(seedFile(binding), { force: true });
+    const rec = await build({ state: "cold", binding, rep: 0 }, () => {
       copyTree(dist, join(SNAP, binding));
       if (a.keep && binding === bindings[0]) copyTree(dist, join(OUT, "pristine"));
     });
+    seeds[binding] = { id: rec.id, tag: a.tag };
+    writeFileSync(
+      seedFile(binding),
+      JSON.stringify({
+        ...seeds[binding],
+        appHash: pristine,
+        nodeSha256: rec.bindingSource.nodeSha256,
+      }),
+    );
+  }
   for (let rep = 0; chain && rep < reps; rep++) {
     const steps = chainEdits(app, chain);
+    if (opts.chainReverse) steps.reverse();
     const files = steps.flatMap((e) => e.files.map(([rel]) => [rel, read(rel)]));
     try {
       for (const binding of order(rep)) {
         writeFileSync(JOURNAL, JSON.stringify({ files, created: [] }));
-        copyTree(join(SNAP, binding), dist);
+        restore(binding);
         for (const [i, e] of steps.entries()) {
           for (const [rel, text] of e.files) writeFileSync(join(app, rel), text);
+          if (opts.freshInodes && i > 0) {
+            copyTree(dist, `${dist}.fresh`);
+            rmSync(dist, { recursive: true });
+            renameSync(`${dist}.fresh`, dist);
+          }
           await build({ state: `chain:${i + 1}`, binding, rep, onto: true, what: e.what });
         }
         if (rep === 0 && binding === order(rep).at(-1))

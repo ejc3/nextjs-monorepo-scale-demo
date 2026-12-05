@@ -2,6 +2,7 @@
 // content replaces or creates the file; the runner journals the originals and restores them.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
+import { editTargets, editText, utilsOf } from "../../../../scripts/turbopack-gym/drift.mjs";
 
 const read = (app, rel) => readFileSync(join(app, rel), "utf8");
 const once = (text, from, to, rel) => {
@@ -97,6 +98,17 @@ function monoLayoutBody(app) {
   };
 }
 
+// drift.mjs's import edit at N = 1: its first feature module gains an import of a util it did not import, used
+// by a new export, and its label changes.
+function monoUtilImport(app) {
+  const [target] = editTargets(app, 1);
+  const rel = relative(app, target.path);
+  return {
+    files: [[rel, editText(read(app, rel), target, "import", utilsOf(app))]],
+    what: `${rel} gains an import of a util it did not import, used by a new export (drift.mjs's import edit, N = 1)`,
+  };
+}
+
 // A chain of edits for successive builds: step i gives one more page of the monolith's first section the client
 // import above. Each step edits its own file, so the steps apply on top of each other.
 export function chainEdits(app, k) {
@@ -120,4 +132,5 @@ export const EDITS = {
   "client-import": monoClientImport,
   "new-route": monoNewRoute,
   "layout-body": monoLayoutBody,
+  "util-import": monoUtilImport,
 };

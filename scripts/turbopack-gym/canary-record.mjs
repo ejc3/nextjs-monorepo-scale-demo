@@ -73,7 +73,8 @@ const stat = (xs) => {
 // it is now: a name rebuilt since the sweep must not relabel the sweep's builds.
 const bindings = {};
 function bind(r) {
-  const plain = r.binding.replace(/-fp$/, "");
+  const ship = r.binding.endsWith("-ship");
+  const plain = r.binding.replace(/-(fp|ship)$/, "");
   if (!(plain in MAP.bindings))
     throw new Error(`binding ${r.binding} is not in bench/turbopack-gym/canary-bindings.json`);
   const entry = MAP.bindings[plain];
@@ -84,6 +85,10 @@ function bind(r) {
     throw new Error(
       `run ${r.id}: binding ${r.binding} (head ${src.head}, diff ${src.diffSha256}) is not the source canary-bindings.json lists for it (${entry.diffSha256})`,
     );
+  if ((r.bindingSource?.profile === "ship") !== ship)
+    throw new Error(
+      `run ${r.id}: binding ${r.binding} was built with the ${r.bindingSource?.profile || "gym"} profile`,
+    );
   const had = bindings[r.binding];
   if (had && (had.head !== src.head || had.diffSha256 !== src.diffSha256))
     throw new Error(`run ${r.id}: binding ${r.binding} was built from another source than before`);
@@ -91,6 +96,7 @@ function bind(r) {
     patches: entry.patches,
     ...src,
     framePointers: /-fp$/.test(r.binding),
+    ...(ship ? { profile: "ship" } : {}),
   };
 }
 
@@ -277,7 +283,7 @@ for (const spec of a.profile || []) {
   const built = r ?? { id: name, binding: w.binding, bindingSource: w.bindingSource };
   if (r) boots.add(r.machine.boot);
   if (r) bind(r);
-  else if (!(built.binding.replace(/-fp$/, "") in MAP.bindings))
+  else if (!(built.binding.replace(/-(fp|ship)$/, "") in MAP.bindings))
     throw new Error(`binding ${built.binding} is not in bench/turbopack-gym/canary-bindings.json`);
   profiles[name] = {
     binding: built.binding,

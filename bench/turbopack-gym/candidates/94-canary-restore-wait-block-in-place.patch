@@ -1,0 +1,16 @@
+diff --git a/turbopack/crates/turbo-tasks-backend/src/backend/operation/mod.rs b/turbopack/crates/turbo-tasks-backend/src/backend/operation/mod.rs
+index 4048d7c7..0cb58937 100644
+--- a/turbopack/crates/turbo-tasks-backend/src/backend/operation/mod.rs
++++ b/turbopack/crates/turbo-tasks-backend/src/backend/operation/mod.rs
+@@ -434,7 +434,10 @@ impl<'e> ExecuteContext<'e> {
+             drop(task);
+             {
+                 let _span = info_span!("blocking on another thread reading").entered();
+-                listener.wait();
++                // The restoring thread's batch read hands its decoding to helper tasks on the
++                // runtime's workers. A worker that waits here without telling the runtime is
++                // one those helpers cannot run on.
++                turbo_tasks::block_in_place(|| listener.wait());
+             }
+             task = self.backend().storage.access_entry_mut(task_id);
+         }
