@@ -1272,6 +1272,19 @@ on the fixture; two rounds of the monolith's client import with task counters, e
 seed caches; chains of six successive client-import edits, each built on the previous build's
 `.next` (`fixture-bench.mjs --chain`), without task counters; and vercel/next.js#101627
 as posted (89) against canary on the fixture and on the monolith's new route and client import.
+`bench/turbopack-canary-ship.json` (`canary-record.mjs`) and `bench/turbopack-canary-ship-fixture.json`
+(`fixture-record.mjs`) are one boot of a dedicated 96-vCPU i8g.24xlarge and compare the gym's
+binding build (LTO off, 16 codegen units) with next.js's own release profile (thin LTO, one
+codegen unit; a binding named `<name>-ship`, `build.mjs`). The first holds, on 24 CPUs: canary,
+91, 86, 82 + 84 + 86 and #101627 (89) in both profiles and 82 + 84 + 86 + 91 in the release
+profile, at 1 and 10 imports, warm and cold; the six alone and with 85, with 91, with 85 + 91, with 86 and with 85 + 86, at 1 import;
+canary against candidate 94 (the cache restore wait in `block_in_place`) on 24 and on 96 CPUs;
+and task counts of canary and #101627 in the release profile, warm, at 1 and 10 imports. The
+second holds canary in both profiles through chains of six client-import edits as restored, with
+the restored cache read once before the build (`--preread`), with `.next` replaced by a reflink
+copy of itself before each step (`--fresh-inodes`) and with the chain's pages in reverse order
+(`--chain-reverse`); the monolith's three edits as restored and with the pre-read; and #101627
+against canary in the release profile on those three edits.
 A sweep's warm builds of one binding all start from one seed cache, so their range understates
 the spread between sweeps; the seed rounds give that spread. No doc cites these records yet, and
 numbers from different boots are not compared with each other.
