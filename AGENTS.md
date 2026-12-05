@@ -1315,9 +1315,13 @@ route on canary, one build each:
 `record.py` refuses a sweep with more than one build of a state, runs of more than one boot, a
 binding that is not the source `canary-bindings.json` lists, and a logged or profiled build of
 another tree than the sweep's edited one. The three scripts write under `NEW_ROUTE_OUT`.
-`tools/batch-groups-dump.patch` (`TURBOPACK_DUMP_BATCH_GROUPS`) writes every batch group's
-chunk groups and ordered items, which is how the moved items were found; it applies to canary
-and to 89, not on top of 95, which changes the same lines.
+`bench/turbopack-canary-batch-groups.json` (`tools/batch-groups/compare.py`) is from the same
+boot: `tools/batch-groups/dump.patch` (`TURBOPACK_DUMP_BATCH_GROUPS`, bindings `basedump` and
+`cgdump`, builds by `tools/batch-groups/dump.mjs`) writes every batch group's chunk groups and
+ordered items, and the record compares a cold build's groups with those of the warm build after
+one import, on canary and with 89: which groups are equal, and which hold the same items in
+another order. The patch applies to canary and to 89, not on top of 95, which changes the same
+lines.
 A sweep's warm builds of one binding all start from one seed cache, so their range understates
 the spread between sweeps; the seed rounds give that spread. No doc cites these records yet, and
 numbers from different boots are not compared with each other.

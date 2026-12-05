@@ -186,6 +186,19 @@
       ],
       "diffSha256": "ea681f72ad406a21"
     },
+    "basedump": {
+      "patches": [
+        "../tools/batch-groups/dump.patch"
+      ],
+      "diffSha256": "4f2848c9c4cea001"
+    },
+    "cgdump": {
+      "patches": [
+        "89-upstream-101627.patch",
+        "../tools/batch-groups/dump.patch"
+      ],
+      "diffSha256": "487d4c152e98897c"
+    },
     "basetl": {
       "patches": [
         "../tools/task-log.patch"
