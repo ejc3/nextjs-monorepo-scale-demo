@@ -1,0 +1,682 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/mod.rs b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+index 9853851e..46e7292f 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/mod.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+@@ -2625,14 +2625,17 @@ pub mod tests {
+     use super::*;
+     use crate::{
+         asset::{Asset, AssetContent},
+-        chunk::{ChunkItem, availability_info::AvailabilityInfo},
++        chunk::{ChunkItem, ChunkableModule, availability_info::AvailabilityInfo},
+         emit_collect::CollectingModule,
+         ident::AssetIdent,
+         issue::{CollectibleIssuesExt, IssueSeverity},
+         module::{ActivatableModule, Module, ModuleSideEffects, Modules},
+-        module_graph::chunk_group_info::{
+-            AsyncLoaderRelevantChunkGroups, AsyncLoaderRelevantChunkGroupsMap, ChunkGroup,
+-            ChunkGroupKey, ChunkGroupKind, EntryHeuristics, chunk_group_at,
++        module_graph::{
++            chunk_group_info::{
++                AsyncLoaderRelevantChunkGroups, AsyncLoaderRelevantChunkGroupsMap, ChunkGroup,
++                ChunkGroupKey, ChunkGroupKind, EntryHeuristics, chunk_group_at,
++            },
++            module_batch::{ModuleBatchGroup, ModuleOrBatch},
+         },
+         reference::{ModuleReference, ModuleReferences},
+         resolve::ModuleResolveResult,
+@@ -3567,18 +3570,81 @@ pub mod tests {
+     }
+ 
+     /// Creates the mock module for `path`. Files named `collect*.js` become collecting modules
+-    /// (namespace `ns`), files named `proxy*.js` activatable modules, everything else a plain
+-    /// [`MockModule`].
++    /// (namespace `ns`), files named `proxy*.js` activatable modules, files named `chunk*.js`
++    /// chunkable modules, everything else a plain [`MockModule`].
+     fn mock_module(path: FileSystemPath, repo: Vc<TestRepo>) -> Vc<Box<dyn Module>> {
+         if path.file_name().starts_with("collect") {
+             Vc::upcast(MockCollectingModule::new(path, repo))
+         } else if path.file_name().starts_with("proxy") {
+             Vc::upcast(MockActivatableModule::new(path, repo))
++        } else if path.file_name().starts_with("chunk") {
++            Vc::upcast(MockChunkableModule::new(path, repo))
+         } else {
+             Vc::upcast(MockModule::new(path, repo))
+         }
+     }
+ 
++    /// A [`MockModule`] that is also a [`ChunkableModule`], so that module batches treat it as
++    /// they treat a module with code. It can't be turned into a chunk item.
++    #[turbo_tasks::value]
++    struct MockChunkableModule {
++        inner: ResolvedVc<MockModule>,
++    }
++
++    #[turbo_tasks::value_impl]
++    impl MockChunkableModule {
++        #[turbo_tasks::function]
++        async fn new(path: FileSystemPath, repo: ResolvedVc<TestRepo>) -> Result<Vc<Self>> {
++            Ok(Self {
++                inner: MockModule::new(path, *repo).to_resolved().await?,
++            }
++            .cell())
++        }
++    }
++
++    #[turbo_tasks::value_impl]
++    impl Asset for MockChunkableModule {
++        #[turbo_tasks::function]
++        fn content(&self) -> Vc<AssetContent> {
++            panic!("MockChunkableModule::content shouldn't be called")
++        }
++    }
++
++    #[turbo_tasks::value_impl]
++    impl Module for MockChunkableModule {
++        #[turbo_tasks::function]
++        fn ident(&self) -> Vc<AssetIdent> {
++            self.inner.ident()
++        }
++
++        #[turbo_tasks::function]
++        fn source(&self) -> Vc<crate::source::OptionSource> {
++            Vc::cell(None)
++        }
++
++        #[turbo_tasks::function]
++        fn references(&self) -> Vc<ModuleReferences> {
++            self.inner.references()
++        }
++
++        #[turbo_tasks::function]
++        fn side_effects(self: Vc<Self>) -> Vc<ModuleSideEffects> {
++            ModuleSideEffects::SideEffectful.cell()
++        }
++    }
++
++    #[turbo_tasks::value_impl]
++    impl ChunkableModule for MockChunkableModule {
++        #[turbo_tasks::function]
++        fn as_chunk_item(
++            &self,
++            _module_graph: Vc<ModuleGraph>,
++            _chunking_context: Vc<Box<dyn ChunkingContext>>,
++        ) -> Vc<Box<dyn ChunkItem>> {
++            panic!("MockChunkableModule::as_chunk_item shouldn't be called")
++        }
++    }
++
+     /// A [`MockModule`] that is also an [`ActivatableModule`].
+     #[turbo_tasks::value]
+     struct MockActivatableModule {
+@@ -4573,6 +4639,7 @@ pub mod tests {
+             // Heuristics: async groups inherit from the groups of the referencing module, merged
+             // groups from their parent group.
+             let mut heuristics = (0..chunk_groups.len())
++                .filter(|&i| !chunk_group_at(&chunk_groups, i).unwrap().is_unused_number())
+                 .map(|i| {
+                     (
+                         describe(&chunk_groups, i, names),
+@@ -5689,4 +5756,563 @@ pub mod tests {
+         })
+         .await
+     }
++
++    /// Two chunk groups, with the entries `a.js` and `b.js`. Both reference `chunk-s1.js` and
++    /// `chunk-s2.js`, which therefore are one batch group. From step 2 on, both entries reference
++    /// them in the other order, so whichever entry is walked first finds them in the other order.
++    /// `b.js` references `x.js` between the two, so they never become one batch.
++    #[turbo_tasks::function(operation, root)]
++    async fn batch_group_test_graph(step: ResolvedVc<TestStep>) -> Result<Vc<ModuleGraph>> {
++        let fs = VirtualFileSystem::new_with_name(rcstr!("test"));
++        let root = fs.root().await?;
++        let (first, second) = if *step.await?.get() >= 2 {
++            ("chunk-s2.js", "chunk-s1.js")
++        } else {
++            ("chunk-s1.js", "chunk-s2.js")
++        };
++        let repo = TestRepo::new(
++            &root,
++            [
++                ("a.js", vec![first, second]),
++                ("b.js", vec![first, "x.js", second]),
++            ],
++        );
++        let entries = ["a.js", "b.js"]
++            .into_iter()
++            .map(async |name| {
++                Ok(ChunkGroupEntry::Entry {
++                    modules: vec![mock_module(root.join(name)?, repo).to_resolved().await?],
++                    heuristics: EntryHeuristics::default(),
++                })
++            })
++            .try_join()
++            .await?;
++        let graph = SingleModuleGraph::new_with_entries(
++            GraphEntries::from_chunk_groups(entries).resolved_cell(),
++            ModuleGraphOptions::default(),
++        );
++        Ok(ModuleGraph::from_graphs(vec![graph], None).connect())
++    }
++
++    /// Two chunk groups, with the entries `a.js` and `b.js`, which both reference `chunk-s1.js`,
++    /// `x.js` and `chunk-s2.js`: one batch group. From step 2 on there is a third chunk group, whose
++    /// entry `0.js` references the same two modules. It comes first, so it also renumbers the
++    /// chunk groups of `a.js` and `b.js`.
++    #[turbo_tasks::function(operation, root)]
++    async fn batch_group_added_entry_test_graph(
++        step: ResolvedVc<TestStep>,
++    ) -> Result<Vc<ModuleGraph>> {
++        let fs = VirtualFileSystem::new_with_name(rcstr!("test"));
++        let root = fs.root().await?;
++        let shared = vec!["chunk-s1.js", "x.js", "chunk-s2.js"];
++        let repo = TestRepo::new(
++            &root,
++            [
++                ("0.js", shared.clone()),
++                ("a.js", shared.clone()),
++                ("b.js", shared),
++            ],
++        );
++        let names: &[&str] = if *step.await?.get() >= 2 {
++            &["0.js", "a.js", "b.js"]
++        } else {
++            &["a.js", "b.js"]
++        };
++        let entries = names
++            .iter()
++            .map(async |name| {
++                Ok(ChunkGroupEntry::Entry {
++                    modules: vec![mock_module(root.join(name)?, repo).to_resolved().await?],
++                    heuristics: EntryHeuristics::default(),
++                })
++            })
++            .try_join()
++            .await?;
++        let graph = SingleModuleGraph::new_with_entries(
++            GraphEntries::from_chunk_groups(entries).resolved_cell(),
++            ModuleGraphOptions::default(),
++        );
++        Ok(ModuleGraph::from_graphs(vec![graph], None).connect())
++    }
++
++    #[turbo_tasks::value]
++    struct BatchGroupTestResult {
++        group: ResolvedVc<ModuleBatchGroup>,
++        /// The file names of the group's modules, sorted.
++        names: Vec<RcStr>,
++        /// The number of chunk groups the group is in.
++        chunk_groups: usize,
++    }
++
++    /// The batch group that contains the module named `name`.
++    #[turbo_tasks::function(operation, root)]
++    async fn batch_group_operation(
++        graph: OperationVc<ModuleGraph>,
++        name: RcStr,
++    ) -> Result<Vc<BatchGroupTestResult>> {
++        let graph = graph.connect();
++        let mut found = None;
++        for module in graph.await?.iter_nodes() {
++            if module.ident().await?.path.file_name() == name.as_str() {
++                found = Some(module);
++            }
++        }
++        let module = found.context("the graph has no module of that name")?;
++        let batches = graph
++            .module_batches(BatchingConfig::new(BatchingConfig::default()))
++            .await?;
++        let group = batches
++            .get_batch_group(&ModuleOrBatch::Module(module))
++            .context("the module is in no batch group")?;
++        let group_ref = group.await?;
++        let chunk_groups = group_ref.chunk_groups.count_ones();
++        let mut names = group_ref
++            .items
++            .iter()
++            .map(async |item| match item {
++                ModuleOrBatch::Module(module) => {
++                    Ok(Some(RcStr::from(module.ident().await?.path.file_name())))
++                }
++                // stands for modules that are not chunkable
++                ModuleOrBatch::None(_) => Ok(None),
++                ModuleOrBatch::Batch(_) => anyhow::bail!("expected the group to hold no batch"),
++            })
++            .try_join()
++            .await?
++            .into_iter()
++            .flatten()
++            .collect::<Vec<_>>();
++        names.sort();
++        Ok(BatchGroupTestResult {
++            group,
++            names,
++            chunk_groups,
++        }
++        .cell())
++    }
++
++    /// A batch group is the same group for as long as it holds the same modules for the same
++    /// chunk groups. The order in which the modules were found is not part of it: when a module
++    /// references the group's modules in another order, the group is not a new one, which every
++    /// chunk group that contains it would have to chunk again.
++    #[turbo_tasks::value(transparent)]
++    struct TestChunkGroupNumbers(Vec<u32>);
++
++    /// The numbers of the chunk groups that contain the module named `name`.
++    #[turbo_tasks::function(operation, root)]
++    async fn chunk_group_numbers_operation(
++        graph: OperationVc<ModuleGraph>,
++        name: RcStr,
++    ) -> Result<Vc<TestChunkGroupNumbers>> {
++        let graph = graph.connect();
++        let mut found = None;
++        for module in graph.await?.iter_nodes() {
++            if module.ident().await?.path.file_name() == name.as_str() {
++                found = Some(module);
++            }
++        }
++        let module = found.context("the graph has no module of that name")?;
++        let chunk_group_info = graph.chunk_group_info().await?;
++        let chunk_groups = chunk_group_info
++            .module_chunk_groups
++            .get(&module)
++            .await?
++            .context("the module is in no chunk group")?;
++        Ok(Vc::cell(chunk_groups.iter().collect()))
++    }
++
++    /// A chunk group keeps its number when another chunk group is added, also one whose entry
++    /// comes first. The numbers are in the chunk groups of every module, in availabilities and in
++    /// merged chunk groups, so a chunk group that got another number would be chunked again.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn test_chunk_group_number_survives_an_added_chunk_group() {
++        run_turbo_test(async {
++            let step_op = test_step_operation();
++            let step_vc = step_op.resolve().strongly_consistent().await?;
++            let step = step_op.read_strongly_consistent().await?;
++            step.set(1);
++
++            let graph_op = batch_group_added_entry_test_graph(step_vc);
++            let a_op = chunk_group_numbers_operation(graph_op, rcstr!("a.js"));
++            let b_op = chunk_group_numbers_operation(graph_op, rcstr!("b.js"));
++            let a = a_op.read_strongly_consistent().await?;
++            let b = b_op.read_strongly_consistent().await?;
++            assert_eq!(a.len(), 1);
++            assert_eq!(b.len(), 1);
++            assert_ne!(*a, *b);
++
++            step.set(2);
++            assert_eq!(
++                *a_op.read_strongly_consistent().await?,
++                *a,
++                "the chunk group of a.js must keep its number"
++            );
++            assert_eq!(
++                *b_op.read_strongly_consistent().await?,
++                *b,
++                "the chunk group of b.js must keep its number"
++            );
++            Ok(())
++        })
++        .await
++    }
++
++    /// A batch group is the same group when a chunk group is added that contains its modules. The
++    /// group is then in one more chunk group, and the chunk groups have other numbers, but it
++    /// holds the same modules: a new group would have every chunk group that contains it chunked
++    /// into new chunks.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn test_batch_group_survives_an_added_chunk_group() {
++        run_turbo_test(async {
++            let step_op = test_step_operation();
++            let step_vc = step_op.resolve().strongly_consistent().await?;
++            let step = step_op.read_strongly_consistent().await?;
++            step.set(1);
++
++            let group_op = batch_group_operation(
++                batch_group_added_entry_test_graph(step_vc),
++                rcstr!("chunk-s1.js"),
++            );
++            let before = group_op.read_strongly_consistent().await?;
++            assert_eq!(
++                before.names,
++                vec![rcstr!("chunk-s1.js"), rcstr!("chunk-s2.js"), rcstr!("x.js")]
++            );
++            assert_eq!(before.chunk_groups, 2);
++
++            step.set(2);
++            let after = group_op.read_strongly_consistent().await?;
++            assert_eq!(after.names, before.names);
++            assert_eq!(after.chunk_groups, 3, "the group is in the added chunk group");
++            assert_eq!(
++                after.group, before.group,
++                "the same modules must be the same batch group when a chunk group is added"
++            );
++            Ok(())
++        })
++        .await
++    }
++
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn test_batch_group_is_independent_of_discovery_order() {
++        run_turbo_test(async {
++            let step_op = test_step_operation();
++            let step_vc = step_op.resolve().strongly_consistent().await?;
++            let step = step_op.read_strongly_consistent().await?;
++            step.set(1);
++
++            let group_op =
++                batch_group_operation(batch_group_test_graph(step_vc), rcstr!("chunk-s1.js"));
++            let before = group_op.read_strongly_consistent().await?;
++            assert_eq!(
++                before.names,
++                vec![rcstr!("chunk-s1.js"), rcstr!("chunk-s2.js")]
++            );
++
++            step.set(2);
++            let after = group_op.read_strongly_consistent().await?;
++            assert_eq!(after.names, before.names);
++            assert_eq!(
++                after.group, before.group,
++                "the same modules for the same chunk groups must be the same batch group"
++            );
++            Ok(())
++        })
++        .await
++    }
++
++    /// What [`ChunkGroupInfo::distinct_isolated_merged_groups`] keeps of the isolated merged chunk
++    /// groups of a graph.
++    #[turbo_tasks::value]
++    struct DistinctGroupsTestResult {
++        /// The entries of each isolated merged chunk group of the graph, sorted.
++        all: Vec<RcStr>,
++        /// The entries of each group that is kept, sorted.
++        distinct: Vec<RcStr>,
++        /// The modules that are in one of two groups with the same entries and not in the other.
++        differing: Vec<RcStr>,
++    }
++
++    /// Three pages with an isolated reference each, all with one merge tag: two pages to
++    /// `client.js` and one to `other.js`.
++    #[turbo_tasks::function(operation, root)]
++    async fn distinct_groups_operation() -> Result<Vc<DistinctGroupsTestResult>> {
++        let fs = VirtualFileSystem::new_with_name(rcstr!("test"));
++        let root = fs.root().await?;
++        let isolated = || ChunkingType::Isolated {
++            _ty: crate::chunk::ChunkGroupType::Entry,
++            merge_tag: Some(rcstr!("m")),
++        };
++        let repo = TestRepo::new_with_chunking_types(
++            &root,
++            [
++                ("page1.js", vec!["client.js"]),
++                ("page2.js", vec!["client.js"]),
++                ("page3.js", vec!["other.js"]),
++                ("client.js", vec!["lib.js"]),
++                ("other.js", vec!["lib.js"]),
++            ],
++            [
++                ("page1.js", "client.js", isolated()),
++                ("page2.js", "client.js", isolated()),
++                ("page3.js", "other.js", isolated()),
++            ],
++        );
++        let entries = ["page1.js", "page2.js", "page3.js"]
++            .iter()
++            .map(async |name| {
++                Ok(ChunkGroupEntry::Entry {
++                    modules: vec![mock_module(root.join(name)?, repo).to_resolved().await?],
++                    heuristics: EntryHeuristics::default(),
++                })
++            })
++            .try_join()
++            .await?;
++        let graph = SingleModuleGraph::new_with_entries(
++            GraphEntries::from_chunk_groups(entries).resolved_cell(),
++            ModuleGraphOptions::default(),
++        );
++        let names: FxHashMap<ResolvedVc<Box<dyn Module>>, RcStr> = graph
++            .connect()
++            .await?
++            .modules
++            .keys()
++            .map(async |m| Ok((*m, m.ident().await?.path.path.clone())))
++            .try_join()
++            .await?
++            .into_iter()
++            .collect();
++        let describe = |group: &ChunkGroup| -> RcStr {
++            group
++                .entries()
++                .map(|module| names[&module].as_str())
++                .collect::<Vec<_>>()
++                .join(",")
++                .into()
++        };
++
++        let info_vc = ModuleGraph::from_graphs(vec![graph], None)
++            .connect()
++            .chunk_group_info();
++        let info = info_vc.await?;
++        let chunk_groups = info.chunk_groups.await?;
++        let merged = chunk_groups
++            .iter()
++            .enumerate()
++            .filter(|(_, group)| matches!(group, ChunkGroup::IsolatedMerged { .. }))
++            .collect::<Vec<_>>();
++
++        let mut all = merged
++            .iter()
++            .map(|(_, group)| describe(group))
++            .collect::<Vec<_>>();
++        all.sort();
++
++        let mut distinct = Vec::new();
++        for key in info_vc
++            .distinct_isolated_merged_groups(merged.iter().map(|(_, group)| group.key()).collect())
++            .await?
++            .iter()
++        {
++            distinct.push(describe(&info_vc.get_chunk_group(key.clone()).await?));
++        }
++        distinct.sort();
++
++        let module_chunk_groups = info.module_chunk_groups.await?;
++        let mut differing = Vec::new();
++        for (a, group_a) in &merged {
++            for (b, group_b) in &merged {
++                if a < b && describe(group_a) == describe(group_b) {
++                    for (module, groups) in module_chunk_groups.iter() {
++                        if groups.contains(*a as u32) != groups.contains(*b as u32) {
++                            differing.push(names[module].clone());
++                        }
++                    }
++                }
++            }
++        }
++
++        Ok(DistinctGroupsTestResult {
++            all,
++            distinct,
++            differing,
++        }
++        .cell())
++    }
++
++    /// Isolated merged chunk groups with the same merge tag and entries hold the same modules, and
++    /// one of them is kept. A caller that chunks them together then passes on the same list, and
++    /// the same availability, when another parent gets such a group.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn test_distinct_isolated_merged_groups() {
++        run_turbo_test(async {
++            let result = distinct_groups_operation()
++                .read_strongly_consistent()
++                .await?;
++            assert_eq!(result.all, ["client.js", "client.js", "other.js"]);
++            assert_eq!(result.distinct, ["client.js", "other.js"]);
++            assert_eq!(
++                result.differing,
++                Vec::<RcStr>::new(),
++                "groups with the same entries must hold the same modules"
++            );
++            Ok(())
++        })
++        .await
++    }
++
++    /// The entry `a.js` with an async reference to `lazy.js`. From step 2 on there is another
++    /// entry before it, `0.js`, with an async reference to `lazy0.js`.
++    #[turbo_tasks::function(operation, root)]
++    async fn added_entry_with_async_test_graph(
++        step: ResolvedVc<TestStep>,
++    ) -> Result<Vc<ModuleGraph>> {
++        let fs = VirtualFileSystem::new_with_name(rcstr!("test"));
++        let root = fs.root().await?;
++        let repo = TestRepo::new_with_chunking_types(
++            &root,
++            [("0.js", vec!["lazy0.js"]), ("a.js", vec!["lazy.js"])],
++            [
++                ("0.js", "lazy0.js", ChunkingType::Async),
++                ("a.js", "lazy.js", ChunkingType::Async),
++            ],
++        );
++        let names: &[&str] = if *step.await?.get() >= 2 {
++            &["0.js", "a.js"]
++        } else {
++            &["a.js"]
++        };
++        let entries = names
++            .iter()
++            .map(async |name| {
++                Ok(ChunkGroupEntry::Entry {
++                    modules: vec![mock_module(root.join(name)?, repo).to_resolved().await?],
++                    heuristics: EntryHeuristics::default(),
++                })
++            })
++            .try_join()
++            .await?;
++        let graph = SingleModuleGraph::new_with_entries(
++            GraphEntries::from_chunk_groups(entries).resolved_cell(),
++            ModuleGraphOptions::default(),
++        );
++        Ok(ModuleGraph::from_graphs(vec![graph], None).connect())
++    }
++
++    /// A chunk group that is not an entry (here the async chunk group of `lazy.js`) keeps its
++    /// number too when an entry is added whose own chunk groups are found before it.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn test_found_chunk_group_number_survives_an_added_chunk_group() {
++        run_turbo_test(async {
++            let step_op = test_step_operation();
++            let step_vc = step_op.resolve().strongly_consistent().await?;
++            let step = step_op.read_strongly_consistent().await?;
++            step.set(1);
++
++            let graph_op = added_entry_with_async_test_graph(step_vc);
++            let lazy_op = chunk_group_numbers_operation(graph_op, rcstr!("lazy.js"));
++            let lazy = lazy_op.read_strongly_consistent().await?;
++            assert_eq!(lazy.len(), 1);
++
++            step.set(2);
++            assert_eq!(
++                *lazy_op.read_strongly_consistent().await?,
++                *lazy,
++                "the async chunk group of lazy.js must keep its number"
++            );
++            Ok(())
++        })
++        .await
++    }
++
++    /// For every merged chunk group of the graph, its number and its parent's.
++    #[turbo_tasks::value(transparent)]
++    struct MergedGroupNumbers(Vec<(u32, u32)>);
++
++    /// Sixteen pages, each with an isolated reference (merge tag `m`) to a module of its own,
++    /// which has an isolated reference (merge tag `n`) to another: a merged chunk group per page
++    /// and one merged into that.
++    #[turbo_tasks::function(operation, root)]
++    async fn nested_merged_groups_operation() -> Result<Vc<MergedGroupNumbers>> {
++        let fs = VirtualFileSystem::new_with_name(rcstr!("test"));
++        let root = fs.root().await?;
++        let isolated = |merge_tag: RcStr| ChunkingType::Isolated {
++            _ty: crate::chunk::ChunkGroupType::Entry,
++            merge_tag: Some(merge_tag),
++        };
++        let names = (0..16)
++            .map(|i| {
++                (
++                    format!("page{i}.js"),
++                    format!("client{i}.js"),
++                    format!("inner{i}.js"),
++                )
++            })
++            .collect::<Vec<_>>();
++        let repo = TestRepo::new_with_chunking_types(
++            &root,
++            names.iter().flat_map(|(page, client, inner)| {
++                [
++                    (page.as_str(), vec![client.as_str()]),
++                    (client.as_str(), vec![inner.as_str()]),
++                ]
++            }),
++            names.iter().flat_map(|(page, client, inner)| {
++                [
++                    (page.as_str(), client.as_str(), isolated(rcstr!("m"))),
++                    (client.as_str(), inner.as_str(), isolated(rcstr!("n"))),
++                ]
++            }),
++        );
++        let entries = names
++            .iter()
++            .map(async |(page, _, _)| {
++                Ok(ChunkGroupEntry::Entry {
++                    modules: vec![mock_module(root.join(page)?, repo).to_resolved().await?],
++                    heuristics: EntryHeuristics::default(),
++                })
++            })
++            .try_join()
++            .await?;
++        let graph = SingleModuleGraph::new_with_entries(
++            GraphEntries::from_chunk_groups(entries).resolved_cell(),
++            ModuleGraphOptions::default(),
++        );
++        let info = ModuleGraph::from_graphs(vec![graph], None)
++            .connect()
++            .chunk_group_info()
++            .await?;
++        let chunk_groups = info.chunk_groups.await?;
++        Ok(Vc::cell(
++            chunk_groups
++                .iter()
++                .enumerate()
++                .filter(|(_, group)| !group.is_unused_number())
++                .filter_map(|(number, group)| {
++                    Some((number as u32, group.get_merged_parent()? as u32))
++                })
++                .collect(),
++        ))
++    }
++
++    /// A merged chunk group has a higher number than its parent, also when it is merged into a
++    /// merged chunk group. `compute_module_batches` visits the chunk groups in the order of their
++    /// numbers and relies on it.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn test_merged_chunk_group_follows_its_parent() {
++        run_turbo_test(async {
++            let merged = nested_merged_groups_operation()
++                .read_strongly_consistent()
++                .await?;
++            assert_eq!(merged.len(), 32, "a merged chunk group per page and one in each");
++            for &(number, parent) in merged.iter() {
++                assert!(
++                    parent < number,
++                    "merged chunk group {number} comes before its parent {parent}"
++                );
++            }
++            Ok(())
++        })
++        .await
++    }
+ }

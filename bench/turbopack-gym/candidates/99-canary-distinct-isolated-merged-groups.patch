@@ -1,0 +1,95 @@
+diff --git a/crates/next-core/src/next_app/app_client_references_chunks.rs b/crates/next-core/src/next_app/app_client_references_chunks.rs
+index 5f9152a7..15bc7881 100644
+--- a/crates/next-core/src/next_app/app_client_references_chunks.rs
++++ b/crates/next-core/src/next_app/app_client_references_chunks.rs
+@@ -146,7 +146,19 @@ async fn derived_isolated_merged_groups(
+         }
+     }
+ 
+-    Ok(groups.into_values().collect())
++    let groups: SmallVec<[ChunkGroupKey; 1]> = groups.into_values().collect();
++    if groups.len() <= 1 {
++        return Ok(groups);
++    }
++    // The references every route shares are in one merged group per route, all with the same
++    // entries. Chunk one of them: the list and the availability that follows from it then stay the
++    // same when a route is added, and so do the chunk groups of every route chunked after it.
++    Ok(chunk_group_info
++        .distinct_isolated_merged_groups(groups)
++        .await?
++        .iter()
++        .cloned()
++        .collect())
+ }
+ 
+ fn client_references_by_server_component(
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+index dce4bc42..9297c573 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+@@ -6,6 +6,7 @@ use either::Either;
+ use indexmap::map::Entry;
+ use petgraph::{algo::tarjan_scc, graphmap::DiGraphMap};
+ use rustc_hash::{FxHashMap, FxHashSet};
++use smallvec::SmallVec;
+ use tracing::Instrument;
+ use turbo_bitset::Bitset;
+ use turbo_rcstr::RcStr;
+@@ -123,6 +124,10 @@ pub struct ChunkGroupSummaries(Vec<ChunkGroupSummary>);
+ #[turbo_tasks::value(transparent)]
+ pub struct OptionChunkGroupSummary(Option<ChunkGroupSummary>);
+ 
++/// A list of chunk group keys, see [`ChunkGroupInfo::distinct_isolated_merged_groups`].
++#[turbo_tasks::value(transparent)]
++pub struct ChunkGroupKeys(Vec<ChunkGroupKey>);
++
+ /// Indices of chunk groups in [`ChunkGroupInfo::chunk_groups`].
+ #[turbo_tasks::value(transparent)]
+ pub struct ChunkGroupIndices(Vec<u32>);
+@@ -365,6 +370,46 @@ impl ChunkGroupInfo {
+         Ok(Vc::cell(result))
+     }
+ 
++    /// `keys` without every isolated merged chunk group that has the merge tag and the entries of
++    /// an earlier one in the list.
++    ///
++    /// The modules of a merged chunk group are the ones its entries reach. Two isolated merged
++    /// groups with the same merge tag and the same entries therefore hold the same modules,
++    /// whatever their parents are: chunking both gives the chunks of one, and a module is in one
++    /// exactly when it is in the other, so each makes the same modules available.
++    ///
++    /// A caller that chunks many such groups together (the client references every route shares
++    /// form one group per route) chunks the result instead. That list, and the availability that
++    /// follows from it, stays the same when another such group appears.
++    #[turbo_tasks::function]
++    pub async fn distinct_isolated_merged_groups(
++        self: Vc<Self>,
++        keys: SmallVec<[ChunkGroupKey; 1]>,
++    ) -> Result<Vc<ChunkGroupKeys>> {
++        let indices = self.chunk_group_indices().keyed_reader().await?;
++        let chunk_groups = self.chunk_groups().keyed_reader().await?;
++        let mut seen = FxHashSet::default();
++        let mut distinct = Vec::new();
++        for key in keys {
++            if matches!(key, ChunkGroupKey::IsolatedMerged { .. }) {
++                let index = *indices
++                    .get(&key)
++                    .context("isolated merged chunk group is not a chunk group of the graph")?;
++                if let ChunkGroup::IsolatedMerged {
++                    merge_tag, entries, ..
++                } = keyed_chunk_group_at(&chunk_groups, index as usize)?
++                    && !seen.insert((merge_tag, entries))
++                {
++                    continue;
++                }
++            }
++            distinct.push(key);
++        }
++        drop(chunk_groups);
++        drop(indices);
++        Ok(Vc::cell(distinct))
++    }
++
+     /// Returns the indices of the chunk groups containing loaders of `module`, including their
+     /// transitive importers across async boundaries. Non-async groups terminate a path; an async
+     /// cycle is visited only once.

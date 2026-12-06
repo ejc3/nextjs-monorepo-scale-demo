@@ -1,0 +1,176 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+index f9ab98a4..834d71aa 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+@@ -10,8 +10,8 @@ use tracing::Instrument;
+ use turbo_bitset::Bitset;
+ use turbo_rcstr::RcStr;
+ use turbo_tasks::{
+-    FxIndexMap, FxIndexSet, NonLocalValue, OrderedAutoSet, ReadRef, ResolvedVc, TryJoinIterExt,
+-    ValueToString, Vc, debug::ValueDebugFormat, turbofmt,
++    FxIndexMap, FxIndexSet, NonLocalValue, OrderedAutoSet, ReadRef, ResolvedVc, ShrinkToFit,
++    TryJoinIterExt, ValueToString, Vc, debug::ValueDebugFormat, turbofmt,
+ };
+ use turbo_tasks_hash::Xxh3Hash64Hasher;
+ 
+@@ -592,7 +592,19 @@ pub enum ChunkGroup {
+     Collected(ResolvedVc<Box<dyn Module>>),
+ }
+ 
++/// The merge tag prefix of the chunk groups that stand for unused chunk group numbers, see
++/// [`ChunkGroup::is_unused_number`].
++const UNUSED_NUMBER_MERGE_TAG: &str = "unused chunk group number ";
++
+ impl ChunkGroup {
++    /// Whether this is not a chunk group but an unused number in the numbering of the chunk
++    /// groups: a shared merged chunk group without entries, which no module is in. See the
++    /// numbering in [`compute_chunk_group_info`].
++    pub fn is_unused_number(&self) -> bool {
++        matches!(self, ChunkGroup::SharedMerged { merge_tag, entries, .. }
++            if entries.is_empty() && merge_tag.starts_with(UNUSED_NUMBER_MERGE_TAG))
++    }
++
+     /// Returns the parent group when this chunk group is a merged group. In that case `entries()`
+     /// are in unspecified order.
+     pub fn get_merged_parent(&self) -> Option<usize> {
+@@ -1189,6 +1201,140 @@ pub async fn compute_chunk_group_info(
+         span.record("visit_count", visit_count);
+         span.record("chunk_group_count", chunk_groups_map.len());
+ 
++        // Give the chunk groups numbers that do not depend on the other chunk groups, as far as a
++        // dense numbering can. Up to here a chunk group has the number of the order it was found
++        // in: the entries first, then the ones the traversal reached. With those numbers, one
++        // more entry renumbers every chunk group after it, and the numbers are in the bitsets of
++        // `module_chunk_groups`, in availabilities and in the keys of merged chunk groups, which
++        // are inputs of the tasks that chunk every other chunk group.
++        //
++        // A chunk group goes into one of a number of buckets by a hash of its identity (module
++        // idents and merge tags, never a number), and into a place in the bucket by the same hash.
++        // Every bucket has room for `STABLE_ID_BUCKET_SIZE` chunk groups and is about a quarter to
++        // half full; the unused numbers are chunk groups without entries. Another chunk group then
++        // renumbers only the ones that wanted the same place in the same bucket, and all of them
++        // when the number of buckets changes.
++        if !chunk_groups_map.is_empty() {
++            const STABLE_ID_BUCKET_SIZE: usize = 64;
++            let found_keys = chunk_groups_map
++                .keys()
++                .cloned()
++                .collect::<OrderedAutoSet<_>>();
++            let hashes = found_keys
++                .iter()
++                .map(async |key| Ok(chunk_group_ident_hash(&key.ident_str(&found_keys).await?)))
++                .try_join()
++                .await?;
++            drop(found_keys);
++            // by hash; chunk groups with one hash keep the order they were found in
++            let mut order = (0..hashes.len()).collect::<Vec<_>>();
++            order.sort_unstable_by_key(|&found| (hashes[found], found));
++            let mut bucket_bits = (hashes.len() * 2 / STABLE_ID_BUCKET_SIZE)
++                .next_power_of_two()
++                .ilog2();
++            let numbers = loop {
++                let bucket_of = |hash: u64| {
++                    if bucket_bits == 0 {
++                        0
++                    } else {
++                        (hash >> (64 - bucket_bits)) as usize
++                    }
++                };
++                let mut numbers = vec![0u32; hashes.len()];
++                let mut bucket = usize::MAX;
++                let mut used = 0u64;
++                let mut overflow = false;
++                for &found in &order {
++                    let hash = hashes[found];
++                    if bucket_of(hash) != bucket {
++                        bucket = bucket_of(hash);
++                        used = 0;
++                    }
++                    if used == u64::MAX {
++                        overflow = true;
++                        break;
++                    }
++                    // The place in the bucket is the low bits of the hash, or the next free one
++                    // after it. The hashes are visited in order, so the places of a bucket depend
++                    // only on the hashes in it, and another chunk group in the bucket moves only
++                    // the ones whose place it takes.
++                    let mut place = (hash % STABLE_ID_BUCKET_SIZE as u64) as usize;
++                    while used & (1 << place) != 0 {
++                        place = (place + 1) % STABLE_ID_BUCKET_SIZE;
++                    }
++                    used |= 1 << place;
++                    numbers[found] = (bucket * STABLE_ID_BUCKET_SIZE + place) as u32;
++                }
++                if !overflow {
++                    break numbers;
++                }
++                bucket_bits += 1;
++            };
++            let number_count = (1usize << bucket_bits) * STABLE_ID_BUCKET_SIZE;
++            let renumber = |chunk_groups: &Bitset| {
++                let mut renumbered =
++                    Bitset::from_iter(chunk_groups.iter().map(|found| numbers[found as usize]));
++                // The sets are stored in cells and are task inputs.
++                renumbered.shrink_to_fit();
++                renumbered
++            };
++
++            let mut numbered = Vec::new();
++            numbered.resize_with(number_count, || None);
++            for (found, (key, merged_entries)) in
++                std::mem::take(&mut chunk_groups_map).into_iter().enumerate()
++            {
++                let key = match key {
++                    ChunkGroupKey::IsolatedMerged { parent, merge_tag } => {
++                        ChunkGroupKey::IsolatedMerged {
++                            parent: ChunkGroupId(numbers[*parent as usize]),
++                            merge_tag,
++                        }
++                    }
++                    ChunkGroupKey::SharedMerged { parent, merge_tag } => {
++                        ChunkGroupKey::SharedMerged {
++                            parent: ChunkGroupId(numbers[*parent as usize]),
++                            merge_tag,
++                        }
++                    }
++                    key => key,
++                };
++                numbered[numbers[found] as usize] = Some((key, merged_entries));
++            }
++            // An unused number is a shared merged chunk group without entries, which no module
++            // is in.
++            let unused_parent = ChunkGroupId(numbers[0]);
++            chunk_groups_map = numbered
++                .into_iter()
++                .enumerate()
++                .map(|(number, chunk_group)| {
++                    chunk_group.unwrap_or_else(|| {
++                        (
++                            ChunkGroupKey::SharedMerged {
++                                parent: unused_parent,
++                                merge_tag: format!("{UNUSED_NUMBER_MERGE_TAG}{number}").into(),
++                            },
++                            FxIndexSet::default(),
++                        )
++                    })
++                })
++                .collect();
++            if chunk_groups_map.len() != number_count {
++                bail!("two chunk groups have the same key after numbering");
++            }
++
++            for chunk_groups in module_chunk_groups.values_mut() {
++                *chunk_groups = renumber(chunk_groups);
++            }
++            for chunk_groups in async_loader_chunk_groups.values_mut() {
++                *chunk_groups = renumber(chunk_groups);
++            }
++            inherits_from = inherits_from
++                .into_iter()
++                .map(|(source, targets)| (numbers[source as usize], renumber(&targets)))
++                .collect();
++        }
++
+         static PRINT_CHUNK_GROUP_INFO: LazyLock<bool> =
+             LazyLock::new(|| match std::env::var_os("TURBOPACK_PRINT_CHUNK_GROUPS") {
+                 Some(v) => v == "1",

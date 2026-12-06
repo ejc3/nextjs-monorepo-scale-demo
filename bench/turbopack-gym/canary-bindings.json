@@ -204,6 +204,126 @@
         "../tools/task-log.patch"
       ],
       "diffSha256": "459c9617332285c0"
+    },
+    "prop": {
+      "patches": [
+        "82-canary-manifest-shared.patch",
+        "84-canary-merged-crossing.patch",
+        "86-canary-client-reference-source-groups.patch"
+      ],
+      "diffSha256": "b946ca60c005f0c9"
+    },
+    "bgid3": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "97-canary-entry-chunk-group-numbers-by-place.patch"
+      ],
+      "diffSha256": "baa85c1367d73ab9"
+    },
+    "nr6": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch"
+      ],
+      "diffSha256": "81e24a315c8d19a6"
+    },
+    "propnr6": {
+      "patches": [
+        "82-canary-manifest-shared.patch",
+        "84-canary-merged-crossing.patch",
+        "86-canary-client-reference-source-groups.patch",
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch"
+      ],
+      "diffSha256": "98d14d1e16ec507d"
+    },
+    "n95": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch"
+      ],
+      "diffSha256": "83ca74cb2961c4e0"
+    },
+    "n98": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch"
+      ],
+      "diffSha256": "0cd434cb6b870ad2"
+    },
+    "n99": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch"
+      ],
+      "diffSha256": "a34316462f9cef69"
+    },
+    "nr7": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch"
+      ],
+      "diffSha256": "651088a60d84428c"
+    },
+    "propnr7": {
+      "patches": [
+        "82-canary-manifest-shared.patch",
+        "84-canary-merged-crossing.patch",
+        "86-canary-client-reference-source-groups.patch",
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch"
+      ],
+      "diffSha256": "726f5ece5a79143e"
+    },
+    "n102": {
+      "patches": [
+        "102-canary-chunking-local-group-numbers.patch"
+      ],
+      "diffSha256": "50731aa5f538d261"
+    },
+    "nr8": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch",
+        "102-canary-chunking-local-group-numbers.patch"
+      ],
+      "diffSha256": "c53a9c84d60c44d8"
+    },
+    "propnr8": {
+      "patches": [
+        "82-canary-manifest-shared.patch",
+        "84-canary-merged-crossing.patch",
+        "86-canary-client-reference-source-groups.patch",
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch",
+        "102-canary-chunking-local-group-numbers.patch"
+      ],
+      "diffSha256": "7233abe2a0fc52fe"
     }
   },
   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",

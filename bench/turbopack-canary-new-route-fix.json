@@ -1,0 +1,6960 @@
+{
+ "generator": "bench/turbopack-gym/tools/fixture/: fixture-bench.mjs (the builds), edits.mjs (the edits), fixture-record.mjs (this record), with ../cascade/quick.py for the changed-file counts; medians with [min, max] over the reps",
+ "next": "16.6.0-canary.1 (vercel/next.js v16.6.0-canary.1)",
+ "bindingBuild": "next-napi-bindings, cargo --release, CARGO_PROFILE_RELEASE_LTO=false, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16, features tracing/release_max_level_trace; a name ending in -fp adds -Cforce-frame-pointers=yes; a name ending in -ship is that name's source built without the two CARGO_PROFILE_RELEASE overrides, so with the release profile of the repository's Cargo.toml (thin LTO, one codegen unit), as the published @next/swc is",
+ "machine": {
+  "arch": "arm64",
+  "cpuModel": "Neoverse-V2",
+  "cores": 96,
+  "numaNodes": 1,
+  "memGiB": 742,
+  "instanceType": "i8g.24xlarge",
+  "node": "v22.23.3",
+  "sharedBox": false
+ },
+ "env": {
+  "TURBO_ENGINE_IGNORE_DIRTY": "1"
+ },
+ "method": "next build --experimental-build-mode=compile, one build at a time on the CPUs given; run-turbopack from trace-build. cold: no .next. warm: the binding's .next of the unedited tree restored first. warm:<edit>: the same after the edit. Output fingerprints as bench.mjs's with the build id replaced. A sweep's options: preread, a restored snapshot's cache files are read once before the build (a reflink copy has new inodes, so none of its pages are in the page cache); freshInodes, before each chain step after the first .next is replaced by a reflink copy of itself; chainReverse, the chain's pages are edited in reverse order; seedsOfSweep, the snapshots are those of that sweep's cold builds",
+ "bindings": {
+  "base-ship": {
+   "patches": [],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "e3b0c44298fc1c14",
+   "profile": "ship"
+  },
+  "n95-ship": {
+   "patches": [
+    "95-canary-batch-group-item-order.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "83ca74cb2961c4e0",
+   "profile": "ship"
+  },
+  "bgid3-ship": {
+   "patches": [
+    "95-canary-batch-group-item-order.patch",
+    "96-canary-batch-chunk-groups-by-module.patch",
+    "97-canary-entry-chunk-group-numbers-by-place.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "baa85c1367d73ab9",
+   "profile": "ship"
+  },
+  "n98-ship": {
+   "patches": [
+    "95-canary-batch-group-item-order.patch",
+    "96-canary-batch-chunk-groups-by-module.patch",
+    "98-canary-chunk-group-numbers-by-place.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "0cd434cb6b870ad2",
+   "profile": "ship"
+  },
+  "n99-ship": {
+   "patches": [
+    "95-canary-batch-group-item-order.patch",
+    "96-canary-batch-chunk-groups-by-module.patch",
+    "98-canary-chunk-group-numbers-by-place.patch",
+    "99-canary-distinct-isolated-merged-groups.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "a34316462f9cef69",
+   "profile": "ship"
+  },
+  "nr6-ship": {
+   "patches": [
+    "95-canary-batch-group-item-order.patch",
+    "96-canary-batch-chunk-groups-by-module.patch",
+    "98-canary-chunk-group-numbers-by-place.patch",
+    "99-canary-distinct-isolated-merged-groups.patch",
+    "100-canary-merged-groups-one-task.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "81e24a315c8d19a6",
+   "profile": "ship"
+  },
+  "nr7-ship": {
+   "patches": [
+    "95-canary-batch-group-item-order.patch",
+    "96-canary-batch-chunk-groups-by-module.patch",
+    "98-canary-chunk-group-numbers-by-place.patch",
+    "99-canary-distinct-isolated-merged-groups.patch",
+    "100-canary-merged-groups-one-task.patch",
+    "101-canary-chunk-group-number-pass.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "651088a60d84428c",
+   "profile": "ship"
+  },
+  "n102-ship": {
+   "patches": [
+    "102-canary-chunking-local-group-numbers.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "50731aa5f538d261",
+   "profile": "ship"
+  },
+  "nr8-ship": {
+   "patches": [
+    "95-canary-batch-group-item-order.patch",
+    "96-canary-batch-chunk-groups-by-module.patch",
+    "98-canary-chunk-group-numbers-by-place.patch",
+    "99-canary-distinct-isolated-merged-groups.patch",
+    "100-canary-merged-groups-one-task.patch",
+    "101-canary-chunk-group-number-pass.patch",
+    "102-canary-chunking-local-group-numbers.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "c53a9c84d60c44d8",
+   "profile": "ship"
+  },
+  "prop-ship": {
+   "patches": [
+    "82-canary-manifest-shared.patch",
+    "84-canary-merged-crossing.patch",
+    "86-canary-client-reference-source-groups.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "b946ca60c005f0c9",
+   "profile": "ship"
+  },
+  "propnr8-ship": {
+   "patches": [
+    "82-canary-manifest-shared.patch",
+    "84-canary-merged-crossing.patch",
+    "86-canary-client-reference-source-groups.patch",
+    "95-canary-batch-group-item-order.patch",
+    "96-canary-batch-chunk-groups-by-module.patch",
+    "98-canary-chunk-group-numbers-by-place.patch",
+    "99-canary-distinct-isolated-merged-groups.patch",
+    "100-canary-merged-groups-one-task.patch",
+    "101-canary-chunk-group-number-pass.patch",
+    "102-canary-chunking-local-group-numbers.patch"
+   ],
+   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+   "diffSha256": "7233abe2a0fc52fe",
+   "profile": "ship"
+  }
+ },
+ "taskCounters": {
+  "note": "GYM_TASK_STATS=1: Turbopack's task counters are on, which costs time; compare these builds only with each other. executions: how often a task started executing; tasksCreated: Turbopack's own cache_miss counter, the calls for which no task existed yet",
+  "functions": {
+   "singleModuleGraphNewInner": "turbopack_core::module_graph::SingleModuleGraph::new_inner",
+   "moduleGraphLayerNew": "turbopack_core::module_graph::ModuleGraphLayer::new",
+   "moduleGraphLayerNewInner": "turbopack_core::module_graph::ModuleGraphLayer::new_inner",
+   "bindingUsageInfo": "turbopack_core::module_graph::binding_usage_info::compute_binding_usage_info",
+   "appClientReferencesChunks": "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+   "appEndpointOutput": "next_api::app::AppEndpoint::output"
+  }
+ },
+ "timed": {
+  "shape": {
+   "generator": "node-monorepo-perf scripts/monolith-gen.mjs",
+   "files": 16071,
+   "tsFiles": 16068,
+   "routes": 2071,
+   "pages": 1709,
+   "handlers": 362,
+   "layouts": 192,
+   "features": 420,
+   "featureModules": 29,
+   "ui": 700,
+   "utils": 500,
+   "options": {
+    "routes": 2070,
+    "handlerPct": 19,
+    "dynamicPct": 30,
+    "groups": 12,
+    "sections": 16,
+    "crossPct": 25
+   },
+   "seed": 98043,
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7"
+  },
+  "app": "drift-monolith",
+  "completion": "the bench's completion line",
+  "cpus": "0-23",
+  "buildIdPinned": true,
+  "outputsPerTree": {
+   "pristine": 1,
+   "new-route": 1,
+   "new-route-last": 1,
+   "new-route-first": 1,
+   "util-import": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": null,
+  "edits": {
+   "new-route": {
+    "what": "new route app/(g1)/g1s1/p192x/page.tsx, a copy of app/(g1)/g1s1/p192/page.tsx with another title",
+    "changedFilesAgainstPristine": null
+   },
+   "new-route-last": {
+    "what": "new route app/(g9)/g9s9/p872zz/page.tsx, a copy of app/(g9)/g9s9/p872/page.tsx with another title; its route path sorts after that of every other static page below the root",
+    "changedFilesAgainstPristine": null
+   },
+   "new-route-first": {
+    "what": "new route app/(g10)/g10s1/0p1161/page.tsx, a copy of app/(g10)/g10s1/p1161/page.tsx with another title; its route path sorts before that of every other static page below the root",
+    "changedFilesAgainstPristine": null
+   },
+   "util-import": {
+    "what": "src/features/f001/m01.ts gains an import of a util it did not import, used by a new export (drift.mjs's import edit, N = 1)",
+    "changedFilesAgainstPristine": null
+   }
+  },
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 17.633,
+     "min": 17.622,
+     "max": 18.02
+    },
+    "turbopackRuns": [
+     18.02,
+     17.633,
+     17.622
+    ],
+    "turbopackCpuS": {
+     "median": 287.065,
+     "min": 283.538,
+     "max": 295.348
+    },
+    "wall": {
+     "median": 19.931,
+     "min": 19.432,
+     "max": 19.946
+    },
+    "memPeakGiB": {
+     "median": 5.53,
+     "min": 5.46,
+     "max": 5.6
+    },
+    "cacheGiBRuns": [
+     0.743,
+     0.744,
+     0.743
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 14.673,
+     "min": 14.281,
+     "max": 14.894
+    },
+    "turbopackRuns": [
+     14.673,
+     14.894,
+     14.281
+    ],
+    "turbopackCpuS": {
+     "median": 204.395,
+     "min": 200.934,
+     "max": 205.537
+    },
+    "wall": {
+     "median": 16.832,
+     "min": 16.23,
+     "max": 17.03
+    },
+    "memPeakGiB": {
+     "median": 5.63,
+     "min": 5.62,
+     "max": 5.64
+    },
+    "cacheGiBRuns": [
+     0.768,
+     0.768,
+     0.768
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "prop-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 13.245,
+     "min": 13.098,
+     "max": 13.699
+    },
+    "turbopackRuns": [
+     13.245,
+     13.699,
+     13.098
+    ],
+    "turbopackCpuS": {
+     "median": 227.814,
+     "min": 222.011,
+     "max": 236.993
+    },
+    "wall": {
+     "median": 15.029,
+     "min": 14.929,
+     "max": 15.731
+    },
+    "memPeakGiB": {
+     "median": 5.42,
+     "min": 5.41,
+     "max": 5.48
+    },
+    "cacheGiBRuns": [
+     0.728,
+     0.727,
+     0.727
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "propnr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 10.776,
+     "min": 10.692,
+     "max": 10.827
+    },
+    "turbopackRuns": [
+     10.776,
+     10.692,
+     10.827
+    ],
+    "turbopackCpuS": {
+     "median": 157.533,
+     "min": 156.852,
+     "max": 158.299
+    },
+    "wall": {
+     "median": 12.627,
+     "min": 12.626,
+     "max": 12.928
+    },
+    "memPeakGiB": {
+     "median": 5.53,
+     "min": 5.5,
+     "max": 5.58
+    },
+    "cacheGiBRuns": [
+     0.751,
+     0.752,
+     0.751
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.189,
+     "min": 2.176,
+     "max": 2.211
+    },
+    "turbopackRuns": [
+     2.211,
+     2.189,
+     2.176
+    ],
+    "turbopackCpuS": {
+     "median": 6.92,
+     "min": 6.81,
+     "max": 6.939
+    },
+    "wall": {
+     "median": 4.423,
+     "min": 4.419,
+     "max": 4.523
+    },
+    "memPeakGiB": {
+     "median": 2.67,
+     "min": 2.66,
+     "max": 2.7
+    },
+    "cacheGiBRuns": [
+     0.735,
+     0.735,
+     0.735
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.095,
+     "min": 2.083,
+     "max": 2.097
+    },
+    "turbopackRuns": [
+     2.097,
+     2.095,
+     2.083
+    ],
+    "turbopackCpuS": {
+     "median": 6.853,
+     "min": 6.773,
+     "max": 6.976
+    },
+    "wall": {
+     "median": 4.42,
+     "min": 4.42,
+     "max": 4.421
+    },
+    "memPeakGiB": {
+     "median": 2.72,
+     "min": 2.72,
+     "max": 2.74
+    },
+    "cacheGiBRuns": [
+     0.76,
+     0.76,
+     0.76
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "prop-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.384,
+     "min": 2.383,
+     "max": 2.386
+    },
+    "turbopackRuns": [
+     2.384,
+     2.383,
+     2.386
+    ],
+    "turbopackCpuS": {
+     "median": 6.937,
+     "min": 6.911,
+     "max": 7.039
+    },
+    "wall": {
+     "median": 4.62,
+     "min": 4.619,
+     "max": 4.623
+    },
+    "memPeakGiB": {
+     "median": 2.63,
+     "min": 2.61,
+     "max": 2.64
+    },
+    "cacheGiBRuns": [
+     0.719,
+     0.719,
+     0.719
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "propnr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.382,
+     "min": 2.373,
+     "max": 2.384
+    },
+    "turbopackRuns": [
+     2.382,
+     2.384,
+     2.373
+    ],
+    "turbopackCpuS": {
+     "median": 6.818,
+     "min": 6.763,
+     "max": 6.908
+    },
+    "wall": {
+     "median": 4.719,
+     "min": 4.623,
+     "max": 4.723
+    },
+    "memPeakGiB": {
+     "median": 2.68,
+     "min": 2.64,
+     "max": 2.71
+    },
+    "cacheGiBRuns": [
+     0.743,
+     0.743,
+     0.743
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 24.592,
+     "min": 22.919,
+     "max": 25.007
+    },
+    "turbopackRuns": [
+     25.007,
+     24.592,
+     22.919
+    ],
+    "turbopackCpuS": {
+     "median": 321.663,
+     "min": 315.824,
+     "max": 328.592
+    },
+    "wall": {
+     "median": 28.853,
+     "min": 27.246,
+     "max": 29.242
+    },
+    "memPeakGiB": {
+     "median": 6.49,
+     "min": 6.45,
+     "max": 6.5
+    },
+    "cacheGiBRuns": [
+     0.749,
+     0.749,
+     0.749
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 10.535,
+     "min": 9.975,
+     "max": 10.71
+    },
+    "turbopackRuns": [
+     9.975,
+     10.71,
+     10.535
+    ],
+    "turbopackCpuS": {
+     "median": 87.715,
+     "min": 86.782,
+     "max": 88.178
+    },
+    "wall": {
+     "median": 13.831,
+     "min": 13.228,
+     "max": 14.031
+    },
+    "memPeakGiB": {
+     "median": 4.58,
+     "min": 4.57,
+     "max": 4.6
+    },
+    "cacheGiBRuns": [
+     0.78,
+     0.78,
+     0.78
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "prop-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 21.237,
+     "min": 18.36,
+     "max": 23.389
+    },
+    "turbopackRuns": [
+     21.237,
+     18.36,
+     23.389
+    ],
+    "turbopackCpuS": {
+     "median": 263.764,
+     "min": 252.634,
+     "max": 275.99
+    },
+    "wall": {
+     "median": 25.638,
+     "min": 22.536,
+     "max": 27.743
+    },
+    "memPeakGiB": {
+     "median": 6.15,
+     "min": 6.14,
+     "max": 6.23
+    },
+    "cacheGiBRuns": [
+     0.731,
+     0.731,
+     0.731
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "propnr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.392,
+     "min": 9.168,
+     "max": 9.585
+    },
+    "turbopackRuns": [
+     9.585,
+     9.168,
+     9.392
+    ],
+    "turbopackCpuS": {
+     "median": 69.97,
+     "min": 67.66,
+     "max": 70.066
+    },
+    "wall": {
+     "median": 12.427,
+     "min": 12.228,
+     "max": 12.627
+    },
+    "memPeakGiB": {
+     "median": 4.67,
+     "min": 4.51,
+     "max": 4.75
+    },
+    "cacheGiBRuns": [
+     0.759,
+     0.759,
+     0.759
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 23.877,
+     "min": 23.547,
+     "max": 25.026
+    },
+    "turbopackRuns": [
+     25.026,
+     23.877,
+     23.547
+    ],
+    "turbopackCpuS": {
+     "median": 322.339,
+     "min": 319.768,
+     "max": 322.835
+    },
+    "wall": {
+     "median": 28.341,
+     "min": 27.941,
+     "max": 29.342
+    },
+    "memPeakGiB": {
+     "median": 6.42,
+     "min": 6.39,
+     "max": 6.44
+    },
+    "cacheGiBRuns": [
+     0.749,
+     0.749,
+     0.749
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.856,
+     "min": 9.69,
+     "max": 9.923
+    },
+    "turbopackRuns": [
+     9.69,
+     9.923,
+     9.856
+    ],
+    "turbopackCpuS": {
+     "median": 85.756,
+     "min": 85.747,
+     "max": 86.032
+    },
+    "wall": {
+     "median": 13.031,
+     "min": 13.028,
+     "max": 13.13
+    },
+    "memPeakGiB": {
+     "median": 4.5,
+     "min": 4.49,
+     "max": 4.55
+    },
+    "cacheGiBRuns": [
+     0.777,
+     0.777,
+     0.777
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "prop-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 18.927,
+     "min": 18.565,
+     "max": 22.835
+    },
+    "turbopackRuns": [
+     18.565,
+     18.927,
+     22.835
+    ],
+    "turbopackCpuS": {
+     "median": 258.543,
+     "min": 245.615,
+     "max": 271.737
+    },
+    "wall": {
+     "median": 23.239,
+     "min": 22.936,
+     "max": 27.243
+    },
+    "memPeakGiB": {
+     "median": 6.13,
+     "min": 6.12,
+     "max": 6.14
+    },
+    "cacheGiBRuns": [
+     0.731,
+     0.731,
+     0.731
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "propnr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.353,
+     "min": 9.146,
+     "max": 9.492
+    },
+    "turbopackRuns": [
+     9.353,
+     9.492,
+     9.146
+    ],
+    "turbopackCpuS": {
+     "median": 67.108,
+     "min": 65.668,
+     "max": 68.37
+    },
+    "wall": {
+     "median": 12.426,
+     "min": 12.127,
+     "max": 12.53
+    },
+    "memPeakGiB": {
+     "median": 4.6,
+     "min": 4.51,
+     "max": 4.62
+    },
+    "cacheGiBRuns": [
+     0.757,
+     0.757,
+     0.757
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 24.196,
+     "min": 23.441,
+     "max": 25.085
+    },
+    "turbopackRuns": [
+     23.441,
+     25.085,
+     24.196
+    ],
+    "turbopackCpuS": {
+     "median": 321.376,
+     "min": 315.516,
+     "max": 328.864
+    },
+    "wall": {
+     "median": 28.446,
+     "min": 27.841,
+     "max": 29.442
+    },
+    "memPeakGiB": {
+     "median": 6.46,
+     "min": 6.41,
+     "max": 6.5
+    },
+    "cacheGiBRuns": [
+     0.749,
+     0.749,
+     0.749
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 10.796,
+     "min": 10.61,
+     "max": 11.139
+    },
+    "turbopackRuns": [
+     11.139,
+     10.796,
+     10.61
+    ],
+    "turbopackCpuS": {
+     "median": 86.908,
+     "min": 86.884,
+     "max": 88.381
+    },
+    "wall": {
+     "median": 14.032,
+     "min": 13.929,
+     "max": 14.439
+    },
+    "memPeakGiB": {
+     "median": 4.6,
+     "min": 4.5,
+     "max": 4.61
+    },
+    "cacheGiBRuns": [
+     0.78,
+     0.78,
+     0.78
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "prop-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 18.695,
+     "min": 18.578,
+     "max": 23.544
+    },
+    "turbopackRuns": [
+     18.578,
+     18.695,
+     23.544
+    ],
+    "turbopackCpuS": {
+     "median": 254.89,
+     "min": 245.278,
+     "max": 274.758
+    },
+    "wall": {
+     "median": 22.936,
+     "min": 22.836,
+     "max": 27.743
+    },
+    "memPeakGiB": {
+     "median": 6.26,
+     "min": 6.18,
+     "max": 6.32
+    },
+    "cacheGiBRuns": [
+     0.732,
+     0.731,
+     0.731
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "propnr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.512,
+     "min": 9.084,
+     "max": 9.948
+    },
+    "turbopackRuns": [
+     9.084,
+     9.512,
+     9.948
+    ],
+    "turbopackCpuS": {
+     "median": 68.542,
+     "min": 68.403,
+     "max": 70.96
+    },
+    "wall": {
+     "median": 12.827,
+     "min": 12.326,
+     "max": 13.228
+    },
+    "memPeakGiB": {
+     "median": 4.51,
+     "min": 4.45,
+     "max": 4.64
+    },
+    "cacheGiBRuns": [
+     0.759,
+     0.759,
+     0.759
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.607,
+     "min": 9.522,
+     "max": 9.684
+    },
+    "turbopackRuns": [
+     9.684,
+     9.522,
+     9.607
+    ],
+    "turbopackCpuS": {
+     "median": 69.651,
+     "min": 68.558,
+     "max": 70.112
+    },
+    "wall": {
+     "median": 12.627,
+     "min": 12.527,
+     "max": 12.728
+    },
+    "memPeakGiB": {
+     "median": 3.74,
+     "min": 3.74,
+     "max": 3.83
+    },
+    "cacheGiBRuns": [
+     0.731,
+     0.731,
+     0.731
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.782,
+     "min": 9.478,
+     "max": 9.905
+    },
+    "turbopackRuns": [
+     9.905,
+     9.782,
+     9.478
+    ],
+    "turbopackCpuS": {
+     "median": 71.506,
+     "min": 67.862,
+     "max": 72.505
+    },
+    "wall": {
+     "median": 12.827,
+     "min": 12.431,
+     "max": 12.829
+    },
+    "memPeakGiB": {
+     "median": 3.83,
+     "min": 3.78,
+     "max": 3.86
+    },
+    "cacheGiBRuns": [
+     0.758,
+     0.758,
+     0.758
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "prop-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 7.17,
+     "min": 6.897,
+     "max": 7.184
+    },
+    "turbopackRuns": [
+     6.897,
+     7.17,
+     7.184
+    ],
+    "turbopackCpuS": {
+     "median": 43.106,
+     "min": 42.877,
+     "max": 43.176
+    },
+    "wall": {
+     "median": 10.125,
+     "min": 9.825,
+     "max": 10.125
+    },
+    "memPeakGiB": {
+     "median": 3.81,
+     "min": 3.77,
+     "max": 3.87
+    },
+    "cacheGiBRuns": [
+     0.715,
+     0.715,
+     0.715
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "propnr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 7.548,
+     "min": 7.529,
+     "max": 7.562
+    },
+    "turbopackRuns": [
+     7.562,
+     7.529,
+     7.548
+    ],
+    "turbopackCpuS": {
+     "median": 44.873,
+     "min": 44.843,
+     "max": 45.137
+    },
+    "wall": {
+     "median": 10.525,
+     "min": 10.524,
+     "max": 10.527
+    },
+    "memPeakGiB": {
+     "median": 3.97,
+     "min": 3.95,
+     "max": 4.01
+    },
+    "cacheGiBRuns": [
+     0.74,
+     0.74,
+     0.74
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   }
+  ]
+ },
+ "counted": {
+  "shape": {
+   "generator": "node-monorepo-perf scripts/monolith-gen.mjs",
+   "files": 16071,
+   "tsFiles": 16068,
+   "routes": 2071,
+   "pages": 1709,
+   "handlers": 362,
+   "layouts": 192,
+   "features": 420,
+   "featureModules": 29,
+   "ui": 700,
+   "utils": 500,
+   "options": {
+    "routes": 2070,
+    "handlerPct": 19,
+    "dynamicPct": 30,
+    "groups": 12,
+    "sections": 16,
+    "crossPct": 25
+   },
+   "seed": 98043,
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7"
+  },
+  "app": "drift-monolith",
+  "completion": "the bench's completion line",
+  "cpus": "0-23",
+  "buildIdPinned": true,
+  "outputsPerTree": {
+   "pristine": 1,
+   "new-route": 1,
+   "new-route-last": 1,
+   "new-route-first": 1,
+   "util-import": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": null,
+  "edits": {
+   "new-route": {
+    "what": "new route app/(g1)/g1s1/p192x/page.tsx, a copy of app/(g1)/g1s1/p192/page.tsx with another title",
+    "changedFilesAgainstPristine": null
+   },
+   "new-route-last": {
+    "what": "new route app/(g9)/g9s9/p872zz/page.tsx, a copy of app/(g9)/g9s9/p872/page.tsx with another title; its route path sorts after that of every other static page below the root",
+    "changedFilesAgainstPristine": null
+   },
+   "new-route-first": {
+    "what": "new route app/(g10)/g10s1/0p1161/page.tsx, a copy of app/(g10)/g10s1/p1161/page.tsx with another title; its route path sorts before that of every other static page below the root",
+    "changedFilesAgainstPristine": null
+   },
+   "util-import": {
+    "what": "src/features/f001/m01.ts gains an import of a util it did not import, used by a new export (drift.mjs's import edit, N = 1)",
+    "changedFilesAgainstPristine": null
+   }
+  },
+  "executionsCounted": true,
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 17.721,
+     "min": 17.721,
+     "max": 17.721
+    },
+    "turbopackRuns": [
+     17.721
+    ],
+    "turbopackCpuS": {
+     "median": 294.346,
+     "min": 294.346,
+     "max": 294.346
+    },
+    "wall": {
+     "median": 19.931,
+     "min": 19.931,
+     "max": 19.931
+    },
+    "memPeakGiB": {
+     "median": 5.61,
+     "min": 5.61,
+     "max": 5.61
+    },
+    "cacheGiBRuns": [
+     0.743
+    ],
+    "executionsTotalRuns": [
+     3013186
+    ],
+    "tasksCreatedTotalRuns": [
+     3012998
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      2073
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 14.763,
+     "min": 14.763,
+     "max": 14.763
+    },
+    "turbopackRuns": [
+     14.763
+    ],
+    "turbopackCpuS": {
+     "median": 218.64,
+     "min": 218.64,
+     "max": 218.64
+    },
+    "wall": {
+     "median": 17.131,
+     "min": 17.131,
+     "max": 17.131
+    },
+    "memPeakGiB": {
+     "median": 5.55,
+     "min": 5.55,
+     "max": 5.55
+    },
+    "cacheGiBRuns": [
+     0.766
+    ],
+    "executionsTotalRuns": [
+     3032575
+    ],
+    "tasksCreatedTotalRuns": [
+     3032383
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      2073
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "propnr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 11.253,
+     "min": 11.253,
+     "max": 11.253
+    },
+    "turbopackRuns": [
+     11.253
+    ],
+    "turbopackCpuS": {
+     "median": 169.695,
+     "min": 169.695,
+     "max": 169.695
+    },
+    "wall": {
+     "median": 13.427,
+     "min": 13.427,
+     "max": 13.427
+    },
+    "memPeakGiB": {
+     "median": 5.61,
+     "min": 5.61,
+     "max": 5.61
+    },
+    "cacheGiBRuns": [
+     0.752
+    ],
+    "executionsTotalRuns": [
+     3045697
+    ],
+    "tasksCreatedTotalRuns": [
+     3045503
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      2073
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.288,
+     "min": 2.288,
+     "max": 2.288
+    },
+    "turbopackRuns": [
+     2.288
+    ],
+    "turbopackCpuS": {
+     "median": 6.887,
+     "min": 6.887,
+     "max": 6.887
+    },
+    "wall": {
+     "median": 4.519,
+     "min": 4.519,
+     "max": 4.519
+    },
+    "memPeakGiB": {
+     "median": 2.64,
+     "min": 2.64,
+     "max": 2.64
+    },
+    "cacheGiBRuns": [
+     0.734
+    ],
+    "executionsTotalRuns": [
+     14526
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.355,
+     "min": 2.355,
+     "max": 2.355
+    },
+    "turbopackRuns": [
+     2.355
+    ],
+    "turbopackCpuS": {
+     "median": 6.924,
+     "min": 6.924,
+     "max": 6.924
+    },
+    "wall": {
+     "median": 4.621,
+     "min": 4.621,
+     "max": 4.621
+    },
+    "memPeakGiB": {
+     "median": 2.71,
+     "min": 2.71,
+     "max": 2.71
+    },
+    "cacheGiBRuns": [
+     0.757
+    ],
+    "executionsTotalRuns": [
+     14526
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "propnr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.245,
+     "min": 2.245,
+     "max": 2.245
+    },
+    "turbopackRuns": [
+     2.245
+    ],
+    "turbopackCpuS": {
+     "median": 6.802,
+     "min": 6.802,
+     "max": 6.802
+    },
+    "wall": {
+     "median": 4.521,
+     "min": 4.521,
+     "max": 4.521
+    },
+    "memPeakGiB": {
+     "median": 2.64,
+     "min": 2.64,
+     "max": 2.64
+    },
+    "cacheGiBRuns": [
+     0.743
+    ],
+    "executionsTotalRuns": [
+     14526
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 26.077,
+     "min": 26.077,
+     "max": 26.077
+    },
+    "turbopackRuns": [
+     26.077
+    ],
+    "turbopackCpuS": {
+     "median": 349.693,
+     "min": 349.693,
+     "max": 349.693
+    },
+    "wall": {
+     "median": 30.445,
+     "min": 30.445,
+     "max": 30.445
+    },
+    "memPeakGiB": {
+     "median": 6.37,
+     "min": 6.37,
+     "max": 6.37
+    },
+    "cacheGiBRuns": [
+     0.749
+    ],
+    "executionsTotalRuns": [
+     839718
+    ],
+    "tasksCreatedTotalRuns": [
+     592798
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "nr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 11.002,
+     "min": 11.002,
+     "max": 11.002
+    },
+    "turbopackRuns": [
+     11.002
+    ],
+    "turbopackCpuS": {
+     "median": 92.087,
+     "min": 92.087,
+     "max": 92.087
+    },
+    "wall": {
+     "median": 14.228,
+     "min": 14.228,
+     "max": 14.228
+    },
+    "memPeakGiB": {
+     "median": 4.6,
+     "min": 4.6,
+     "max": 4.6
+    },
+    "cacheGiBRuns": [
+     0.78
+    ],
+    "executionsTotalRuns": [
+     64694
+    ],
+    "tasksCreatedTotalRuns": [
+     6431
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      274
+     ],
+     "appEndpointOutput": [
+      131
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "propnr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 9.246,
+     "min": 9.246,
+     "max": 9.246
+    },
+    "turbopackRuns": [
+     9.246
+    ],
+    "turbopackCpuS": {
+     "median": 78.591,
+     "min": 78.591,
+     "max": 78.591
+    },
+    "wall": {
+     "median": 12.526,
+     "min": 12.526,
+     "max": 12.526
+    },
+    "memPeakGiB": {
+     "median": 4.41,
+     "min": 4.41,
+     "max": 4.41
+    },
+    "cacheGiBRuns": [
+     0.76
+    ],
+    "executionsTotalRuns": [
+     65997
+    ],
+    "tasksCreatedTotalRuns": [
+     7332
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      260
+     ],
+     "appEndpointOutput": [
+      126
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 26.356,
+     "min": 26.356,
+     "max": 26.356
+    },
+    "turbopackRuns": [
+     26.356
+    ],
+    "turbopackCpuS": {
+     "median": 364.503,
+     "min": 364.503,
+     "max": 364.503
+    },
+    "wall": {
+     "median": 30.545,
+     "min": 30.545,
+     "max": 30.545
+    },
+    "memPeakGiB": {
+     "median": 6.31,
+     "min": 6.31,
+     "max": 6.31
+    },
+    "cacheGiBRuns": [
+     0.75
+    ],
+    "executionsTotalRuns": [
+     808570
+    ],
+    "tasksCreatedTotalRuns": [
+     565195
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      2075
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "nr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 10.121,
+     "min": 10.121,
+     "max": 10.121
+    },
+    "turbopackRuns": [
+     10.121
+    ],
+    "turbopackCpuS": {
+     "median": 94.429,
+     "min": 94.429,
+     "max": 94.429
+    },
+    "wall": {
+     "median": 13.428,
+     "min": 13.428,
+     "max": 13.428
+    },
+    "memPeakGiB": {
+     "median": 4.51,
+     "min": 4.51,
+     "max": 4.51
+    },
+    "cacheGiBRuns": [
+     0.778
+    ],
+    "executionsTotalRuns": [
+     68203
+    ],
+    "tasksCreatedTotalRuns": [
+     7756
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      286
+     ],
+     "appEndpointOutput": [
+      143
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "propnr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 9.426,
+     "min": 9.426,
+     "max": 9.426
+    },
+    "turbopackRuns": [
+     9.426
+    ],
+    "turbopackCpuS": {
+     "median": 80.875,
+     "min": 80.875,
+     "max": 80.875
+    },
+    "wall": {
+     "median": 12.728,
+     "min": 12.728,
+     "max": 12.728
+    },
+    "memPeakGiB": {
+     "median": 4.39,
+     "min": 4.39,
+     "max": 4.39
+    },
+    "cacheGiBRuns": [
+     0.758
+    ],
+    "executionsTotalRuns": [
+     65532
+    ],
+    "tasksCreatedTotalRuns": [
+     6735
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      255
+     ],
+     "appEndpointOutput": [
+      118
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 25.291,
+     "min": 25.291,
+     "max": 25.291
+    },
+    "turbopackRuns": [
+     25.291
+    ],
+    "turbopackCpuS": {
+     "median": 347.751,
+     "min": 347.751,
+     "max": 347.751
+    },
+    "wall": {
+     "median": 29.643,
+     "min": 29.643,
+     "max": 29.643
+    },
+    "memPeakGiB": {
+     "median": 6.37,
+     "min": 6.37,
+     "max": 6.37
+    },
+    "cacheGiBRuns": [
+     0.75
+    ],
+    "executionsTotalRuns": [
+     833939
+    ],
+    "tasksCreatedTotalRuns": [
+     591495
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "nr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 10.706,
+     "min": 10.706,
+     "max": 10.706
+    },
+    "turbopackRuns": [
+     10.706
+    ],
+    "turbopackCpuS": {
+     "median": 92.179,
+     "min": 92.179,
+     "max": 92.179
+    },
+    "wall": {
+     "median": 14.027,
+     "min": 14.027,
+     "max": 14.027
+    },
+    "memPeakGiB": {
+     "median": 4.56,
+     "min": 4.56,
+     "max": 4.56
+    },
+    "cacheGiBRuns": [
+     0.78
+    ],
+    "executionsTotalRuns": [
+     66575
+    ],
+    "tasksCreatedTotalRuns": [
+     7165
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      280
+     ],
+     "appEndpointOutput": [
+      158
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "propnr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 10.339,
+     "min": 10.339,
+     "max": 10.339
+    },
+    "turbopackRuns": [
+     10.339
+    ],
+    "turbopackCpuS": {
+     "median": 93.051,
+     "min": 93.051,
+     "max": 93.051
+    },
+    "wall": {
+     "median": 13.728,
+     "min": 13.728,
+     "max": 13.728
+    },
+    "memPeakGiB": {
+     "median": 4.46,
+     "min": 4.46,
+     "max": 4.46
+    },
+    "cacheGiBRuns": [
+     0.759
+    ],
+    "executionsTotalRuns": [
+     67443
+    ],
+    "tasksCreatedTotalRuns": [
+     7005
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      265
+     ],
+     "appEndpointOutput": [
+      150
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 10.016,
+     "min": 10.016,
+     "max": 10.016
+    },
+    "turbopackRuns": [
+     10.016
+    ],
+    "turbopackCpuS": {
+     "median": 74.419,
+     "min": 74.419,
+     "max": 74.419
+    },
+    "wall": {
+     "median": 13.227,
+     "min": 13.227,
+     "max": 13.227
+    },
+    "memPeakGiB": {
+     "median": 3.84,
+     "min": 3.84,
+     "max": 3.84
+    },
+    "cacheGiBRuns": [
+     0.73
+    ],
+    "executionsTotalRuns": [
+     62406
+    ],
+    "tasksCreatedTotalRuns": [
+     1795
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "nr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 10.163,
+     "min": 10.163,
+     "max": 10.163
+    },
+    "turbopackRuns": [
+     10.163
+    ],
+    "turbopackCpuS": {
+     "median": 74.901,
+     "min": 74.901,
+     "max": 74.901
+    },
+    "wall": {
+     "median": 13.127,
+     "min": 13.127,
+     "max": 13.127
+    },
+    "memPeakGiB": {
+     "median": 3.83,
+     "min": 3.83,
+     "max": 3.83
+    },
+    "cacheGiBRuns": [
+     0.755
+    ],
+    "executionsTotalRuns": [
+     62406
+    ],
+    "tasksCreatedTotalRuns": [
+     1795
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "propnr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 7.824,
+     "min": 7.824,
+     "max": 7.824
+    },
+    "turbopackRuns": [
+     7.824
+    ],
+    "turbopackCpuS": {
+     "median": 49.761,
+     "min": 49.761,
+     "max": 49.761
+    },
+    "wall": {
+     "median": 10.826,
+     "min": 10.826,
+     "max": 10.826
+    },
+    "memPeakGiB": {
+     "median": 3.92,
+     "min": 3.92,
+     "max": 3.92
+    },
+    "cacheGiBRuns": [
+     0.741
+    ],
+    "executionsTotalRuns": [
+     64335
+    ],
+    "tasksCreatedTotalRuns": [
+     1795
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   }
+  ]
+ },
+ "steps": {
+  "shape": {
+   "generator": "node-monorepo-perf scripts/monolith-gen.mjs",
+   "files": 16071,
+   "tsFiles": 16068,
+   "routes": 2071,
+   "pages": 1709,
+   "handlers": 362,
+   "layouts": 192,
+   "features": 420,
+   "featureModules": 29,
+   "ui": 700,
+   "utils": 500,
+   "options": {
+    "routes": 2070,
+    "handlerPct": 19,
+    "dynamicPct": 30,
+    "groups": 12,
+    "sections": 16,
+    "crossPct": 25
+   },
+   "seed": 98043,
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7"
+  },
+  "app": "drift-monolith",
+  "completion": "the bench's completion line",
+  "cpus": "0-23",
+  "buildIdPinned": true,
+  "outputsPerTree": {
+   "pristine": 1,
+   "util-import": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": null,
+  "edits": {
+   "util-import": {
+    "what": "src/features/f001/m01.ts gains an import of a util it did not import, used by a new export (drift.mjs's import edit, N = 1)",
+    "changedFilesAgainstPristine": null
+   }
+  },
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 17.786,
+     "min": 17.451,
+     "max": 18
+    },
+    "turbopackRuns": [
+     18,
+     17.451,
+     17.786
+    ],
+    "turbopackCpuS": {
+     "median": 286.532,
+     "min": 285.324,
+     "max": 294.66
+    },
+    "wall": {
+     "median": 19.832,
+     "min": 19.234,
+     "max": 19.836
+    },
+    "memPeakGiB": {
+     "median": 5.58,
+     "min": 5.48,
+     "max": 5.58
+    },
+    "cacheGiBRuns": [
+     0.744,
+     0.743,
+     0.744
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "n95-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 17.783,
+     "min": 17.569,
+     "max": 18.097
+    },
+    "turbopackRuns": [
+     18.097,
+     17.783,
+     17.569
+    ],
+    "turbopackCpuS": {
+     "median": 286.306,
+     "min": 284.442,
+     "max": 291.905
+    },
+    "wall": {
+     "median": 19.634,
+     "min": 19.633,
+     "max": 20.146
+    },
+    "memPeakGiB": {
+     "median": 5.51,
+     "min": 5.47,
+     "max": 5.64
+    },
+    "cacheGiBRuns": [
+     0.745,
+     0.744,
+     0.745
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "bgid3-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 17.82,
+     "min": 17.652,
+     "max": 18.402
+    },
+    "turbopackRuns": [
+     17.82,
+     18.402,
+     17.652
+    ],
+    "turbopackCpuS": {
+     "median": 284.942,
+     "min": 283.138,
+     "max": 291.12
+    },
+    "wall": {
+     "median": 19.733,
+     "min": 19.447,
+     "max": 20.535
+    },
+    "memPeakGiB": {
+     "median": 5.61,
+     "min": 5.53,
+     "max": 5.62
+    },
+    "cacheGiBRuns": [
+     0.747,
+     0.748,
+     0.746
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "n98-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 18.203,
+     "min": 18.075,
+     "max": 18.264
+    },
+    "turbopackRuns": [
+     18.203,
+     18.264,
+     18.075
+    ],
+    "turbopackCpuS": {
+     "median": 290.763,
+     "min": 290.104,
+     "max": 294.707
+    },
+    "wall": {
+     "median": 20.233,
+     "min": 20.134,
+     "max": 20.245
+    },
+    "memPeakGiB": {
+     "median": 5.66,
+     "min": 5.65,
+     "max": 5.72
+    },
+    "cacheGiBRuns": [
+     0.76,
+     0.759,
+     0.759
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "n99-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 18.391,
+     "min": 18.141,
+     "max": 18.464
+    },
+    "turbopackRuns": [
+     18.391,
+     18.141,
+     18.464
+    ],
+    "turbopackCpuS": {
+     "median": 298.563,
+     "min": 291.526,
+     "max": 300.141
+    },
+    "wall": {
+     "median": 20.446,
+     "min": 20.033,
+     "max": 20.733
+    },
+    "memPeakGiB": {
+     "median": 5.53,
+     "min": 5.53,
+     "max": 5.54
+    },
+    "cacheGiBRuns": [
+     0.75,
+     0.75,
+     0.75
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr6-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 14.649,
+     "min": 14.628,
+     "max": 14.896
+    },
+    "turbopackRuns": [
+     14.896,
+     14.628,
+     14.649
+    ],
+    "turbopackCpuS": {
+     "median": 205.377,
+     "min": 205.086,
+     "max": 206.161
+    },
+    "wall": {
+     "median": 16.93,
+     "min": 16.731,
+     "max": 17.031
+    },
+    "memPeakGiB": {
+     "median": 5.65,
+     "min": 5.52,
+     "max": 5.65
+    },
+    "cacheGiBRuns": [
+     0.767,
+     0.768,
+     0.767
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.193,
+     "min": 2.174,
+     "max": 2.31
+    },
+    "turbopackRuns": [
+     2.193,
+     2.174,
+     2.31
+    ],
+    "turbopackCpuS": {
+     "median": 6.82,
+     "min": 6.696,
+     "max": 7.138
+    },
+    "wall": {
+     "median": 4.519,
+     "min": 4.519,
+     "max": 4.622
+    },
+    "memPeakGiB": {
+     "median": 2.64,
+     "min": 2.63,
+     "max": 2.67
+    },
+    "cacheGiBRuns": [
+     0.736,
+     0.736,
+     0.736
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "n95-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.134,
+     "min": 2.129,
+     "max": 2.156
+    },
+    "turbopackRuns": [
+     2.129,
+     2.156,
+     2.134
+    ],
+    "turbopackCpuS": {
+     "median": 6.957,
+     "min": 6.855,
+     "max": 6.964
+    },
+    "wall": {
+     "median": 4.419,
+     "min": 4.419,
+     "max": 4.42
+    },
+    "memPeakGiB": {
+     "median": 2.65,
+     "min": 2.65,
+     "max": 2.67
+    },
+    "cacheGiBRuns": [
+     0.737,
+     0.737,
+     0.737
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "bgid3-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.084,
+     "min": 2.07,
+     "max": 2.094
+    },
+    "turbopackRuns": [
+     2.084,
+     2.094,
+     2.07
+    ],
+    "turbopackCpuS": {
+     "median": 6.831,
+     "min": 6.815,
+     "max": 6.868
+    },
+    "wall": {
+     "median": 4.419,
+     "min": 4.319,
+     "max": 4.419
+    },
+    "memPeakGiB": {
+     "median": 2.69,
+     "min": 2.64,
+     "max": 2.71
+    },
+    "cacheGiBRuns": [
+     0.739,
+     0.739,
+     0.739
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "n98-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.264,
+     "min": 2.262,
+     "max": 2.271
+    },
+    "turbopackRuns": [
+     2.264,
+     2.262,
+     2.271
+    ],
+    "turbopackCpuS": {
+     "median": 6.876,
+     "min": 6.745,
+     "max": 6.928
+    },
+    "wall": {
+     "median": 4.62,
+     "min": 4.522,
+     "max": 4.621
+    },
+    "memPeakGiB": {
+     "median": 2.7,
+     "min": 2.67,
+     "max": 2.74
+    },
+    "cacheGiBRuns": [
+     0.751,
+     0.751,
+     0.751
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "n99-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.395,
+     "min": 2.382,
+     "max": 2.411
+    },
+    "turbopackRuns": [
+     2.411,
+     2.382,
+     2.395
+    ],
+    "turbopackCpuS": {
+     "median": 6.678,
+     "min": 6.658,
+     "max": 6.789
+    },
+    "wall": {
+     "median": 4.72,
+     "min": 4.719,
+     "max": 4.722
+    },
+    "memPeakGiB": {
+     "median": 2.65,
+     "min": 2.63,
+     "max": 2.65
+    },
+    "cacheGiBRuns": [
+     0.741,
+     0.741,
+     0.741
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr6-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 2.259,
+     "min": 2.243,
+     "max": 2.533
+    },
+    "turbopackRuns": [
+     2.259,
+     2.533,
+     2.243
+    ],
+    "turbopackCpuS": {
+     "median": 6.89,
+     "min": 6.707,
+     "max": 7.548
+    },
+    "wall": {
+     "median": 4.523,
+     "min": 4.522,
+     "max": 4.92
+    },
+    "memPeakGiB": {
+     "median": 2.72,
+     "min": 2.71,
+     "max": 2.74
+    },
+    "cacheGiBRuns": [
+     0.758,
+     0.758,
+     0.758
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.38,
+     "min": 9.267,
+     "max": 9.415
+    },
+    "turbopackRuns": [
+     9.38,
+     9.267,
+     9.415
+    ],
+    "turbopackCpuS": {
+     "median": 65.66,
+     "min": 65.054,
+     "max": 66.376
+    },
+    "wall": {
+     "median": 12.427,
+     "min": 12.226,
+     "max": 12.427
+    },
+    "memPeakGiB": {
+     "median": 3.86,
+     "min": 3.81,
+     "max": 3.87
+    },
+    "cacheGiBRuns": [
+     0.731,
+     0.731,
+     0.731
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "n95-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.316,
+     "min": 9.259,
+     "max": 9.345
+    },
+    "turbopackRuns": [
+     9.316,
+     9.345,
+     9.259
+    ],
+    "turbopackCpuS": {
+     "median": 68.405,
+     "min": 66.294,
+     "max": 68.659
+    },
+    "wall": {
+     "median": 12.327,
+     "min": 12.23,
+     "max": 12.328
+    },
+    "memPeakGiB": {
+     "median": 3.87,
+     "min": 3.87,
+     "max": 3.87
+    },
+    "cacheGiBRuns": [
+     0.732,
+     0.732,
+     0.732
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "bgid3-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.283,
+     "min": 9.27,
+     "max": 9.412
+    },
+    "turbopackRuns": [
+     9.412,
+     9.283,
+     9.27
+    ],
+    "turbopackCpuS": {
+     "median": 66.002,
+     "min": 65.724,
+     "max": 70.59
+    },
+    "wall": {
+     "median": 12.327,
+     "min": 12.231,
+     "max": 12.426
+    },
+    "memPeakGiB": {
+     "median": 3.81,
+     "min": 3.79,
+     "max": 3.82
+    },
+    "cacheGiBRuns": [
+     0.735,
+     0.735,
+     0.735
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "n98-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.822,
+     "min": 9.679,
+     "max": 9.962
+    },
+    "turbopackRuns": [
+     9.962,
+     9.679,
+     9.822
+    ],
+    "turbopackCpuS": {
+     "median": 69.54,
+     "min": 68.334,
+     "max": 71.428
+    },
+    "wall": {
+     "median": 12.827,
+     "min": 12.627,
+     "max": 12.926
+    },
+    "memPeakGiB": {
+     "median": 3.94,
+     "min": 3.94,
+     "max": 3.95
+    },
+    "cacheGiBRuns": [
+     0.748,
+     0.747,
+     0.747
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "n99-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.874,
+     "min": 9.762,
+     "max": 10.051
+    },
+    "turbopackRuns": [
+     10.051,
+     9.762,
+     9.874
+    ],
+    "turbopackCpuS": {
+     "median": 69.019,
+     "min": 67.651,
+     "max": 71.463
+    },
+    "wall": {
+     "median": 12.829,
+     "min": 12.727,
+     "max": 13.026
+    },
+    "memPeakGiB": {
+     "median": 3.99,
+     "min": 3.93,
+     "max": 4.03
+    },
+    "cacheGiBRuns": [
+     0.737,
+     0.738,
+     0.738
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "nr6-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 9.883,
+     "min": 9.823,
+     "max": 10.023
+    },
+    "turbopackRuns": [
+     10.023,
+     9.823,
+     9.883
+    ],
+    "turbopackCpuS": {
+     "median": 68.193,
+     "min": 67.68,
+     "max": 69.459
+    },
+    "wall": {
+     "median": 12.928,
+     "min": 12.827,
+     "max": 13.026
+    },
+    "memPeakGiB": {
+     "median": 3.9,
+     "min": 3.89,
+     "max": 3.92
+    },
+    "cacheGiBRuns": [
+     0.756,
+     0.756,
+     0.756
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   }
+  ]
+ },
+ "stepsNewRoute": {
+  "shape": {
+   "generator": "node-monorepo-perf scripts/monolith-gen.mjs",
+   "files": 16071,
+   "tsFiles": 16068,
+   "routes": 2071,
+   "pages": 1709,
+   "handlers": 362,
+   "layouts": 192,
+   "features": 420,
+   "featureModules": 29,
+   "ui": 700,
+   "utils": 500,
+   "options": {
+    "routes": 2070,
+    "handlerPct": 19,
+    "dynamicPct": 30,
+    "groups": 12,
+    "sections": 16,
+    "crossPct": 25
+   },
+   "seed": 98043,
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7"
+  },
+  "app": "drift-monolith",
+  "completion": "the bench's completion line",
+  "cpus": "0-23",
+  "buildIdPinned": true,
+  "outputsPerTree": {
+   "pristine": 1,
+   "new-route": 1,
+   "new-route-last": 1,
+   "new-route-first": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": null,
+  "edits": {
+   "new-route": {
+    "what": "new route app/(g1)/g1s1/p192x/page.tsx, a copy of app/(g1)/g1s1/p192/page.tsx with another title",
+    "changedFilesAgainstPristine": null
+   },
+   "new-route-last": {
+    "what": "new route app/(g9)/g9s9/p872zz/page.tsx, a copy of app/(g9)/g9s9/p872/page.tsx with another title; its route path sorts after that of every other static page below the root",
+    "changedFilesAgainstPristine": null
+   },
+   "new-route-first": {
+    "what": "new route app/(g10)/g10s1/0p1161/page.tsx, a copy of app/(g10)/g10s1/p1161/page.tsx with another title; its route path sorts before that of every other static page below the root",
+    "changedFilesAgainstPristine": null
+   }
+  },
+  "executionsCounted": true,
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 18.363,
+     "min": 18.363,
+     "max": 18.363
+    },
+    "turbopackRuns": [
+     18.363
+    ],
+    "turbopackCpuS": {
+     "median": 311.253,
+     "min": 311.253,
+     "max": 311.253
+    },
+    "wall": {
+     "median": 20.431,
+     "min": 20.431,
+     "max": 20.431
+    },
+    "memPeakGiB": {
+     "median": 5.5,
+     "min": 5.5,
+     "max": 5.5
+    },
+    "cacheGiBRuns": [
+     0.74
+    ],
+    "executionsTotalRuns": [
+     3013180
+    ],
+    "tasksCreatedTotalRuns": [
+     3012998
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      2073
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "n95-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 17.997,
+     "min": 17.997,
+     "max": 17.997
+    },
+    "turbopackRuns": [
+     17.997
+    ],
+    "turbopackCpuS": {
+     "median": 302.89,
+     "min": 302.89,
+     "max": 302.89
+    },
+    "wall": {
+     "median": 20.133,
+     "min": 20.133,
+     "max": 20.133
+    },
+    "memPeakGiB": {
+     "median": 5.56,
+     "min": 5.56,
+     "max": 5.56
+    },
+    "cacheGiBRuns": [
+     0.744
+    ],
+    "executionsTotalRuns": [
+     3035262
+    ],
+    "tasksCreatedTotalRuns": [
+     3035076
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      2073
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "bgid3-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 18.23,
+     "min": 18.23,
+     "max": 18.23
+    },
+    "turbopackRuns": [
+     18.23
+    ],
+    "turbopackCpuS": {
+     "median": 305.353,
+     "min": 305.353,
+     "max": 305.353
+    },
+    "wall": {
+     "median": 20.435,
+     "min": 20.435,
+     "max": 20.435
+    },
+    "memPeakGiB": {
+     "median": 5.55,
+     "min": 5.55,
+     "max": 5.55
+    },
+    "cacheGiBRuns": [
+     0.746
+    ],
+    "executionsTotalRuns": [
+     3035604
+    ],
+    "tasksCreatedTotalRuns": [
+     3035411
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      2073
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "n98-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 18.577,
+     "min": 18.577,
+     "max": 18.577
+    },
+    "turbopackRuns": [
+     18.577
+    ],
+    "turbopackCpuS": {
+     "median": 306.149,
+     "min": 306.149,
+     "max": 306.149
+    },
+    "wall": {
+     "median": 20.634,
+     "min": 20.634,
+     "max": 20.634
+    },
+    "memPeakGiB": {
+     "median": 5.66,
+     "min": 5.66,
+     "max": 5.66
+    },
+    "cacheGiBRuns": [
+     0.756
+    ],
+    "executionsTotalRuns": [
+     3035587
+    ],
+    "tasksCreatedTotalRuns": [
+     3035411
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      2073
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "n99-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 18.404,
+     "min": 18.404,
+     "max": 18.404
+    },
+    "turbopackRuns": [
+     18.404
+    ],
+    "turbopackCpuS": {
+     "median": 305.69,
+     "min": 305.69,
+     "max": 305.69
+    },
+    "wall": {
+     "median": 20.334,
+     "min": 20.334,
+     "max": 20.334
+    },
+    "memPeakGiB": {
+     "median": 5.57,
+     "min": 5.57,
+     "max": 5.57
+    },
+    "cacheGiBRuns": [
+     0.745
+    ],
+    "executionsTotalRuns": [
+     3028761
+    ],
+    "tasksCreatedTotalRuns": [
+     3028575
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      2073
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr6-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 14.677,
+     "min": 14.677,
+     "max": 14.677
+    },
+    "turbopackRuns": [
+     14.677
+    ],
+    "turbopackCpuS": {
+     "median": 215.458,
+     "min": 215.458,
+     "max": 215.458
+    },
+    "wall": {
+     "median": 16.83,
+     "min": 16.83,
+     "max": 16.83
+    },
+    "memPeakGiB": {
+     "median": 5.57,
+     "min": 5.57,
+     "max": 5.57
+    },
+    "cacheGiBRuns": [
+     0.767
+    ],
+    "executionsTotalRuns": [
+     3032556
+    ],
+    "tasksCreatedTotalRuns": [
+     3032383
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      2073
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.353,
+     "min": 2.353,
+     "max": 2.353
+    },
+    "turbopackRuns": [
+     2.353
+    ],
+    "turbopackCpuS": {
+     "median": 7.106,
+     "min": 7.106,
+     "max": 7.106
+    },
+    "wall": {
+     "median": 4.619,
+     "min": 4.619,
+     "max": 4.619
+    },
+    "memPeakGiB": {
+     "median": 2.66,
+     "min": 2.66,
+     "max": 2.66
+    },
+    "cacheGiBRuns": [
+     0.732
+    ],
+    "executionsTotalRuns": [
+     14526
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "n95-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 1.991,
+     "min": 1.991,
+     "max": 1.991
+    },
+    "turbopackRuns": [
+     1.991
+    ],
+    "turbopackCpuS": {
+     "median": 6.949,
+     "min": 6.949,
+     "max": 6.949
+    },
+    "wall": {
+     "median": 4.219,
+     "min": 4.219,
+     "max": 4.219
+    },
+    "memPeakGiB": {
+     "median": 2.64,
+     "min": 2.64,
+     "max": 2.64
+    },
+    "cacheGiBRuns": [
+     0.735
+    ],
+    "executionsTotalRuns": [
+     14526
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "bgid3-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.063,
+     "min": 2.063,
+     "max": 2.063
+    },
+    "turbopackRuns": [
+     2.063
+    ],
+    "turbopackCpuS": {
+     "median": 6.89,
+     "min": 6.89,
+     "max": 6.89
+    },
+    "wall": {
+     "median": 4.319,
+     "min": 4.319,
+     "max": 4.319
+    },
+    "memPeakGiB": {
+     "median": 2.64,
+     "min": 2.64,
+     "max": 2.64
+    },
+    "cacheGiBRuns": [
+     0.738
+    ],
+    "executionsTotalRuns": [
+     14526
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "n98-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.165,
+     "min": 2.165,
+     "max": 2.165
+    },
+    "turbopackRuns": [
+     2.165
+    ],
+    "turbopackCpuS": {
+     "median": 6.885,
+     "min": 6.885,
+     "max": 6.885
+    },
+    "wall": {
+     "median": 4.522,
+     "min": 4.522,
+     "max": 4.522
+    },
+    "memPeakGiB": {
+     "median": 2.71,
+     "min": 2.71,
+     "max": 2.71
+    },
+    "cacheGiBRuns": [
+     0.748
+    ],
+    "executionsTotalRuns": [
+     14526
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "n99-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.132,
+     "min": 2.132,
+     "max": 2.132
+    },
+    "turbopackRuns": [
+     2.132
+    ],
+    "turbopackCpuS": {
+     "median": 6.95,
+     "min": 6.95,
+     "max": 6.95
+    },
+    "wall": {
+     "median": 4.419,
+     "min": 4.419,
+     "max": 4.419
+    },
+    "memPeakGiB": {
+     "median": 2.8,
+     "min": 2.8,
+     "max": 2.8
+    },
+    "cacheGiBRuns": [
+     0.737
+    ],
+    "executionsTotalRuns": [
+     14526
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr6-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.32,
+     "min": 2.32,
+     "max": 2.32
+    },
+    "turbopackRuns": [
+     2.32
+    ],
+    "turbopackCpuS": {
+     "median": 6.821,
+     "min": 6.821,
+     "max": 6.821
+    },
+    "wall": {
+     "median": 4.622,
+     "min": 4.622,
+     "max": 4.622
+    },
+    "memPeakGiB": {
+     "median": 2.79,
+     "min": 2.79,
+     "max": 2.79
+    },
+    "cacheGiBRuns": [
+     0.758
+    ],
+    "executionsTotalRuns": [
+     14526
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 26.859,
+     "min": 26.859,
+     "max": 26.859
+    },
+    "turbopackRuns": [
+     26.859
+    ],
+    "turbopackCpuS": {
+     "median": 357.225,
+     "min": 357.225,
+     "max": 357.225
+    },
+    "wall": {
+     "median": 31.146,
+     "min": 31.146,
+     "max": 31.146
+    },
+    "memPeakGiB": {
+     "median": 6.39,
+     "min": 6.39,
+     "max": 6.39
+    },
+    "cacheGiBRuns": [
+     0.75
+    ],
+    "executionsTotalRuns": [
+     838778
+    ],
+    "tasksCreatedTotalRuns": [
+     592791
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "n95-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 25.532,
+     "min": 25.532,
+     "max": 25.532
+    },
+    "turbopackRuns": [
+     25.532
+    ],
+    "turbopackCpuS": {
+     "median": 341.108,
+     "min": 341.108,
+     "max": 341.108
+    },
+    "wall": {
+     "median": 29.746,
+     "min": 29.746,
+     "max": 29.746
+    },
+    "memPeakGiB": {
+     "median": 6.3,
+     "min": 6.3,
+     "max": 6.3
+    },
+    "cacheGiBRuns": [
+     0.753
+    ],
+    "executionsTotalRuns": [
+     829535
+    ],
+    "tasksCreatedTotalRuns": [
+     594267
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "bgid3-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 19.25,
+     "min": 19.25,
+     "max": 19.25
+    },
+    "turbopackRuns": [
+     19.25
+    ],
+    "turbopackCpuS": {
+     "median": 253.33,
+     "min": 253.33,
+     "max": 253.33
+    },
+    "wall": {
+     "median": 22.539,
+     "min": 22.539,
+     "max": 22.539
+    },
+    "memPeakGiB": {
+     "median": 4.82,
+     "min": 4.82,
+     "max": 4.82
+    },
+    "cacheGiBRuns": [
+     0.757
+    ],
+    "executionsTotalRuns": [
+     225647
+    ],
+    "tasksCreatedTotalRuns": [
+     149822
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1728
+     ],
+     "appEndpointOutput": [
+      1712
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "n98-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 18.831,
+     "min": 18.831,
+     "max": 18.831
+    },
+    "turbopackRuns": [
+     18.831
+    ],
+    "turbopackCpuS": {
+     "median": 247.251,
+     "min": 247.251,
+     "max": 247.251
+    },
+    "wall": {
+     "median": 22.335,
+     "min": 22.335,
+     "max": 22.335
+    },
+    "memPeakGiB": {
+     "median": 5.03,
+     "min": 5.03,
+     "max": 5.03
+    },
+    "cacheGiBRuns": [
+     0.765
+    ],
+    "executionsTotalRuns": [
+     203825
+    ],
+    "tasksCreatedTotalRuns": [
+     143311
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1721
+     ],
+     "appEndpointOutput": [
+      1712
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "n99-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 15.325,
+     "min": 15.325,
+     "max": 15.325
+    },
+    "turbopackRuns": [
+     15.325
+    ],
+    "turbopackCpuS": {
+     "median": 185.586,
+     "min": 185.586,
+     "max": 185.586
+    },
+    "wall": {
+     "median": 18.644,
+     "min": 18.644,
+     "max": 18.644
+    },
+    "memPeakGiB": {
+     "median": 4.54,
+     "min": 4.54,
+     "max": 4.54
+    },
+    "cacheGiBRuns": [
+     0.756
+    ],
+    "executionsTotalRuns": [
+     61349
+    ],
+    "tasksCreatedTotalRuns": [
+     5661
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1717
+     ],
+     "appEndpointOutput": [
+      14
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "nr6-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 10.456,
+     "min": 10.456,
+     "max": 10.456
+    },
+    "turbopackRuns": [
+     10.456
+    ],
+    "turbopackCpuS": {
+     "median": 88.458,
+     "min": 88.458,
+     "max": 88.458
+    },
+    "wall": {
+     "median": 13.727,
+     "min": 13.727,
+     "max": 13.727
+    },
+    "memPeakGiB": {
+     "median": 4.6,
+     "min": 4.6,
+     "max": 4.6
+    },
+    "cacheGiBRuns": [
+     0.78
+    ],
+    "executionsTotalRuns": [
+     63815
+    ],
+    "tasksCreatedTotalRuns": [
+     5947
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      128
+     ],
+     "appEndpointOutput": [
+      62
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 26.46,
+     "min": 26.46,
+     "max": 26.46
+    },
+    "turbopackRuns": [
+     26.46
+    ],
+    "turbopackCpuS": {
+     "median": 349.272,
+     "min": 349.272,
+     "max": 349.272
+    },
+    "wall": {
+     "median": 30.744,
+     "min": 30.744,
+     "max": 30.744
+    },
+    "memPeakGiB": {
+     "median": 6.29,
+     "min": 6.29,
+     "max": 6.29
+    },
+    "cacheGiBRuns": [
+     0.75
+    ],
+    "executionsTotalRuns": [
+     789820
+    ],
+    "tasksCreatedTotalRuns": [
+     565285
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      2075
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "n95-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 26.6,
+     "min": 26.6,
+     "max": 26.6
+    },
+    "turbopackRuns": [
+     26.6
+    ],
+    "turbopackCpuS": {
+     "median": 351.386,
+     "min": 351.386,
+     "max": 351.386
+    },
+    "wall": {
+     "median": 30.943,
+     "min": 30.943,
+     "max": 30.943
+    },
+    "memPeakGiB": {
+     "median": 6.26,
+     "min": 6.26,
+     "max": 6.26
+    },
+    "cacheGiBRuns": [
+     0.753
+    ],
+    "executionsTotalRuns": [
+     803533
+    ],
+    "tasksCreatedTotalRuns": [
+     566509
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      2075
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "bgid3-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 22.697,
+     "min": 22.697,
+     "max": 22.697
+    },
+    "turbopackRuns": [
+     22.697
+    ],
+    "turbopackCpuS": {
+     "median": 295.061,
+     "min": 295.061,
+     "max": 295.061
+    },
+    "wall": {
+     "median": 26.739,
+     "min": 26.739,
+     "max": 26.739
+    },
+    "memPeakGiB": {
+     "median": 5.89,
+     "min": 5.89,
+     "max": 5.89
+    },
+    "cacheGiBRuns": [
+     0.755
+    ],
+    "executionsTotalRuns": [
+     507102
+    ],
+    "tasksCreatedTotalRuns": [
+     323197
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1730
+     ],
+     "appEndpointOutput": [
+      1712
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "n98-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 18.522,
+     "min": 18.522,
+     "max": 18.522
+    },
+    "turbopackRuns": [
+     18.522
+    ],
+    "turbopackCpuS": {
+     "median": 240.416,
+     "min": 240.416,
+     "max": 240.416
+    },
+    "wall": {
+     "median": 21.838,
+     "min": 21.838,
+     "max": 21.838
+    },
+    "memPeakGiB": {
+     "median": 4.93,
+     "min": 4.93,
+     "max": 4.93
+    },
+    "cacheGiBRuns": [
+     0.763
+    ],
+    "executionsTotalRuns": [
+     204302
+    ],
+    "tasksCreatedTotalRuns": [
+     146250
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1716
+     ],
+     "appEndpointOutput": [
+      1712
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "n99-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 14.55,
+     "min": 14.55,
+     "max": 14.55
+    },
+    "turbopackRuns": [
+     14.55
+    ],
+    "turbopackCpuS": {
+     "median": 170.817,
+     "min": 170.817,
+     "max": 170.817
+    },
+    "wall": {
+     "median": 17.831,
+     "min": 17.831,
+     "max": 17.831
+    },
+    "memPeakGiB": {
+     "median": 4.5,
+     "min": 4.5,
+     "max": 4.5
+    },
+    "cacheGiBRuns": [
+     0.753
+    ],
+    "executionsTotalRuns": [
+     57782
+    ],
+    "tasksCreatedTotalRuns": [
+     4440
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1715
+     ],
+     "appEndpointOutput": [
+      3
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-last",
+    "binding": "nr6-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 11.802,
+     "min": 11.802,
+     "max": 11.802
+    },
+    "turbopackRuns": [
+     11.802
+    ],
+    "turbopackCpuS": {
+     "median": 90.285,
+     "min": 90.285,
+     "max": 90.285
+    },
+    "wall": {
+     "median": 15.229,
+     "min": 15.229,
+     "max": 15.229
+    },
+    "memPeakGiB": {
+     "median": 4.6,
+     "min": 4.6,
+     "max": 4.6
+    },
+    "cacheGiBRuns": [
+     0.778
+    ],
+    "executionsTotalRuns": [
+     60845
+    ],
+    "tasksCreatedTotalRuns": [
+     4447
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      80
+     ],
+     "appEndpointOutput": [
+      3
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "9dc9420f35b4424e"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 26.826,
+     "min": 26.826,
+     "max": 26.826
+    },
+    "turbopackRuns": [
+     26.826
+    ],
+    "turbopackCpuS": {
+     "median": 360.81,
+     "min": 360.81,
+     "max": 360.81
+    },
+    "wall": {
+     "median": 31.159,
+     "min": 31.159,
+     "max": 31.159
+    },
+    "memPeakGiB": {
+     "median": 6.42,
+     "min": 6.42,
+     "max": 6.42
+    },
+    "cacheGiBRuns": [
+     0.75
+    ],
+    "executionsTotalRuns": [
+     834969
+    ],
+    "tasksCreatedTotalRuns": [
+     590161
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "n95-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 26.358,
+     "min": 26.358,
+     "max": 26.358
+    },
+    "turbopackRuns": [
+     26.358
+    ],
+    "turbopackCpuS": {
+     "median": 353.197,
+     "min": 353.197,
+     "max": 353.197
+    },
+    "wall": {
+     "median": 30.844,
+     "min": 30.844,
+     "max": 30.844
+    },
+    "memPeakGiB": {
+     "median": 6.4,
+     "min": 6.4,
+     "max": 6.4
+    },
+    "cacheGiBRuns": [
+     0.753
+    ],
+    "executionsTotalRuns": [
+     841461
+    ],
+    "tasksCreatedTotalRuns": [
+     592962
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      2073
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "bgid3-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 20.964,
+     "min": 20.964,
+     "max": 20.964
+    },
+    "turbopackRuns": [
+     20.964
+    ],
+    "turbopackCpuS": {
+     "median": 270.016,
+     "min": 270.016,
+     "max": 270.016
+    },
+    "wall": {
+     "median": 24.639,
+     "min": 24.639,
+     "max": 24.639
+    },
+    "memPeakGiB": {
+     "median": 5.27,
+     "min": 5.27,
+     "max": 5.27
+    },
+    "cacheGiBRuns": [
+     0.757
+    ],
+    "executionsTotalRuns": [
+     269358
+    ],
+    "tasksCreatedTotalRuns": [
+     166930
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1725
+     ],
+     "appEndpointOutput": [
+      1712
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "n98-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 18.875,
+     "min": 18.875,
+     "max": 18.875
+    },
+    "turbopackRuns": [
+     18.875
+    ],
+    "turbopackCpuS": {
+     "median": 251.226,
+     "min": 251.226,
+     "max": 251.226
+    },
+    "wall": {
+     "median": 22.235,
+     "min": 22.235,
+     "max": 22.235
+    },
+    "memPeakGiB": {
+     "median": 5,
+     "min": 5,
+     "max": 5
+    },
+    "cacheGiBRuns": [
+     0.763
+    ],
+    "executionsTotalRuns": [
+     216753
+    ],
+    "tasksCreatedTotalRuns": [
+     148194
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1723
+     ],
+     "appEndpointOutput": [
+      1712
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "n99-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 14.5,
+     "min": 14.5,
+     "max": 14.5
+    },
+    "turbopackRuns": [
+     14.5
+    ],
+    "turbopackCpuS": {
+     "median": 176.32,
+     "min": 176.32,
+     "max": 176.32
+    },
+    "wall": {
+     "median": 17.632,
+     "min": 17.632,
+     "max": 17.632
+    },
+    "memPeakGiB": {
+     "median": 4.54,
+     "min": 4.54,
+     "max": 4.54
+    },
+    "cacheGiBRuns": [
+     0.754
+    ],
+    "executionsTotalRuns": [
+     60603
+    ],
+    "tasksCreatedTotalRuns": [
+     6148
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      1713
+     ],
+     "appEndpointOutput": [
+      33
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   },
+   {
+    "state": "warm:new-route-first",
+    "binding": "nr6-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 10.476,
+     "min": 10.476,
+     "max": 10.476
+    },
+    "turbopackRuns": [
+     10.476
+    ],
+    "turbopackCpuS": {
+     "median": 90.617,
+     "min": 90.617,
+     "max": 90.617
+    },
+    "wall": {
+     "median": 13.727,
+     "min": 13.727,
+     "max": 13.727
+    },
+    "memPeakGiB": {
+     "median": 4.58,
+     "min": 4.58,
+     "max": 4.58
+    },
+    "cacheGiBRuns": [
+     0.778
+    ],
+    "executionsTotalRuns": [
+     65657
+    ],
+    "tasksCreatedTotalRuns": [
+     6562
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      147
+     ],
+     "appEndpointOutput": [
+      92
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "4d34c53a08e8a37c"
+    ]
+   }
+  ]
+ },
+ "fixture": {
+  "source": "vercel/next.js bench/large-app-router at 79b447119c68224ea340b8b8a26d0b4f088bd535, generated with its defaults",
+  "standaloneChange": "package.json only: next from workspace:* to the release, react and react-dom added at the gym app's versions, and that app's devDependencies (typescript, @types/react, @types/node); the workspace provides these upstream",
+  "shape": {
+   "app": 14254,
+   "components": 6000,
+   "lib": 750,
+   "tracedAssets": 1000,
+   "pages": "5101",
+   "routeHandlers": "500",
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7",
+   "deps": {
+    "clsx": "2.1.1",
+    "dayjs": "1.11.11",
+    "lodash-es": "4.17.21",
+    "lucide-react": "0.554.0",
+    "next": "16.6.0-canary.1",
+    "zod": "3.25.76",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+   }
+  },
+  "app": "large-app-router",
+  "completion": "the bench's completion line",
+  "cpus": "0-23",
+  "buildIdPinned": false,
+  "outputsPerTree": {
+   "pristine": 1,
+   "fixture-client-import": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": null,
+  "edits": {
+   "fixture-client-import": {
+    "what": "app/s0/r1/page.tsx imports and renders C2, a 'use client' component other pages already import",
+    "changedFilesAgainstPristine": null
+   }
+  },
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 31.874,
+     "min": 31.812,
+     "max": 32.17
+    },
+    "turbopackRuns": [
+     31.812,
+     31.874,
+     32.17
+    ],
+    "turbopackCpuS": {
+     "median": 458.411,
+     "min": 455.161,
+     "max": 458.744
+    },
+    "wall": {
+     "median": 36.452,
+     "min": 36.446,
+     "max": 37.151
+    },
+    "memPeakGiB": {
+     "median": 15.91,
+     "min": 15.84,
+     "max": 16.08
+    },
+    "cacheGiBRuns": [
+     2.694,
+     2.693,
+     2.694
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "n102-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 32.083,
+     "min": 32.043,
+     "max": 32.173
+    },
+    "turbopackRuns": [
+     32.043,
+     32.173,
+     32.083
+    ],
+    "turbopackCpuS": {
+     "median": 460.07,
+     "min": 455.011,
+     "max": 462.326
+    },
+    "wall": {
+     "median": 36.653,
+     "min": 36.651,
+     "max": 37.351
+    },
+    "memPeakGiB": {
+     "median": 15.8,
+     "min": 15.8,
+     "max": 16.22
+    },
+    "cacheGiBRuns": [
+     2.693,
+     2.693,
+     2.694
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr7-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 35.284,
+     "min": 35.187,
+     "max": 35.503
+    },
+    "turbopackRuns": [
+     35.187,
+     35.503,
+     35.284
+    ],
+    "turbopackCpuS": {
+     "median": 509.148,
+     "min": 508.804,
+     "max": 511.953
+    },
+    "wall": {
+     "median": 40.555,
+     "min": 40.056,
+     "max": 40.855
+    },
+    "memPeakGiB": {
+     "median": 17.38,
+     "min": 17.18,
+     "max": 17.62
+    },
+    "cacheGiBRuns": [
+     2.754,
+     2.757,
+     2.755
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 33.388,
+     "min": 33.284,
+     "max": 33.441
+    },
+    "turbopackRuns": [
+     33.388,
+     33.441,
+     33.284
+    ],
+    "turbopackCpuS": {
+     "median": 462.155,
+     "min": 457.655,
+     "max": 465.763
+    },
+    "wall": {
+     "median": 38.253,
+     "min": 38.166,
+     "max": 38.555
+    },
+    "memPeakGiB": {
+     "median": 17.37,
+     "min": 17.32,
+     "max": 17.57
+    },
+    "cacheGiBRuns": [
+     2.755,
+     2.757,
+     2.756
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.691,
+     "min": 6.69,
+     "max": 6.752
+    },
+    "turbopackRuns": [
+     6.752,
+     6.69,
+     6.691
+    ],
+    "turbopackCpuS": {
+     "median": 34.233,
+     "min": 33.388,
+     "max": 34.387
+    },
+    "wall": {
+     "median": 14.932,
+     "min": 14.231,
+     "max": 15.134
+    },
+    "memPeakGiB": {
+     "median": 8.52,
+     "min": 8.51,
+     "max": 8.74
+    },
+    "cacheGiBRuns": [
+     2.672,
+     2.672,
+     2.672
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "n102-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.456,
+     "min": 6.434,
+     "max": 6.472
+    },
+    "turbopackRuns": [
+     6.472,
+     6.434,
+     6.456
+    ],
+    "turbopackCpuS": {
+     "median": 34.346,
+     "min": 33.65,
+     "max": 34.431
+    },
+    "wall": {
+     "median": 13.938,
+     "min": 13.937,
+     "max": 14.038
+    },
+    "memPeakGiB": {
+     "median": 8.47,
+     "min": 8.46,
+     "max": 8.83
+    },
+    "cacheGiBRuns": [
+     2.671,
+     2.671,
+     2.671
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr7-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.499,
+     "min": 6.421,
+     "max": 6.533
+    },
+    "turbopackRuns": [
+     6.421,
+     6.499,
+     6.533
+    ],
+    "turbopackCpuS": {
+     "median": 33.71,
+     "min": 33.646,
+     "max": 34.445
+    },
+    "wall": {
+     "median": 13.938,
+     "min": 13.836,
+     "max": 13.938
+    },
+    "memPeakGiB": {
+     "median": 8.63,
+     "min": 8.57,
+     "max": 8.85
+    },
+    "cacheGiBRuns": [
+     2.732,
+     2.732,
+     2.732
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.968,
+     "min": 6.959,
+     "max": 6.995
+    },
+    "turbopackRuns": [
+     6.959,
+     6.995,
+     6.968
+    ],
+    "turbopackCpuS": {
+     "median": 33.996,
+     "min": 33.586,
+     "max": 34.099
+    },
+    "wall": {
+     "median": 14.532,
+     "min": 14.431,
+     "max": 15.338
+    },
+    "memPeakGiB": {
+     "median": 8.53,
+     "min": 8.51,
+     "max": 8.58
+    },
+    "cacheGiBRuns": [
+     2.732,
+     2.732,
+     2.732
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 39.886,
+     "min": 39.375,
+     "max": 40.301
+    },
+    "turbopackRuns": [
+     39.886,
+     40.301,
+     39.375
+    ],
+    "turbopackCpuS": {
+     "median": 480.388,
+     "min": 474.469,
+     "max": 481.424
+    },
+    "wall": {
+     "median": 52.87,
+     "min": 52.373,
+     "max": 53.667
+    },
+    "memPeakGiB": {
+     "median": 17.6,
+     "min": 17.59,
+     "max": 17.76
+    },
+    "cacheGiBRuns": [
+     2.748,
+     2.748,
+     2.748
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "n102-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 39.577,
+     "min": 39.372,
+     "max": 39.671
+    },
+    "turbopackRuns": [
+     39.372,
+     39.577,
+     39.671
+    ],
+    "turbopackCpuS": {
+     "median": 469.779,
+     "min": 466.164,
+     "max": 471.291
+    },
+    "wall": {
+     "median": 52.766,
+     "min": 52.568,
+     "max": 53.467
+    },
+    "memPeakGiB": {
+     "median": 17.48,
+     "min": 17.46,
+     "max": 17.49
+    },
+    "cacheGiBRuns": [
+     2.749,
+     2.749,
+     2.748
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "nr7-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 20.257,
+     "min": 20.238,
+     "max": 20.481
+    },
+    "turbopackRuns": [
+     20.257,
+     20.238,
+     20.481
+    ],
+    "turbopackCpuS": {
+     "median": 113.333,
+     "min": 113.237,
+     "max": 114.694
+    },
+    "wall": {
+     "median": 30.246,
+     "min": 30.148,
+     "max": 30.446
+    },
+    "memPeakGiB": {
+     "median": 12.04,
+     "min": 11.92,
+     "max": 12.1
+    },
+    "cacheGiBRuns": [
+     2.749,
+     2.75,
+     2.75
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 22.392,
+     "min": 22.288,
+     "max": 22.424
+    },
+    "turbopackRuns": [
+     22.288,
+     22.424,
+     22.392
+    ],
+    "turbopackCpuS": {
+     "median": 112.408,
+     "min": 112.109,
+     "max": 112.568
+    },
+    "wall": {
+     "median": 32.346,
+     "min": 32.249,
+     "max": 32.352
+    },
+    "memPeakGiB": {
+     "median": 11.78,
+     "min": 11.76,
+     "max": 11.88
+    },
+    "cacheGiBRuns": [
+     2.751,
+     2.751,
+     2.751
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   }
+  ]
+ },
+ "fixtureCounted": {
+  "source": "vercel/next.js bench/large-app-router at 79b447119c68224ea340b8b8a26d0b4f088bd535, generated with its defaults",
+  "standaloneChange": "package.json only: next from workspace:* to the release, react and react-dom added at the gym app's versions, and that app's devDependencies (typescript, @types/react, @types/node); the workspace provides these upstream",
+  "shape": {
+   "app": 14254,
+   "components": 6000,
+   "lib": 750,
+   "tracedAssets": 1000,
+   "pages": "5101",
+   "routeHandlers": "500",
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7",
+   "deps": {
+    "clsx": "2.1.1",
+    "dayjs": "1.11.11",
+    "lodash-es": "4.17.21",
+    "lucide-react": "0.554.0",
+    "next": "16.6.0-canary.1",
+    "zod": "3.25.76",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+   }
+  },
+  "app": "large-app-router",
+  "completion": "the bench's completion line",
+  "cpus": "0-23",
+  "buildIdPinned": false,
+  "outputsPerTree": {
+   "pristine": 1,
+   "fixture-client-import": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": null,
+  "edits": {
+   "fixture-client-import": {
+    "what": "app/s0/r1/page.tsx imports and renders C2, a 'use client' component other pages already import",
+    "changedFilesAgainstPristine": null
+   }
+  },
+  "executionsCounted": true,
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 32.699,
+     "min": 32.699,
+     "max": 32.699
+    },
+    "turbopackRuns": [
+     32.699
+    ],
+    "turbopackCpuS": {
+     "median": 473.809,
+     "min": 473.809,
+     "max": 473.809
+    },
+    "wall": {
+     "median": 37.747,
+     "min": 37.747,
+     "max": 37.747
+    },
+    "memPeakGiB": {
+     "median": 16.09,
+     "min": 16.09,
+     "max": 16.09
+    },
+    "cacheGiBRuns": [
+     2.696
+    ],
+    "executionsTotalRuns": [
+     10581398
+    ],
+    "tasksCreatedTotalRuns": [
+     10581216
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      5603
+     ],
+     "appEndpointOutput": [
+      5603
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 33.646,
+     "min": 33.646,
+     "max": 33.646
+    },
+    "turbopackRuns": [
+     33.646
+    ],
+    "turbopackCpuS": {
+     "median": 467.006,
+     "min": 467.006,
+     "max": 467.006
+    },
+    "wall": {
+     "median": 38.952,
+     "min": 38.952,
+     "max": 38.952
+    },
+    "memPeakGiB": {
+     "median": 17.3,
+     "min": 17.3,
+     "max": 17.3
+    },
+    "cacheGiBRuns": [
+     2.755
+    ],
+    "executionsTotalRuns": [
+     10639651
+    ],
+    "tasksCreatedTotalRuns": [
+     10639473
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      5
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      5603
+     ],
+     "appEndpointOutput": [
+      5603
+     ]
+    },
+    "graphSpan": 1,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 6.362,
+     "min": 6.362,
+     "max": 6.362
+    },
+    "turbopackRuns": [
+     6.362
+    ],
+    "turbopackCpuS": {
+     "median": 34.609,
+     "min": 34.609,
+     "max": 34.609
+    },
+    "wall": {
+     "median": 15.04,
+     "min": 15.04,
+     "max": 15.04
+    },
+    "memPeakGiB": {
+     "median": 8.52,
+     "min": 8.52,
+     "max": 8.52
+    },
+    "cacheGiBRuns": [
+     2.673
+    ],
+    "executionsTotalRuns": [
+     33441
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 6.931,
+     "min": 6.931,
+     "max": 6.931
+    },
+    "turbopackRuns": [
+     6.931
+    ],
+    "turbopackCpuS": {
+     "median": 34.863,
+     "min": 34.863,
+     "max": 34.863
+    },
+    "wall": {
+     "median": 14.439,
+     "min": 14.439,
+     "max": 14.439
+    },
+    "memPeakGiB": {
+     "median": 8.62,
+     "min": 8.62,
+     "max": 8.62
+    },
+    "cacheGiBRuns": [
+     2.733
+    ],
+    "executionsTotalRuns": [
+     33441
+    ],
+    "tasksCreatedTotalRuns": [
+     0
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      0
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      0
+     ],
+     "appClientReferencesChunks": [
+      0
+     ],
+     "appEndpointOutput": [
+      0
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 42.156,
+     "min": 42.156,
+     "max": 42.156
+    },
+    "turbopackRuns": [
+     42.156
+    ],
+    "turbopackCpuS": {
+     "median": 488.166,
+     "min": 488.166,
+     "max": 488.166
+    },
+    "wall": {
+     "median": 55.667,
+     "min": 55.667,
+     "max": 55.667
+    },
+    "memPeakGiB": {
+     "median": 17.98,
+     "min": 17.98,
+     "max": 17.98
+    },
+    "cacheGiBRuns": [
+     2.749
+    ],
+    "executionsTotalRuns": [
+     3103321
+    ],
+    "tasksCreatedTotalRuns": [
+     2350894
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      5132
+     ],
+     "appEndpointOutput": [
+      5119
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "nr8-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 21.55,
+     "min": 21.55,
+     "max": 21.55
+    },
+    "turbopackRuns": [
+     21.55
+    ],
+    "turbopackCpuS": {
+     "median": 113.353,
+     "min": 113.353,
+     "max": 113.353
+    },
+    "wall": {
+     "median": 31.548,
+     "min": 31.548,
+     "max": 31.548
+    },
+    "memPeakGiB": {
+     "median": 12.09,
+     "min": 12.09,
+     "max": 12.09
+    },
+    "cacheGiBRuns": [
+     2.752
+    ],
+    "executionsTotalRuns": [
+     89668
+    ],
+    "tasksCreatedTotalRuns": [
+     340
+    ],
+    "executionsRuns": {
+     "singleModuleGraphNewInner": [
+      0
+     ],
+     "moduleGraphLayerNew": [
+      8
+     ],
+     "moduleGraphLayerNewInner": [
+      0
+     ],
+     "bindingUsageInfo": [
+      2
+     ],
+     "appClientReferencesChunks": [
+      47
+     ],
+     "appEndpointOutput": [
+      16
+     ]
+    },
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   }
+  ]
+ },
+ "fixtureWithout101": {
+  "source": "vercel/next.js bench/large-app-router at 79b447119c68224ea340b8b8a26d0b4f088bd535, generated with its defaults",
+  "standaloneChange": "package.json only: next from workspace:* to the release, react and react-dom added at the gym app's versions, and that app's devDependencies (typescript, @types/react, @types/node); the workspace provides these upstream",
+  "shape": {
+   "app": 14254,
+   "components": 6000,
+   "lib": 750,
+   "tracedAssets": 1000,
+   "pages": "5101",
+   "routeHandlers": "500",
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7",
+   "deps": {
+    "clsx": "2.1.1",
+    "dayjs": "1.11.11",
+    "lodash-es": "4.17.21",
+    "lucide-react": "0.554.0",
+    "next": "16.6.0-canary.1",
+    "zod": "3.25.76",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+   }
+  },
+  "app": "large-app-router",
+  "completion": "the bench's completion line",
+  "cpus": "0-23",
+  "buildIdPinned": false,
+  "outputsPerTree": {
+   "pristine": 1,
+   "fixture-client-import": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": null,
+  "edits": {
+   "fixture-client-import": {
+    "what": "app/s0/r1/page.tsx imports and renders C2, a 'use client' component other pages already import",
+    "changedFilesAgainstPristine": null
+   }
+  },
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 32.043,
+     "min": 32.03,
+     "max": 32.056
+    },
+    "turbopackRuns": [
+     32.043,
+     32.03,
+     32.056
+    ],
+    "turbopackCpuS": {
+     "median": 460.004,
+     "min": 457.574,
+     "max": 462.513
+    },
+    "wall": {
+     "median": 36.753,
+     "min": 36.647,
+     "max": 37.055
+    },
+    "memPeakGiB": {
+     "median": 15.92,
+     "min": 15.81,
+     "max": 16.11
+    },
+    "cacheGiBRuns": [
+     2.693,
+     2.694,
+     2.693
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr6-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 38.16,
+     "min": 37.933,
+     "max": 38.354
+    },
+    "turbopackRuns": [
+     38.354,
+     38.16,
+     37.933
+    ],
+    "turbopackCpuS": {
+     "median": 570.11,
+     "min": 566.719,
+     "max": 574.926
+    },
+    "wall": {
+     "median": 43.658,
+     "min": 43.258,
+     "max": 43.66
+    },
+    "memPeakGiB": {
+     "median": 17.97,
+     "min": 17.83,
+     "max": 18.09
+    },
+    "cacheGiBRuns": [
+     2.752,
+     2.753,
+     2.753
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr7-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 35.499,
+     "min": 35.473,
+     "max": 35.675
+    },
+    "turbopackRuns": [
+     35.473,
+     35.499,
+     35.675
+    ],
+    "turbopackCpuS": {
+     "median": 514.358,
+     "min": 510.476,
+     "max": 514.79
+    },
+    "wall": {
+     "median": 40.555,
+     "min": 40.454,
+     "max": 41.258
+    },
+    "memPeakGiB": {
+     "median": 17.3,
+     "min": 17.26,
+     "max": 17.35
+    },
+    "cacheGiBRuns": [
+     2.756,
+     2.756,
+     2.755
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.726,
+     "min": 6.646,
+     "max": 6.811
+    },
+    "turbopackRuns": [
+     6.646,
+     6.726,
+     6.811
+    ],
+    "turbopackCpuS": {
+     "median": 33.851,
+     "min": 33.697,
+     "max": 34.426
+    },
+    "wall": {
+     "median": 14.331,
+     "min": 14.237,
+     "max": 14.837
+    },
+    "memPeakGiB": {
+     "median": 8.77,
+     "min": 8.44,
+     "max": 8.84
+    },
+    "cacheGiBRuns": [
+     2.67,
+     2.67,
+     2.67
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr6-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.949,
+     "min": 6.947,
+     "max": 6.979
+    },
+    "turbopackRuns": [
+     6.947,
+     6.979,
+     6.949
+    ],
+    "turbopackCpuS": {
+     "median": 32.383,
+     "min": 32.373,
+     "max": 33.981
+    },
+    "wall": {
+     "median": 14.439,
+     "min": 14.332,
+     "max": 14.538
+    },
+    "memPeakGiB": {
+     "median": 8.61,
+     "min": 8.57,
+     "max": 8.86
+    },
+    "cacheGiBRuns": [
+     2.729,
+     2.729,
+     2.729
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr7-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.6,
+     "min": 6.556,
+     "max": 6.608
+    },
+    "turbopackRuns": [
+     6.608,
+     6.6,
+     6.556
+    ],
+    "turbopackCpuS": {
+     "median": 33.895,
+     "min": 33.066,
+     "max": 34.097
+    },
+    "wall": {
+     "median": 14.036,
+     "min": 14.031,
+     "max": 14.132
+    },
+    "memPeakGiB": {
+     "median": 8.55,
+     "min": 8.53,
+     "max": 8.83
+    },
+    "cacheGiBRuns": [
+     2.733,
+     2.733,
+     2.733
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 40.285,
+     "min": 39.948,
+     "max": 40.637
+    },
+    "turbopackRuns": [
+     39.948,
+     40.637,
+     40.285
+    ],
+    "turbopackCpuS": {
+     "median": 476.672,
+     "min": 474.154,
+     "max": 477.778
+    },
+    "wall": {
+     "median": 53.474,
+     "min": 53.266,
+     "max": 53.772
+    },
+    "memPeakGiB": {
+     "median": 17.59,
+     "min": 17.54,
+     "max": 17.68
+    },
+    "cacheGiBRuns": [
+     2.748,
+     2.748,
+     2.748
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "nr6-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 23.323,
+     "min": 23.243,
+     "max": 23.354
+    },
+    "turbopackRuns": [
+     23.323,
+     23.243,
+     23.354
+    ],
+    "turbopackCpuS": {
+     "median": 115.285,
+     "min": 115.135,
+     "max": 115.682
+    },
+    "wall": {
+     "median": 33.247,
+     "min": 33.154,
+     "max": 33.35
+    },
+    "memPeakGiB": {
+     "median": 12.46,
+     "min": 12.43,
+     "max": 12.52
+    },
+    "cacheGiBRuns": [
+     2.749,
+     2.749,
+     2.749
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "nr7-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 22.898,
+     "min": 22.778,
+     "max": 23.121
+    },
+    "turbopackRuns": [
+     22.778,
+     22.898,
+     23.121
+    ],
+    "turbopackCpuS": {
+     "median": 111.443,
+     "min": 111.284,
+     "max": 111.84
+    },
+    "wall": {
+     "median": 32.748,
+     "min": 32.552,
+     "max": 32.955
+    },
+    "memPeakGiB": {
+     "median": 11.89,
+     "min": 11.88,
+     "max": 11.92
+    },
+    "cacheGiBRuns": [
+     2.752,
+     2.752,
+     2.752
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   }
+  ]
+ },
+ "fixtureSortAlone": {
+  "source": "vercel/next.js bench/large-app-router at 79b447119c68224ea340b8b8a26d0b4f088bd535, generated with its defaults",
+  "standaloneChange": "package.json only: next from workspace:* to the release, react and react-dom added at the gym app's versions, and that app's devDependencies (typescript, @types/react, @types/node); the workspace provides these upstream",
+  "shape": {
+   "app": 14254,
+   "components": 6000,
+   "lib": 750,
+   "tracedAssets": 1000,
+   "pages": "5101",
+   "routeHandlers": "500",
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7",
+   "deps": {
+    "clsx": "2.1.1",
+    "dayjs": "1.11.11",
+    "lodash-es": "4.17.21",
+    "lucide-react": "0.554.0",
+    "next": "16.6.0-canary.1",
+    "zod": "3.25.76",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+   }
+  },
+  "app": "large-app-router",
+  "completion": "the bench's completion line",
+  "cpus": "0-23",
+  "buildIdPinned": false,
+  "outputsPerTree": {
+   "pristine": 1,
+   "fixture-client-import": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": null,
+  "edits": {
+   "fixture-client-import": {
+    "what": "app/s0/r1/page.tsx imports and renders C2, a 'use client' component other pages already import",
+    "changedFilesAgainstPristine": null
+   }
+  },
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 31.894,
+     "min": 31.775,
+     "max": 32.208
+    },
+    "turbopackRuns": [
+     32.208,
+     31.894,
+     31.775
+    ],
+    "turbopackCpuS": {
+     "median": 458.955,
+     "min": 456.607,
+     "max": 464.761
+    },
+    "wall": {
+     "median": 36.953,
+     "min": 36.653,
+     "max": 37.247
+    },
+    "memPeakGiB": {
+     "median": 16.06,
+     "min": 15.86,
+     "max": 16.1
+    },
+    "cacheGiBRuns": [
+     2.695,
+     2.693,
+     2.694
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "n95-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 32.737,
+     "min": 32.517,
+     "max": 32.771
+    },
+    "turbopackRuns": [
+     32.771,
+     32.517,
+     32.737
+    ],
+    "turbopackCpuS": {
+     "median": 461.919,
+     "min": 461.416,
+     "max": 462.727
+    },
+    "wall": {
+     "median": 37.653,
+     "min": 37.551,
+     "max": 37.755
+    },
+    "memPeakGiB": {
+     "median": 16.51,
+     "min": 16.09,
+     "max": 16.55
+    },
+    "cacheGiBRuns": [
+     2.702,
+     2.703,
+     2.7
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 33.291,
+     "min": 33.273,
+     "max": 33.338
+    },
+    "turbopackRuns": [
+     33.273,
+     33.338,
+     33.291
+    ],
+    "turbopackCpuS": {
+     "median": 460.731,
+     "min": 459.083,
+     "max": 462.495
+    },
+    "wall": {
+     "median": 38.654,
+     "min": 38.054,
+     "max": 39.055
+    },
+    "memPeakGiB": {
+     "median": 17.22,
+     "min": 17.01,
+     "max": 17.41
+    },
+    "cacheGiBRuns": [
+     2.757,
+     2.756,
+     2.756
+    ],
+    "graphSpan": 3,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 6.699,
+     "min": 6.678,
+     "max": 6.706
+    },
+    "turbopackRuns": [
+     6.678,
+     6.706,
+     6.699
+    ],
+    "turbopackCpuS": {
+     "median": 34.659,
+     "min": 34.634,
+     "max": 34.804
+    },
+    "wall": {
+     "median": 14.239,
+     "min": 14.233,
+     "max": 14.332
+    },
+    "memPeakGiB": {
+     "median": 8.45,
+     "min": 8.45,
+     "max": 8.87
+    },
+    "cacheGiBRuns": [
+     2.672,
+     2.672,
+     2.672
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "n95-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 7.178,
+     "min": 7.135,
+     "max": 7.255
+    },
+    "turbopackRuns": [
+     7.255,
+     7.135,
+     7.178
+    ],
+    "turbopackCpuS": {
+     "median": 34.167,
+     "min": 33.963,
+     "max": 35.114
+    },
+    "wall": {
+     "median": 14.733,
+     "min": 14.732,
+     "max": 14.839
+    },
+    "memPeakGiB": {
+     "median": 8.53,
+     "min": 8.45,
+     "max": 8.82
+    },
+    "cacheGiBRuns": [
+     2.679,
+     2.679,
+     2.679
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 7.076,
+     "min": 7.032,
+     "max": 7.11
+    },
+    "turbopackRuns": [
+     7.11,
+     7.032,
+     7.076
+    ],
+    "turbopackCpuS": {
+     "median": 34.199,
+     "min": 34.176,
+     "max": 34.743
+    },
+    "wall": {
+     "median": 14.633,
+     "min": 14.632,
+     "max": 14.633
+    },
+    "memPeakGiB": {
+     "median": 8.59,
+     "min": 8.49,
+     "max": 8.66
+    },
+    "cacheGiBRuns": [
+     2.734,
+     2.734,
+     2.734
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "53686e927ef118a1"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "base-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 40.117,
+     "min": 39.972,
+     "max": 40.338
+    },
+    "turbopackRuns": [
+     40.117,
+     39.972,
+     40.338
+    ],
+    "turbopackCpuS": {
+     "median": 477.793,
+     "min": 476.866,
+     "max": 479.619
+    },
+    "wall": {
+     "median": 53.272,
+     "min": 53.066,
+     "max": 53.472
+    },
+    "memPeakGiB": {
+     "median": 17.78,
+     "min": 17.66,
+     "max": 17.82
+    },
+    "cacheGiBRuns": [
+     2.749,
+     2.749,
+     2.749
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "n95-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 40.305,
+     "min": 40.24,
+     "max": 40.452
+    },
+    "turbopackRuns": [
+     40.305,
+     40.24,
+     40.452
+    ],
+    "turbopackCpuS": {
+     "median": 475.716,
+     "min": 472.375,
+     "max": 476.844
+    },
+    "wall": {
+     "median": 53.67,
+     "min": 53.566,
+     "max": 53.771
+    },
+    "memPeakGiB": {
+     "median": 17.94,
+     "min": 17.93,
+     "max": 17.96
+    },
+    "cacheGiBRuns": [
+     2.757,
+     2.756,
+     2.757
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   },
+   {
+    "state": "warm:fixture-client-import",
+    "binding": "nr8-ship",
+    "reps": 3,
+    "turbopack": {
+     "median": 21.126,
+     "min": 21.104,
+     "max": 21.184
+    },
+    "turbopackRuns": [
+     21.104,
+     21.184,
+     21.126
+    ],
+    "turbopackCpuS": {
+     "median": 112.487,
+     "min": 112.062,
+     "max": 113.024
+    },
+    "wall": {
+     "median": 31.354,
+     "min": 31.247,
+     "max": 31.448
+    },
+    "memPeakGiB": {
+     "median": 12.08,
+     "min": 12.04,
+     "max": 12.11
+    },
+    "cacheGiBRuns": [
+     2.752,
+     2.752,
+     2.752
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "c9a800fd9a1aba55"
+    ]
+   }
+  ]
+ },
+ "chunkingAlone": {
+  "shape": {
+   "generator": "node-monorepo-perf scripts/monolith-gen.mjs",
+   "files": 16071,
+   "tsFiles": 16068,
+   "routes": 2071,
+   "pages": 1709,
+   "handlers": 362,
+   "layouts": 192,
+   "features": 420,
+   "featureModules": 29,
+   "ui": 700,
+   "utils": 500,
+   "options": {
+    "routes": 2070,
+    "handlerPct": 19,
+    "dynamicPct": 30,
+    "groups": 12,
+    "sections": 16,
+    "crossPct": 25
+   },
+   "seed": 98043,
+   "next": "16.6.0-canary.1",
+   "react": "19.2.7"
+  },
+  "app": "drift-monolith",
+  "completion": "the bench's completion line",
+  "cpus": "0-23",
+  "buildIdPinned": true,
+  "outputsPerTree": {
+   "pristine": 1,
+   "new-route": 1,
+   "util-import": 1
+  },
+  "twoColdBuildsOfTheUneditedTree": null,
+  "edits": {
+   "new-route": {
+    "what": "new route app/(g1)/g1s1/p192x/page.tsx, a copy of app/(g1)/g1s1/p192/page.tsx with another title",
+    "changedFilesAgainstPristine": null
+   },
+   "util-import": {
+    "what": "src/features/f001/m01.ts gains an import of a util it did not import, used by a new export (drift.mjs's import edit, N = 1)",
+    "changedFilesAgainstPristine": null
+   }
+  },
+  "cells": [
+   {
+    "state": "cold",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 17.988,
+     "min": 17.988,
+     "max": 17.988
+    },
+    "turbopackRuns": [
+     17.988
+    ],
+    "turbopackCpuS": {
+     "median": 289.067,
+     "min": 289.067,
+     "max": 289.067
+    },
+    "wall": {
+     "median": 20.032,
+     "min": 20.032,
+     "max": 20.032
+    },
+    "memPeakGiB": {
+     "median": 5.51,
+     "min": 5.51,
+     "max": 5.51
+    },
+    "cacheGiBRuns": [
+     0.744
+    ],
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "cold",
+    "binding": "n102-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 17.67,
+     "min": 17.67,
+     "max": 17.67
+    },
+    "turbopackRuns": [
+     17.67
+    ],
+    "turbopackCpuS": {
+     "median": 289.965,
+     "min": 289.965,
+     "max": 289.965
+    },
+    "wall": {
+     "median": 19.433,
+     "min": 19.433,
+     "max": 19.433
+    },
+    "memPeakGiB": {
+     "median": 5.53,
+     "min": 5.53,
+     "max": 5.53
+    },
+    "cacheGiBRuns": [
+     0.743
+    ],
+    "graphSpan": 1,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.163,
+     "min": 2.163,
+     "max": 2.163
+    },
+    "turbopackRuns": [
+     2.163
+    ],
+    "turbopackCpuS": {
+     "median": 7.03,
+     "min": 7.03,
+     "max": 7.03
+    },
+    "wall": {
+     "median": 4.42,
+     "min": 4.42,
+     "max": 4.42
+    },
+    "memPeakGiB": {
+     "median": 2.63,
+     "min": 2.63,
+     "max": 2.63
+    },
+    "cacheGiBRuns": [
+     0.736
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm",
+    "binding": "n102-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 2.139,
+     "min": 2.139,
+     "max": 2.139
+    },
+    "turbopackRuns": [
+     2.139
+    ],
+    "turbopackCpuS": {
+     "median": 6.995,
+     "min": 6.995,
+     "max": 6.995
+    },
+    "wall": {
+     "median": 4.419,
+     "min": 4.419,
+     "max": 4.419
+    },
+    "memPeakGiB": {
+     "median": 2.69,
+     "min": 2.69,
+     "max": 2.69
+    },
+    "cacheGiBRuns": [
+     0.735
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "d9694dd818308abc"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 24.386,
+     "min": 24.386,
+     "max": 24.386
+    },
+    "turbopackRuns": [
+     24.386
+    ],
+    "turbopackCpuS": {
+     "median": 320.432,
+     "min": 320.432,
+     "max": 320.432
+    },
+    "wall": {
+     "median": 28.646,
+     "min": 28.646,
+     "max": 28.646
+    },
+    "memPeakGiB": {
+     "median": 6.41,
+     "min": 6.41,
+     "max": 6.41
+    },
+    "cacheGiBRuns": [
+     0.75
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:new-route",
+    "binding": "n102-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 24.726,
+     "min": 24.726,
+     "max": 24.726
+    },
+    "turbopackRuns": [
+     24.726
+    ],
+    "turbopackCpuS": {
+     "median": 328.114,
+     "min": 328.114,
+     "max": 328.114
+    },
+    "wall": {
+     "median": 29.045,
+     "min": 29.045,
+     "max": 29.045
+    },
+    "memPeakGiB": {
+     "median": 6.4,
+     "min": 6.4,
+     "max": 6.4
+    },
+    "cacheGiBRuns": [
+     0.749
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "6cbffd171562aa52"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "base-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 9.316,
+     "min": 9.316,
+     "max": 9.316
+    },
+    "turbopackRuns": [
+     9.316
+    ],
+    "turbopackCpuS": {
+     "median": 67.448,
+     "min": 67.448,
+     "max": 67.448
+    },
+    "wall": {
+     "median": 12.525,
+     "min": 12.525,
+     "max": 12.525
+    },
+    "memPeakGiB": {
+     "median": 3.83,
+     "min": 3.83,
+     "max": 3.83
+    },
+    "cacheGiBRuns": [
+     0.732
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   },
+   {
+    "state": "warm:util-import",
+    "binding": "n102-ship",
+    "reps": 1,
+    "turbopack": {
+     "median": 9.567,
+     "min": 9.567,
+     "max": 9.567
+    },
+    "turbopackRuns": [
+     9.567
+    ],
+    "turbopackCpuS": {
+     "median": 70.509,
+     "min": 70.509,
+     "max": 70.509
+    },
+    "wall": {
+     "median": 12.527,
+     "min": 12.527,
+     "max": 12.527
+    },
+    "memPeakGiB": {
+     "median": 3.89,
+     "min": 3.89,
+     "max": 3.89
+    },
+    "cacheGiBRuns": [
+     0.731
+    ],
+    "graphSpan": 0,
+    "outputs": [
+     "3c31788173d25960"
+    ]
+   }
+  ]
+ }
+}

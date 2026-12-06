@@ -106,7 +106,8 @@ for (const l of lines) {
     ...(ship ? { profile: "ship" } : {}),
   };
 }
-// per build, how often each counted function started executing; a sweep has counters for every build or for none
+// per build, how often each counted function started executing and how many tasks the build created; a sweep has
+// counters for every build or for none
 const hasCounters = (l) => existsSync(join(RUNS, l.id, "task-stats.json"));
 function taskCounts(ls) {
   const fs = ls.map((l) => join(RUNS, l.id, "task-stats.json"));
@@ -114,6 +115,12 @@ function taskCounts(ls) {
   const sts = fs.map((f) => JSON.parse(readFileSync(f, "utf8")));
   return {
     executionsTotalRuns: sts.map((st) => Object.values(st).reduce((x, v) => x + v.executions, 0)),
+    // null when the build's counters have no cache misses at all (a binding without that counter)
+    tasksCreatedTotalRuns: sts.map((st) =>
+      Object.values(st).some((v) => v.cache_miss !== undefined)
+        ? Object.values(st).reduce((x, v) => x + (v.cache_miss ?? 0), 0)
+        : null,
+    ),
     executionsRuns: Object.fromEntries(
       Object.keys(STAT_FNS).map((k) => [k, sts.map((st) => st[STAT_FNS[k]]?.executions ?? 0)]),
     ),
@@ -241,7 +248,7 @@ const rec = {
   ...(Object.values(apps).some((x) => x.executionsCounted)
     ? {
         taskCounters: {
-          note: "GYM_TASK_STATS=1: Turbopack's task counters are on, which costs time; compare these builds only with each other",
+          note: "GYM_TASK_STATS=1: Turbopack's task counters are on, which costs time; compare these builds only with each other. executions: how often a task started executing; tasksCreated: Turbopack's own cache_miss counter, the calls for which no task existed yet",
           functions: STAT_FNS,
         },
       }

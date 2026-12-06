@@ -1,0 +1,123 @@
+diff --git a/crates/next-core/src/next_app/app_client_references_chunks.rs b/crates/next-core/src/next_app/app_client_references_chunks.rs
+index 15bc7881..4886073a 100644
+--- a/crates/next-core/src/next_app/app_client_references_chunks.rs
++++ b/crates/next-core/src/next_app/app_client_references_chunks.rs
+@@ -1,4 +1,5 @@
+ use anyhow::{Context, Result, bail};
++use bincode::{Decode, Encode};
+ use smallvec::SmallVec;
+ use tracing::Instrument;
+ use turbo_rcstr::{RcStr, rcstr};
+@@ -11,7 +12,7 @@ use turbopack_core::{
+     module::Module,
+     module_graph::{
+         ModuleGraph,
+-        chunk_group_info::{ChunkGroupInfo, ChunkGroupKey, ChunkGroupKind},
++        chunk_group_info::{ChunkGroupInfo, ChunkGroupKey, ChunkGroupKeys, ChunkGroupKind},
+     },
+     output::{OutputAsset, OutputAssets, OutputAssetsWithReferenced},
+ };
+@@ -40,7 +41,8 @@ fn is_isolated_merged_group_for_parent(
+ 
+ /// A client reference, the module it is reached from, and the server component that owns it (if
+ /// any).
+-#[derive(Clone, Copy)]
++#[turbo_tasks::task_input]
++#[derive(Clone, Copy, Debug, Hash, PartialEq, Eq, Encode, Decode)]
+ struct ClientReferenceWithContext {
+     /// The module that is chunked for this client reference.
+     entry_module: ResolvedVc<Box<dyn Module>>,
+@@ -53,18 +55,25 @@ struct ClientReferenceWithContext {
+ 
+ /// Returns the keys of the graph-derived isolated merged groups (tagged `merge_tag`) that chunk
+ /// `references`. Chunking looks the groups up by key, so their entries come from the graph.
++///
++/// A task of its own: the references of a layout are the same for every route below it, so the
++/// routes share one selection instead of each making it. The selection reads the chunk groups of
++/// modules that many routes share, which change whenever a route is added; a route only depends
++/// on the selected keys.
++#[turbo_tasks::function]
+ async fn derived_isolated_merged_groups(
+     chunk_group_info: Vc<ChunkGroupInfo>,
+-    references: &[ClientReferenceWithContext],
+-    merge_tag: &RcStr,
+-) -> Result<SmallVec<[ChunkGroupKey; 1]>> {
++    references: Vec<ClientReferenceWithContext>,
++    merge_tag: RcStr,
++) -> Result<Vc<ChunkGroupKeys>> {
++    let merge_tag = &merge_tag;
+     let mut groups = FxIndexMap::default();
+ 
+     for &ClientReferenceWithContext {
+         entry_module,
+         source_module,
+         server_component,
+-    } in references
++    } in &references
+     {
+         let source_groups = chunk_group_info
+             .get_chunk_groups_for_module(*source_module)
+@@ -148,17 +157,17 @@ async fn derived_isolated_merged_groups(
+ 
+     let groups: SmallVec<[ChunkGroupKey; 1]> = groups.into_values().collect();
+     if groups.len() <= 1 {
+-        return Ok(groups);
++        return Ok(Vc::cell(groups.into_vec()));
+     }
+     // The references every route shares are in one merged group per route, all with the same
+     // entries. Chunk one of them: the list and the availability that follows from it then stay the
+     // same when a route is added, and so do the chunk groups of every route chunked after it.
+-    Ok(chunk_group_info
++    // Read the result and put it in this task's own cell. Returning the other task's cell would
++    // hand out a new cell whenever `groups` changes, also when the distinct groups stay the same.
++    let distinct = chunk_group_info
+         .distinct_isolated_merged_groups(groups)
+-        .await?
+-        .iter()
+-        .cloned()
+-        .collect())
++        .await?;
++    Ok(Vc::cell((*distinct).clone()))
+ }
+ 
+ fn client_references_by_server_component(
+@@ -365,8 +374,8 @@ pub async fn get_app_client_references_chunks(
+                     async {
+                         let groups = derived_isolated_merged_groups(
+                             chunk_group_info,
+-                            &ssr_modules,
+-                            &SSR_MERGE_TAG,
++                            ssr_modules,
++                            SSR_MERGE_TAG.clone(),
+                         )
+                         .await?;
+                         // All groups of the segment are chunked together, by a single task.
+@@ -380,7 +389,7 @@ pub async fn get_app_client_references_chunks(
+                                             .clone()
+                                             .with_modifier(rcstr!("ssr modules"))
+                                             .into_vc(),
+-                                        groups,
++                                        groups.iter().cloned().collect(),
+                                         module_graph,
+                                         current_ssr_chunk_group.await?.availability_info,
+                                     )
+@@ -425,8 +434,8 @@ pub async fn get_app_client_references_chunks(
+                     async {
+                         let groups = derived_isolated_merged_groups(
+                             chunk_group_info,
+-                            &client_modules,
+-                            &CLIENT_MERGE_TAG,
++                            client_modules,
++                            CLIENT_MERGE_TAG.clone(),
+                         )
+                         .await?;
+                         // All groups of the segment are chunked together, by a single task.
+@@ -440,7 +449,7 @@ pub async fn get_app_client_references_chunks(
+                                             .clone()
+                                             .with_modifier(rcstr!("client modules"))
+                                             .into_vc(),
+-                                        groups,
++                                        groups.iter().cloned().collect(),
+                                         module_graph,
+                                         current_client_chunk_group.await?.availability_info,
+                                     )

@@ -909,6 +909,60 @@ rmSync(scratch, { recursive: true, force: true });
   );
 }
 
+// --- outdiff.mjs --record ------------------------------------------------------------
+// The record of the files a new route changes needs the control (two builds of the unedited
+// tree) and the builds' binding, canary with the release profile on a dedicated machine.
+{
+  const root = mkdtempSync(join(tmpdir(), "gym-selftest-outdiff-"));
+  const head = JSON.parse(
+    readFileSync(
+      new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url),
+      "utf8",
+    ),
+  ).head;
+  const source = { head, diffSha256: "e3b0c44298fc1c14", profile: "ship", sharedBox: false };
+  const edits = ["new-route", "new-route-last", "new-route-first"].map(
+    (n) => `${n} ${JSON.stringify({ what: n, total: 1, notCompared: 0, kinds: {} })}`,
+  );
+  const control = `control ${JSON.stringify({ total: 1, differ: {}, paths: [] })}`;
+  const attempt = (lines) => {
+    writeFileSync(join(root, "log"), lines.join("\n") + "\n");
+    rmSync(join(root, "out.json"), { force: true });
+    return spawnSync(
+      "node",
+      [
+        new URL("../../bench/turbopack-gym/tools/new-route/outdiff.mjs", import.meta.url).pathname,
+        "--record",
+        join(root, "log"),
+        join(root, "out.json"),
+      ],
+      { env: { ...process.env, GYM_ROOT: root }, stdio: "ignore" },
+    ).status;
+  };
+  const src = (o) => `source ${JSON.stringify({ ...source, ...o })}`;
+  check(
+    attempt([src({}), control, ...edits]) === 0 &&
+      JSON.parse(readFileSync(join(root, "out.json"), "utf8")).control?.total === 1,
+    "outdiff record publishes a run with its control and its binding",
+  );
+  check(
+    attempt([src({}), ...edits]) !== 0 && !existsSync(join(root, "out.json")),
+    "outdiff record refuses a run without two builds of the unedited tree",
+  );
+  check(attempt([control, ...edits]) !== 0, "outdiff record refuses a run without its binding");
+  check(
+    attempt([src({ diffSha256: "0000000000000000" }), control, ...edits]) !== 0 &&
+      attempt([src({ profile: undefined }), control, ...edits]) !== 0 &&
+      attempt([src({ sharedBox: true }), control, ...edits]) !== 0,
+    "outdiff record refuses a patched binding, another profile and a shared machine",
+  );
+  check(
+    attempt([src({}), control, ...edits.slice(1)]) !== 0,
+    "outdiff record refuses a run without one of the three edits",
+  );
+  rmSync(root, { recursive: true, force: true });
+}
+
 // --- fixture-record.mjs --------------------------------------------------------------
 // On a synthetic log of two bindings: the record publishes a complete sweep, and refuses a
 // binding with fewer builds of a state than another, a (state, binding, rep) built twice (a
@@ -927,6 +981,7 @@ rmSync(scratch, { recursive: true, force: true });
     ),
   );
   let lastErr = "";
+  let stats = { f: { executions: 1 } };
   const attempt = (mutate = () => {}, pairs = ["monolith=t"]) => {
     rmSync(root, { recursive: true, force: true });
     mkdirSync(join(root, "logs"), { recursive: true });
@@ -954,10 +1009,7 @@ rmSync(scratch, { recursive: true, force: true });
     mutate(lines, counted);
     for (const id of counted) {
       mkdirSync(join(root, "runs", id), { recursive: true });
-      writeFileSync(
-        join(root, "runs", id, "task-stats.json"),
-        JSON.stringify({ f: { executions: 1 } }),
-      );
+      writeFileSync(join(root, "runs", id, "task-stats.json"), JSON.stringify(stats));
     }
     writeFileSync(join(root, "log.jsonl"), lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
     const r = spawnSync(
@@ -1009,6 +1061,18 @@ rmSync(scratch, { recursive: true, force: true });
       out()[0].executionsTotalRuns.length === 3,
     "fixture record reads task counters when every build has them",
   );
+  check(
+    out()[0].tasksCreatedTotalRuns.every((n) => n === null),
+    "fixture record gives no count of created tasks when the counters have no cache misses",
+  );
+  stats = { f: { executions: 3, cache_miss: 2 }, g: { executions: 1 } };
+  check(
+    attempt((_, counted) => counted.push(...ALL)) === 0 &&
+      out()[0].tasksCreatedTotalRuns.every((n) => n === 2) &&
+      out()[0].executionsTotalRuns.every((n) => n === 4),
+    "fixture record sums the created tasks of a build whose counters have cache misses",
+  );
+  stats = { f: { executions: 1 } };
   check(
     attempt((_, counted) => counted.push("warmbase0")) !== 0 && /task counters/.test(lastErr),
     "fixture record refuses a sweep where only some builds have task counters",

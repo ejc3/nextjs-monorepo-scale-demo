@@ -1,0 +1,6 @@
+{
+  "description": "make_production_chunks counts and intersects the chunk group sets of its merge candidates, and a Bitset does both word by word over the range of numbers it spans. Inside the function the sets now get the numbers 0 to n of the chunk groups that occur in the call, in the same order, and the priority routes and clusters are looked up by those numbers, so the result is the same and the cost no longer depends on how far apart the chunk groups' numbers are. That is the cold cost of 98's numbering, which leaves two to four times as many numbers as chunk groups. On the maintainers' app (bench/turbopack-canary-new-route-fix.json, sweep fixture, medians of 3), 95, 96 and 98 to 102 against the same without 102: cold 33.39s and 462 CPU-seconds against 35.28s and 509, with 31.87s and 458 on canary; warm after one client import 22.39s against 20.26s and 39.89s. Alone on canary it changes nothing measurable: cold 32.08s, warm after one client import 39.58s; on the generated app (sweep chunkingAlone, one build each) cold 17.67s against 17.99s. It has no test of its own: every build of every sweep of the record emits canary's output (outputsPerTree is 1 for each state and tree)",
+  "patch": "bench/turbopack-gym/candidates/102-canary-chunking-local-group-numbers.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}

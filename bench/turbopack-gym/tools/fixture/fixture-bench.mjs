@@ -247,7 +247,7 @@ async function run() {
       appHash: rec.appHash,
       output: fp,
       sameOutput: same,
-      ...(onto ? { cacheGiB: +(dirBytes(join(dist, "cache")) / 2 ** 30).toFixed(3) } : {}),
+      cacheGiB: +(dirBytes(join(dist, "cache")) / 2 ** 30).toFixed(3),
       what,
       ...(warm || onto ? { seed: seeds[binding] } : {}),
       machine: rec.machine,
