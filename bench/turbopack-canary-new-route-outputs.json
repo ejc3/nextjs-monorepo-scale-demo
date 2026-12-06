@@ -1,0 +1,151 @@
+{
+ "generator": "bench/turbopack-gym/tools/new-route/outdiff.mjs",
+ "what": "per kind of emitted file, how many are the same, changed, added or removed between a cold build of the unedited drift-monolith app and a cold build after one new route (contents compared by sha256; .next/cache, traces and source maps left out). Canary with next.js's release profile (base-ship). No timings",
+ "next": "16.6.0-canary.1 (vercel/next.js v16.6.0-canary.1)",
+ "edits": {
+  "new-route": {
+   "what": "new route app/(g1)/g1s1/p192x/page.tsx, a copy of app/(g1)/g1s1/p192/page.tsx with another title",
+   "total": 28318,
+   "kinds": {
+    "other": {
+     "same": 18,
+     "changed": 3,
+     "added": 0,
+     "removed": 0
+    },
+    "other manifest": {
+     "same": 9652,
+     "changed": 6,
+     "added": 5,
+     "removed": 0
+    },
+    "server/app other": {
+     "same": 4133,
+     "changed": 13,
+     "added": 2,
+     "removed": 0
+    },
+    "client reference manifest": {
+     "same": 2062,
+     "changed": 11,
+     "added": 1,
+     "removed": 0
+    },
+    "server chunk": {
+     "same": 1175,
+     "changed": 0,
+     "added": 0,
+     "removed": 0
+    },
+    "ssr chunk": {
+     "same": 9070,
+     "changed": 0,
+     "added": 28,
+     "removed": 24
+    },
+    "client chunk": {
+     "same": 2134,
+     "changed": 0,
+     "added": 5,
+     "removed": 5
+    }
+   }
+  },
+  "new-route-last": {
+   "what": "new route app/(g9)/g9s9/p872zz/page.tsx, a copy of app/(g9)/g9s9/p872/page.tsx with another title; its route path sorts after every other route's",
+   "total": 28316,
+   "kinds": {
+    "other": {
+     "same": 18,
+     "changed": 3,
+     "added": 0,
+     "removed": 0
+    },
+    "other manifest": {
+     "same": 9652,
+     "changed": 6,
+     "added": 5,
+     "removed": 0
+    },
+    "server/app other": {
+     "same": 4144,
+     "changed": 2,
+     "added": 2,
+     "removed": 0
+    },
+    "client reference manifest": {
+     "same": 2071,
+     "changed": 2,
+     "added": 1,
+     "removed": 0
+    },
+    "server chunk": {
+     "same": 1175,
+     "changed": 0,
+     "added": 0,
+     "removed": 0
+    },
+    "ssr chunk": {
+     "same": 9090,
+     "changed": 0,
+     "added": 5,
+     "removed": 4
+    },
+    "client chunk": {
+     "same": 2138,
+     "changed": 0,
+     "added": 2,
+     "removed": 1
+    }
+   }
+  },
+  "new-route-first": {
+   "what": "new route app/(g10)/g10s1/0p1161/page.tsx, a copy of app/(g10)/g10s1/p1161/page.tsx with another title; its route path sorts before every other route's",
+   "total": 28311,
+   "kinds": {
+    "other": {
+     "same": 18,
+     "changed": 3,
+     "added": 0,
+     "removed": 0
+    },
+    "other manifest": {
+     "same": 9652,
+     "changed": 6,
+     "added": 5,
+     "removed": 0
+    },
+    "server/app other": {
+     "same": 4106,
+     "changed": 40,
+     "added": 2,
+     "removed": 0
+    },
+    "client reference manifest": {
+     "same": 2041,
+     "changed": 32,
+     "added": 1,
+     "removed": 0
+    },
+    "server chunk": {
+     "same": 1175,
+     "changed": 0,
+     "added": 0,
+     "removed": 0
+    },
+    "ssr chunk": {
+     "same": 9062,
+     "changed": 0,
+     "added": 34,
+     "removed": 32
+    },
+    "client chunk": {
+     "same": 2120,
+     "changed": 0,
+     "added": 14,
+     "removed": 19
+    }
+   }
+  }
+ }
+}

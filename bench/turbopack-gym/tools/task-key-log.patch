@@ -1,0 +1,22 @@
+diff --git a/turbopack/crates/turbo-tasks-backend/src/backend/mod.rs b/turbopack/crates/turbo-tasks-backend/src/backend/mod.rs
+index f46cfa3d..01c91ebd 100644
+--- a/turbopack/crates/turbo-tasks-backend/src/backend/mod.rs
++++ b/turbopack/crates/turbo-tasks-backend/src/backend/mod.rs
+@@ -2155,6 +2155,17 @@ impl TurboTasksBackend {
+                         // the storage entry already initialized (restored flags set).
+                         self.storage
+                             .initialize_new_task(task_id, Some(task_type.clone()));
++                        // Diagnostic only (gym tool task-key-log): the key of every new task of
++                        // the logged functions.
++                        if gym_task_log::matches(native_fn) {
++                            eprintln!(
++                                "GYM_NEW id={} fn={} this={:?} arg={:?}",
++                                task_id,
++                                native_fn.global_name(),
++                                task_type.0.this,
++                                task_type.0.arg
++                            );
++                        }
+                         entry.insert((task_type, task_id));
+                         (task_id, true)
+                     }

@@ -1,0 +1,220 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+index f9ab98a4..dce4bc42 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+@@ -592,7 +592,18 @@ pub enum ChunkGroup {
+     Collected(ResolvedVc<Box<dyn Module>>),
+ }
+ 
++/// The merge tag prefix of the chunk groups that stand for unused chunk group numbers, see
++/// [`ChunkGroup::is_unused_number`].
++const UNUSED_NUMBER_MERGE_TAG: &str = "unused chunk group number ";
++
+ impl ChunkGroup {
++    /// Whether this is not a chunk group but an unused number in the numbering of the chunk
++    /// groups: a shared merged chunk group without entries, which no module is in.
++    pub fn is_unused_number(&self) -> bool {
++        matches!(self, ChunkGroup::SharedMerged { merge_tag, entries, .. }
++            if entries.is_empty() && merge_tag.starts_with(UNUSED_NUMBER_MERGE_TAG))
++    }
++
+     /// Returns the parent group when this chunk group is a merged group. In that case `entries()`
+     /// are in unspecified order.
+     pub fn get_merged_parent(&self) -> Option<usize> {
+@@ -947,6 +958,196 @@ pub async fn compute_chunk_group_info(
+             }
+         }
+ 
++        // Give the chunk groups of the entries numbers that do not depend on the other entries, as
++        // far as a dense numbering can: a chunk group goes into one of a number of buckets by a
++        // hash of its identity (module idents and merge tags), and into a place in the bucket by
++        // the same hash. Every bucket has room for `STABLE_ID_BUCKET_SIZE` chunk groups and is
++        // about a quarter to half full; the unused numbers are chunk groups without entries.
++        // Adding or removing an entry then renumbers only chunk groups that wanted the same place
++        // in the same bucket, and all of them when the number of buckets changes. Numbering in
++        // the order of the entries renumbers every chunk group after the one that changed, and
++        // the numbers are in the bitsets of `module_chunk_groups`, in availabilities and in merged
++        // chunk groups, which are inputs of the tasks that chunk every other chunk group.
++        //
++        // Chunk groups found during the traversal below (not entries) are numbered after these, in
++        // the order they are found.
++        {
++            enum StableKey {
++                Base(ChunkGroupKey),
++                Merged {
++                    parent: u64,
++                    isolated: bool,
++                    merge_tag: RcStr,
++                },
++            }
++            // every entry as its base (non-merged) chunk group and the merges on top of it
++            let chains = entries
++                .iter()
++                .map(|&entry| {
++                    let mut merges = Vec::new();
++                    let mut entry = entry;
++                    let base = loop {
++                        match entry {
++                            ChunkGroupEntry::Entry { modules, .. } => {
++                                break ChunkGroupKey::Entry(modules.clone());
++                            }
++                            ChunkGroupEntry::Async(module) => break ChunkGroupKey::Async(*module),
++                            ChunkGroupEntry::Isolated(module) => {
++                                break ChunkGroupKey::Isolated(*module);
++                            }
++                            ChunkGroupEntry::Shared(module) => break ChunkGroupKey::Shared(*module),
++                            ChunkGroupEntry::SharedMultiple(modules) => {
++                                break ChunkGroupKey::SharedMultiple(modules.clone());
++                            }
++                            ChunkGroupEntry::IsolatedMerged {
++                                parent, merge_tag, ..
++                            } => {
++                                merges.push((true, merge_tag.clone()));
++                                entry = parent;
++                            }
++                            ChunkGroupEntry::SharedMerged {
++                                parent, merge_tag, ..
++                            } => {
++                                merges.push((false, merge_tag.clone()));
++                                entry = parent;
++                            }
++                        }
++                    };
++                    merges.reverse();
++                    (base, merges)
++                })
++                .collect::<Vec<_>>();
++            let bases = chains
++                .iter()
++                .map(|(base, _)| base.clone())
++                .collect::<FxIndexSet<_>>();
++            let no_keys = OrderedAutoSet::default();
++            let base_hashes = bases
++                .iter()
++                .map(async |base| Ok(chunk_group_ident_hash(&base.ident_str(&no_keys).await?)))
++                .try_join()
++                .await?;
++            let mut stable_keys: FxHashMap<u64, StableKey> = FxHashMap::default();
++            for (base, merges) in chains {
++                let mut hash = base_hashes[bases.get_index_of(&base).unwrap()];
++                match stable_keys.entry(hash) {
++                    std::collections::hash_map::Entry::Occupied(e) => {
++                        if !matches!(e.get(), StableKey::Base(other) if *other == base) {
++                            bail!("two chunk groups have the same identity hash");
++                        }
++                    }
++                    std::collections::hash_map::Entry::Vacant(e) => {
++                        e.insert(StableKey::Base(base));
++                    }
++                }
++                for (isolated, merge_tag) in merges {
++                    let mut hasher = Xxh3Hash64Hasher::new();
++                    hasher.write_value(hash);
++                    hasher.write_value(isolated);
++                    hasher.write_value(merge_tag.as_str());
++                    let merged_hash = hasher.finish();
++                    match stable_keys.entry(merged_hash) {
++                        std::collections::hash_map::Entry::Occupied(e) => {
++                            if !matches!(
++                                e.get(),
++                                StableKey::Merged { parent, isolated: i, merge_tag: t }
++                                    if *parent == hash && *i == isolated && *t == merge_tag
++                            ) {
++                                bail!("two chunk groups have the same identity hash");
++                            }
++                        }
++                        std::collections::hash_map::Entry::Vacant(e) => {
++                            e.insert(StableKey::Merged {
++                                parent: hash,
++                                isolated,
++                                merge_tag,
++                            });
++                        }
++                    }
++                    hash = merged_hash;
++                }
++            }
++            if !stable_keys.is_empty() {
++                const STABLE_ID_BUCKET_SIZE: usize = 64;
++                let mut hashes = stable_keys.keys().copied().collect::<Vec<_>>();
++                hashes.sort_unstable();
++                let mut bucket_bits =
++                    (hashes.len() * 2 / STABLE_ID_BUCKET_SIZE).next_power_of_two().ilog2();
++                let slots = loop {
++                    let bucket_of = |hash: u64| {
++                        if bucket_bits == 0 {
++                            0
++                        } else {
++                            (hash >> (64 - bucket_bits)) as usize
++                        }
++                    };
++                    let mut slots: FxHashMap<u64, usize> = FxHashMap::default();
++                    let mut bucket = usize::MAX;
++                    let mut used = 0u64;
++                    let mut overflow = false;
++                    for &hash in &hashes {
++                        if bucket_of(hash) != bucket {
++                            bucket = bucket_of(hash);
++                            used = 0;
++                        }
++                        if used == u64::MAX {
++                            overflow = true;
++                            break;
++                        }
++                        // The place in the bucket is the low bits of the hash, or the next free
++                        // one after it. The hashes are visited in order, so the places of a bucket
++                        // depend only on the hashes in it, and another chunk group in the bucket
++                        // moves only the ones whose place it takes.
++                        let mut place = (hash % STABLE_ID_BUCKET_SIZE as u64) as usize;
++                        while used & (1 << place) != 0 {
++                            place = (place + 1) % STABLE_ID_BUCKET_SIZE;
++                        }
++                        used |= 1 << place;
++                        slots.insert(hash, bucket * STABLE_ID_BUCKET_SIZE + place);
++                    }
++                    if !overflow {
++                        break slots;
++                    }
++                    bucket_bits += 1;
++                };
++                let slot_count = (1usize << bucket_bits) * STABLE_ID_BUCKET_SIZE;
++                let mut keys: Vec<Option<ChunkGroupKey>> = vec![None; slot_count];
++                let mut first_base = None;
++                for &hash in &hashes {
++                    let slot = slots[&hash];
++                    keys[slot] = Some(match stable_keys.remove(&hash).unwrap() {
++                        StableKey::Base(key) => {
++                            first_base.get_or_insert(slot);
++                            key
++                        }
++                        StableKey::Merged {
++                            parent,
++                            isolated,
++                            merge_tag,
++                        } => {
++                            let parent = ChunkGroupId::from(slots[&parent]);
++                            if isolated {
++                                ChunkGroupKey::IsolatedMerged { parent, merge_tag }
++                            } else {
++                                ChunkGroupKey::SharedMerged { parent, merge_tag }
++                            }
++                        }
++                    });
++                }
++                let first_base =
++                    ChunkGroupId::from(first_base.context("a merged chunk group has a parent")?);
++                for (slot, key) in keys.into_iter().enumerate() {
++                    // An unused number is a shared merged chunk group without entries, which no
++                    // module is in.
++                    let key = key.unwrap_or_else(|| ChunkGroupKey::SharedMerged {
++                        parent: first_base,
++                        merge_tag: format!("{UNUSED_NUMBER_MERGE_TAG}{slot}").into(),
++                    });
++                    chunk_groups_map.entry(key).or_default();
++                }
++            }
++        }
++
+         let entry_chunk_group_keys = entries
+             .iter()
+             .flat_map(|&chunk_group| {

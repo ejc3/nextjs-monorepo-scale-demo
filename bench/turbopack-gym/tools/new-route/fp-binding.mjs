@@ -1,10 +1,14 @@
-// A frame-pointer binding of canary with next.js's release profile (base-ship-fp), for perf call graphs.
+// A frame-pointer binding with next.js's release profile, for perf call graphs: of canary (base-ship-fp), or of
+// the worktree FP_FROM names (<name>-ship-fp).
 import { copyFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { cargoBuild, writeSource } from "../../../../scripts/turbopack-gym/build.mjs";
+import { cargoBuild, worktreeFor, writeSource } from "../../../../scripts/turbopack-gym/build.mjs";
 import { installBinding } from "../../../../scripts/turbopack-gym/bindings.mjs";
-import { BINDINGS, BINDING_FILE, NEXTJS, ROOT, TARGETS, ensureDir } from "../../../../scripts/turbopack-gym/lib.mjs";
-const name = "base-ship-fp";
+import { BINDINGS, BINDING_FILE, ROOT, TARGETS, ensureDir } from "../../../../scripts/turbopack-gym/lib.mjs";
+const from = process.env.FP_FROM || "base";
+const name = `${from}-ship-fp`;
+const NEXTJS = worktreeFor(from);
+if (!existsSync(NEXTJS)) throw new Error(`no worktree for ${from}`);
 const RUSTFLAGS = "--cfg=tokio_unstable -Zshare-generics=y -Zthreads=8 -Zunstable-options -Cforce-frame-pointers=yes";
 if (!existsSync(join(BINDINGS, name, BINDING_FILE))) {
   const target = join(TARGETS, name);

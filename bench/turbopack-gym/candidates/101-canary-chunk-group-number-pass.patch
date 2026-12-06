@@ -1,0 +1,193 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+index 3aa63f9e..9652f93a 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+@@ -262,6 +262,9 @@ pub struct ChunkGroupInfo {
+     /// In its own cell, so chunking, which only needs the heuristics, doesn't depend on the whole
+     /// `ChunkGroupInfo`.
+     pub chunking_heuristics: ResolvedVc<ChunkingHeuristicsInfo>,
++    /// See [`ChunkGroupInfo::chunk_group_ident_hashes`]. Numbering the chunk groups computes
++    /// these, so they are kept instead of rendering every chunk group a second time.
++    pub chunk_group_ident_hashes: ResolvedVc<ChunkGroupIdentHashes>,
+ }
+ 
+ /// Chunking heuristics computed by [`compute_chunk_group_info`]. `clusters` is indexed by
+@@ -332,15 +335,12 @@ impl ChunkGroupInfo {
+     /// member, so each chunk group is rendered once per graph, not once for every availability
+     /// that contains it. That keeps hashing a set to one dependency and no string work, however
+     /// large the set is.
++    ///
++    /// An unused number (see [`ChunkGroup::is_unused_number`]) has a hash of its own, of its merge
++    /// tag alone; no availability contains one.
+     #[turbo_tasks::function]
+-    pub async fn chunk_group_ident_hashes(&self) -> Result<Vc<ChunkGroupIdentHashes>> {
+-        let keys = &self.chunk_group_keys;
+-        let hashes = keys
+-            .iter()
+-            .map(async |key| Ok(chunk_group_ident_hash(&key.ident_str(keys).await?)))
+-            .try_join()
+-            .await?;
+-        Ok(Vc::cell(hashes))
++    pub fn chunk_group_ident_hashes(&self) -> Vc<ChunkGroupIdentHashes> {
++        *self.chunk_group_ident_hashes
+     }
+ 
+     /// Returns the exact chunk groups that contain `module`, as derived while traversing the module
+@@ -1258,7 +1258,9 @@ pub async fn compute_chunk_group_info(
+         // Every bucket has room for `STABLE_ID_BUCKET_SIZE` chunk groups and is about a quarter to
+         // half full; the unused numbers are chunk groups without entries. Another chunk group then
+         // renumbers only the ones that wanted the same place in the same bucket, and all of them
+-        // when the number of buckets changes.
++        // from its merge depth on when the number of buckets of that depth changes.
++        // [`chunk_group_ident_hash`] of every chunk group, by number
++        let mut ident_hashes: Vec<u64> = Vec::new();
+         if !chunk_groups_map.is_empty() {
+             const STABLE_ID_BUCKET_SIZE: usize = 64;
+             let found_keys = chunk_groups_map
+@@ -1271,56 +1273,94 @@ pub async fn compute_chunk_group_info(
+                 .try_join()
+                 .await?;
+             drop(found_keys);
+-            // by hash; chunk groups with one hash keep the order they were found in
+-            let mut order = (0..hashes.len()).collect::<Vec<_>>();
+-            order.sort_unstable_by_key(|&found| (hashes[found], found));
+-            let mut bucket_bits = (hashes.len() * 2 / STABLE_ID_BUCKET_SIZE)
+-                .next_power_of_two()
+-                .ilog2();
+-            let numbers = loop {
+-                let bucket_of = |hash: u64| {
+-                    if bucket_bits == 0 {
+-                        0
+-                    } else {
+-                        (hash >> (64 - bucket_bits)) as usize
+-                    }
+-                };
+-                let mut numbers = vec![0u32; hashes.len()];
+-                let mut bucket = usize::MAX;
+-                let mut used = 0u64;
+-                let mut overflow = false;
+-                for &found in &order {
+-                    let hash = hashes[found];
+-                    if bucket_of(hash) != bucket {
+-                        bucket = bucket_of(hash);
+-                        used = 0;
+-                    }
+-                    if used == u64::MAX {
+-                        overflow = true;
+-                        break;
++            // A merged chunk group has to come after its parent: `compute_module_batches` orders
++            // the entries of a merged chunk group while it visits the parent, and uses that order
++            // when it visits the merged chunk group for the ones merged into it in turn. So the
++            // chunk groups are numbered per merge depth, each depth after the one before it. A
++            // merged chunk group is found after its parent, so the parent's depth is known.
++            let mut depths = vec![0u32; hashes.len()];
++            for (found, key) in chunk_groups_map.keys().enumerate() {
++                if let ChunkGroupKey::IsolatedMerged { parent, .. }
++                | ChunkGroupKey::SharedMerged { parent, .. } = key
++                {
++                    let parent = **parent as usize;
++                    if parent >= found {
++                        bail!("a merged chunk group was found before its parent");
+                     }
+-                    // The place in the bucket is the low bits of the hash, or the next free one
+-                    // after it. The hashes are visited in order, so the places of a bucket depend
+-                    // only on the hashes in it, and another chunk group in the bucket moves only
+-                    // the ones whose place it takes.
+-                    let mut place = (hash % STABLE_ID_BUCKET_SIZE as u64) as usize;
+-                    while used & (1 << place) != 0 {
+-                        place = (place + 1) % STABLE_ID_BUCKET_SIZE;
++                    depths[found] = depths[parent] + 1;
++                }
++            }
++            // by depth, then by hash; chunk groups with one hash keep the order they were found in
++            let mut order = (0..hashes.len()).collect::<Vec<_>>();
++            order.sort_unstable_by_key(|&found| (depths[found], hashes[found], found));
++            let mut numbers = vec![0u32; hashes.len()];
++            let mut number_count = 0;
++            for of_depth in order.chunk_by(|&a, &b| depths[a] == depths[b]) {
++                let mut bucket_bits = (of_depth.len() * 2 / STABLE_ID_BUCKET_SIZE)
++                    .next_power_of_two()
++                    .ilog2();
++                'place: loop {
++                    let bucket_of = |hash: u64| {
++                        if bucket_bits == 0 {
++                            0
++                        } else {
++                            (hash >> (64 - bucket_bits)) as usize
++                        }
++                    };
++                    let mut bucket = usize::MAX;
++                    let mut used = 0u64;
++                    for &found in of_depth {
++                        let hash = hashes[found];
++                        if bucket_of(hash) != bucket {
++                            bucket = bucket_of(hash);
++                            used = 0;
++                        }
++                        if used == u64::MAX {
++                            // a full bucket: place them again in twice as many
++                            bucket_bits += 1;
++                            continue 'place;
++                        }
++                        // The place in the bucket is the low bits of the hash, or the next free
++                        // one after it. The hashes are visited in order, so the places of a bucket
++                        // depend only on the hashes in it, and another chunk group in the bucket
++                        // moves only the ones whose place it takes.
++                        let mut place = (hash % STABLE_ID_BUCKET_SIZE as u64) as usize;
++                        while used & (1 << place) != 0 {
++                            place = (place + 1) % STABLE_ID_BUCKET_SIZE;
++                        }
++                        used |= 1 << place;
++                        numbers[found] =
++                            (number_count + bucket * STABLE_ID_BUCKET_SIZE + place) as u32;
+                     }
+-                    used |= 1 << place;
+-                    numbers[found] = (bucket * STABLE_ID_BUCKET_SIZE + place) as u32;
++                    break;
+                 }
+-                if !overflow {
+-                    break numbers;
++                number_count += (1usize << bucket_bits) * STABLE_ID_BUCKET_SIZE;
++            }
++            ident_hashes = (0..number_count)
++                .map(|number| {
++                    chunk_group_ident_hash(&format!("{UNUSED_NUMBER_MERGE_TAG}{number}"))
++                })
++                .collect();
++            for (found, &hash) in hashes.iter().enumerate() {
++                ident_hashes[numbers[found] as usize] = hash;
++            }
++            // Many modules are in the same set of chunk groups (they end up in one batch), so
++            // every distinct set is renumbered once.
++            let mut renumbered_sets: FxHashMap<Bitset, Bitset> = FxHashMap::default();
++            let mut renumber = |chunk_groups: &Bitset| {
++                if let Some(renumbered) = renumbered_sets.get(chunk_groups) {
++                    return renumbered.clone();
+                 }
+-                bucket_bits += 1;
+-            };
+-            let number_count = (1usize << bucket_bits) * STABLE_ID_BUCKET_SIZE;
+-            let renumber = |chunk_groups: &Bitset| {
+-                let mut renumbered =
+-                    Bitset::from_iter(chunk_groups.iter().map(|found| numbers[found as usize]));
++                let mut bits = chunk_groups
++                    .iter()
++                    .map(|found| numbers[found as usize])
++                    .collect::<Vec<_>>();
++                // in order, so the set grows at its end only
++                bits.sort_unstable();
++                let mut renumbered = Bitset::from_iter(bits);
+                 // The sets are stored in cells and are task inputs.
+                 renumbered.shrink_to_fit();
++                renumbered_sets.insert(chunk_groups.clone(), renumbered.clone());
+                 renumbered
+             };
+ 
+@@ -1510,6 +1550,7 @@ pub async fn compute_chunk_group_info(
+                 priority_routes: chunk_group_priority_routes,
+             }
+             .resolved_cell(),
++            chunk_group_ident_hashes: ResolvedVc::cell(ident_hashes),
+             chunk_groups: ResolvedVc::cell(
+                 chunk_groups_map
+                     .into_iter()
