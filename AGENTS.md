@@ -1322,6 +1322,36 @@ ordered items (a batch as its size and first module), and the record compares a 
 one import, on canary and with 89: which groups are equal, which hold the same items in
 another order, and the item that moved farthest in each. The patch applies to canary and to 89, not on top of 95, which changes the same
 lines.
+`bench/turbopack-canary-new-route-fix.json` (`tools/fixture/fixture-record.mjs`),
+`bench/turbopack-canary-new-route-profiles.json` (`tools/new-route/profiles-record.py`) and
+`bench/turbopack-canary-new-route-outputs.json` (`tools/new-route/outdiff.mjs`) are one boot of
+a dedicated 96-vCPU i8g.24xlarge, 24 CPUs, release profile, and measure candidates 95, 96 and 98
+to 102 (the new-route changes) on canary. The first holds nine sweeps, each with one output
+per state and tree across its bindings:
+- `timed` and `counted`: the generated app, canary, the new-route changes, the three changes
+  (82 + 84 + 86) and both; cold, unchanged warm, warm after a new route (also one whose route
+  path sorts after, and one before, that of every other static page) and after one util import.
+  Medians of 3, and one counted build each.
+- `steps` and `stepsNewRoute`: the changes added one at a time (95; 95 + 96 + 97, which 98
+  replaces; 95 + 96 + 98; + 99; + 100), timed on the cold, unchanged warm and util-import builds,
+  and one counted build each of the new-route builds.
+- `fixture` and `fixtureCounted`: next.js's `bench/large-app-router`, cold, unchanged warm and
+  warm after one client import; canary, 102 alone, the changes without 102, and all of them.
+- `fixtureWithout101`: the same app, the changes without 101 and without 102 against those
+  without 102.
+- `fixtureSortAlone`: the same app, canary, 95 alone and all of them.
+- `chunkingAlone`: 102 alone on canary on the generated app, one build each.
+A sweep's warm builds restore that sweep's own cold build, and the same binding's warm build
+after the client import differs by 2.6s between `fixture` and `fixtureWithout101`: compare a
+sweep's cells only with each other.
+A counted cell gives the build's task executions (`executionsTotalRuns`) and the tasks it
+created (`tasksCreatedTotalRuns`, the counters' cache misses). The profiles record holds one
+perf profile each of the cold and the warm build after an edit, canary against the changes
+(without 101 and 102 on the generated app's util import; without 102, and all of them, on
+the maintainers' app's client import): CPU seconds per task function and the stretches under 2.5 cores. The outputs
+record counts, per kind of emitted file, what one new route changes between two cold builds of
+canary, leaving out the files that differ between two builds of the unedited tree (its
+`control`), and holds no timings.
 A sweep's warm builds of one binding all start from one seed cache, so their range understates
 the spread between sweeps; the seed rounds give that spread. No doc cites these records yet, and
 numbers from different boots are not compared with each other.

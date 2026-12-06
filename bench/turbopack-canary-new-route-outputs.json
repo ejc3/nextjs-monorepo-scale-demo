@@ -1,21 +1,43 @@
 {
  "generator": "bench/turbopack-gym/tools/new-route/outdiff.mjs",
- "what": "per kind of emitted file, how many are the same, changed, added or removed between a cold build of the unedited drift-monolith app and a cold build after one new route (contents compared by sha256; .next/cache, traces and source maps left out). Canary with next.js's release profile (base-ship). No timings",
- "next": "16.6.0-canary.1 (vercel/next.js v16.6.0-canary.1)",
+ "what": "per kind of emitted file, how many are the same, changed, added or removed between a cold build of the unedited drift-monolith app and a cold build after one new route (contents compared by sha256; .next/cache, traces, source maps and server/preview-props.json left out). control: two cold builds of the unedited tree; the files that differ between them are left out of every comparison (notCompared). Canary with next.js's release profile (base-ship). No timings",
+ "next": "vercel/next.js v16.6.0-canary.1",
+ "binding": {
+  "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+  "diffSha256": "e3b0c44298fc1c14",
+  "nodeSha256": "d944668b4cd4fd88",
+  "profile": "ship",
+  "sharedBox": false,
+  "instanceType": "i8g.24xlarge"
+ },
+ "control": {
+  "what": "two cold builds of the unedited tree",
+  "total": 28305,
+  "differ": {
+   "other manifest": {
+    "changed": 1,
+    "inOneBuildOnly": 0
+   }
+  },
+  "paths": [
+   "prerender-manifest.json"
+  ]
+ },
  "edits": {
   "new-route": {
    "what": "new route app/(g1)/g1s1/p192x/page.tsx, a copy of app/(g1)/g1s1/p192/page.tsx with another title",
-   "total": 28318,
+   "total": 28317,
+   "notCompared": 1,
    "kinds": {
     "other": {
      "same": 18,
-     "changed": 3,
+     "changed": 2,
      "added": 0,
      "removed": 0
     },
     "other manifest": {
      "same": 9652,
-     "changed": 6,
+     "changed": 5,
      "added": 5,
      "removed": 0
     },
@@ -52,18 +74,19 @@
    }
   },
   "new-route-last": {
-   "what": "new route app/(g9)/g9s9/p872zz/page.tsx, a copy of app/(g9)/g9s9/p872/page.tsx with another title; its route path sorts after every other route's",
-   "total": 28316,
+   "what": "new route app/(g9)/g9s9/p872zz/page.tsx, a copy of app/(g9)/g9s9/p872/page.tsx with another title; its route path sorts after that of every other static page below the root",
+   "total": 28315,
+   "notCompared": 1,
    "kinds": {
     "other": {
      "same": 18,
-     "changed": 3,
+     "changed": 2,
      "added": 0,
      "removed": 0
     },
     "other manifest": {
      "same": 9652,
-     "changed": 6,
+     "changed": 5,
      "added": 5,
      "removed": 0
     },
@@ -100,18 +123,19 @@
    }
   },
   "new-route-first": {
-   "what": "new route app/(g10)/g10s1/0p1161/page.tsx, a copy of app/(g10)/g10s1/p1161/page.tsx with another title; its route path sorts before every other route's",
-   "total": 28311,
+   "what": "new route app/(g10)/g10s1/0p1161/page.tsx, a copy of app/(g10)/g10s1/p1161/page.tsx with another title; its route path sorts before that of every other static page below the root",
+   "total": 28310,
+   "notCompared": 1,
    "kinds": {
     "other": {
      "same": 18,
-     "changed": 3,
+     "changed": 2,
      "added": 0,
      "removed": 0
     },
     "other manifest": {
      "same": 9652,
-     "changed": 6,
+     "changed": 5,
      "added": 5,
      "removed": 0
     },

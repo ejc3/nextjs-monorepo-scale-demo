@@ -1,0 +1,6 @@
+{
+  "description": "98's numbering, per merge depth: the chunk groups of each depth are numbered after those of the depth before, so a merged chunk group always has a higher number than its parent, also when it is merged into a merged one. compute_module_batches orders a merged group's entries while it visits the parent, which 98 alone could break (test_merged_chunk_group_follows_its_parent fails on 98 and passes here). The ident hashes that the numbering computes are kept in a cell (ChunkGroupInfo::chunk_group_ident_hashes) instead of rendering every chunk group's ident a second time, every distinct set of chunk groups is renumbered once, and the numbering fails with an error instead of looping when more chunk groups share one hash than a bucket can hold at 32 bucket bits. On the maintainers' app (bench/turbopack-canary-new-route-fix.json, sweep fixtureWithout101, medians of 3, 95 + 96 + 98 + 99 + 100 + 101 against the five without it): cold 35.50s against 38.16s, warm after one client import 22.90s against 23.32s. Tests: test_merged_chunk_group_follows_its_parent, and 98's two (bench/turbopack-gym/upstream/new-route-tests.patch)",
+  "patch": "bench/turbopack-gym/candidates/101-canary-chunk-group-number-pass.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}
