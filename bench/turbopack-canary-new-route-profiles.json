@@ -1,0 +1,4093 @@
+{
+ "generator": "bench/turbopack-gym/tools/new-route/: profile.mjs (the builds, perf record), scripts/turbopack-gym/perf-attrib.py (CPU seconds per task function and group), profiles-record.py (this record)",
+ "next": "vercel/next.js v16.6.0-canary.1",
+ "machine": {
+  "arch": "arm64",
+  "cpuModel": "Neoverse-V2",
+  "cores": 96,
+  "numaNodes": 1,
+  "memGiB": 742,
+  "instanceType": "i8g.24xlarge",
+  "node": "v22.23.3",
+  "sharedBox": false,
+  "buildNode": "v22.23.3"
+ },
+ "method": "one profiled build per entry, perf record -F 999 with call graphs by frame pointer on the build's CPUs; a sample belongs to the innermost turbo-tasks function on its stack, (none) when there is none. The profiler costs time: compare a profile only with the other profile of the same app, edit and state",
+ "profiles": [
+  {
+   "name": "base-cold-util-import",
+   "binding": "base-ship-fp",
+   "source": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "e3b0c44298fc1c14"
+   },
+   "app": "drift-monolith",
+   "appHash": "dd160e5688e3c19c",
+   "edit": "util-import",
+   "state": "cold build of the edited tree",
+   "cpus": "0-23",
+   "turbopackS": 18.09,
+   "cpuS": 285.25,
+   "coresBusy": 15.77,
+   "byTaskFunction": [
+    {
+     "name": "<tracing::instrument::Instrumented<next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+     "cpuS": 112.91,
+     "share": 0.396
+    },
+    {
+     "name": "(none)",
+     "cpuS": 43.9,
+     "share": 0.154
+    },
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 31.28,
+     "share": 0.11
+    },
+    {
+     "name": "<turbopack_ecmascript::parse::parse",
+     "cpuS": 9.91,
+     "share": 0.035
+    },
+    {
+     "name": "<turbopack_ecmascript::references::analyze_ecmascript_module",
+     "cpuS": 8.99,
+     "share": 0.032
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 7.2,
+     "share": 0.025
+    },
+    {
+     "name": "<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+     "cpuS": 4.15,
+     "share": 0.015
+    },
+    {
+     "name": "<<turbopack_ecmascript::references::esm::base::EsmAssetReference as turbopack_ecmascript::references::esm::base::EsmAssetReference_ModuleReference_resolve_reference_inline>::resolve_reference",
+     "cpuS": 2.95,
+     "share": 0.01
+    },
+    {
+     "name": "<<turbopack_ecmascript::EcmascriptModuleContent>::new",
+     "cpuS": 2.83,
+     "share": 0.01
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 2.26,
+     "share": 0.008
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+     "cpuS": 2.1,
+     "share": 0.007
+    },
+    {
+     "name": "alloc::vec::in_place_collect::from_iter_in_place::<core::iter::adapters::map::Map<core::iter::adapters::filter_map::FilterMap<core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::output::OutputAsset>>, either::Either<turbo_tasks_fs::path::FileSystemPath, turbo_tasks_fs::path::FileSystemPath>)>, next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 2.04,
+     "share": 0.007
+    },
+    {
+     "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_process_inline>::process",
+     "cpuS": 1.95,
+     "share": 0.007
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+     "cpuS": 1.63,
+     "share": 0.006
+    },
+    {
+     "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 1.61,
+     "share": 0.006
+    },
+    {
+     "name": "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+     "cpuS": 1.59,
+     "share": 0.006
+    },
+    {
+     "name": "<turbopack_core::resolve::resolve_internal",
+     "cpuS": 1.34,
+     "share": 0.005
+    },
+    {
+     "name": "<next_api::app::AppEndpoint>::output",
+     "cpuS": 1.33,
+     "share": 0.005
+    },
+    {
+     "name": "turbopack_core::reference::primary_chunkable_referenced_modules",
+     "cpuS": 1.32,
+     "share": 0.005
+    },
+    {
+     "name": "<alloc::vec::Vec<futures_util::future::maybe_done::MaybeDone<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 1.29,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::resolve::resolve",
+     "cpuS": 1.18,
+     "share": 0.004
+    },
+    {
+     "name": "<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 1.16,
+     "share": 0.004
+    },
+    {
+     "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_resolve_asset_inline>::resolve_asset",
+     "cpuS": 1.09,
+     "share": 0.004
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 1.09,
+     "share": 0.004
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<<next_api::project::Project>::project_feature_usage",
+     "cpuS": 1.0,
+     "share": 0.004
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 0.99,
+     "share": 0.003
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 0.94,
+     "share": 0.003
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+     "cpuS": 0.9,
+     "share": 0.003
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 0.86,
+     "share": 0.003
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, next_api::nft::traced_modules_for_entries",
+     "cpuS": 0.83,
+     "share": 0.003
+    }
+   ],
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 1.96,
+     "threads": 9,
+     "fromS": 0.51,
+     "toS": 16.78,
+     "spanS": 16.27,
+     "ownCoresInSpan": 0.12,
+     "buildCoresInSpan": 16.72
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.52,
+     "threads": 24,
+     "fromS": 2.67,
+     "toS": 12.58,
+     "spanS": 9.91,
+     "ownCoresInSpan": 0.05,
+     "buildCoresInSpan": 17.1
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 96.52,
+     "threads": 25,
+     "fromS": 3.24,
+     "toS": 12.19,
+     "spanS": 8.95,
+     "ownCoresInSpan": 10.57,
+     "buildCoresInSpan": 17.4
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 4.71,
+     "threads": 25,
+     "fromS": 3.65,
+     "toS": 15.01,
+     "spanS": 11.36,
+     "ownCoresInSpan": 0.41,
+     "buildCoresInSpan": 17.31
+    },
+    {
+     "name": "module batches",
+     "cpuS": 1.32,
+     "threads": 25,
+     "fromS": 3.36,
+     "toS": 12.16,
+     "spanS": 8.8,
+     "ownCoresInSpan": 0.15,
+     "buildCoresInSpan": 17.47
+    },
+    {
+     "name": "async module info",
+     "cpuS": 15.67,
+     "threads": 25,
+     "fromS": 11.89,
+     "toS": 15.74,
+     "spanS": 3.85,
+     "ownCoresInSpan": 3.99,
+     "buildCoresInSpan": 15.69
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.05,
+     "threads": 2,
+     "fromS": 3.12,
+     "toS": 3.17,
+     "spanS": 0.05,
+     "ownCoresInSpan": null,
+     "buildCoresInSpan": null
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 38.19,
+     "threads": 24,
+     "fromS": 12.89,
+     "toS": 15.73,
+     "spanS": 2.84,
+     "ownCoresInSpan": 13.18,
+     "buildCoresInSpan": 14.61
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 7.52,
+     "threads": 25,
+     "fromS": 2.85,
+     "toS": 12.62,
+     "spanS": 9.78,
+     "ownCoresInSpan": 0.75,
+     "buildCoresInSpan": 17.38
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 3.93,
+     "threads": 25,
+     "fromS": 2.52,
+     "toS": 17.06,
+     "spanS": 14.54,
+     "ownCoresInSpan": 0.27,
+     "buildCoresInSpan": 16.12
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 33.62,
+     "threads": 26,
+     "fromS": 0.35,
+     "toS": 17.05,
+     "spanS": 16.7,
+     "ownCoresInSpan": 1.97,
+     "buildCoresInSpan": 16.64
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 14.84,
+     "threads": 25,
+     "fromS": 3.48,
+     "toS": 12.56,
+     "spanS": 9.07,
+     "ownCoresInSpan": 1.6,
+     "buildCoresInSpan": 17.97
+    },
+    {
+     "name": "code generation",
+     "cpuS": 15.06,
+     "threads": 24,
+     "fromS": 5.33,
+     "toS": 12.58,
+     "spanS": 7.25,
+     "ownCoresInSpan": 2.04,
+     "buildCoresInSpan": 21.87
+    },
+    {
+     "name": "minify",
+     "cpuS": 7.04,
+     "threads": 24,
+     "fromS": 5.33,
+     "toS": 12.58,
+     "spanS": 7.25,
+     "ownCoresInSpan": 0.95,
+     "buildCoresInSpan": 21.88
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 12.07,
+     "threads": 25,
+     "fromS": 0.35,
+     "toS": 16.83,
+     "spanS": 16.49,
+     "ownCoresInSpan": 0.72,
+     "buildCoresInSpan": 16.75
+    },
+    {
+     "name": "resolve",
+     "cpuS": 29.34,
+     "threads": 25,
+     "fromS": 0.31,
+     "toS": 16.8,
+     "spanS": 16.49,
+     "ownCoresInSpan": 1.74,
+     "buildCoresInSpan": 16.77
+    },
+    {
+     "name": "source maps",
+     "cpuS": 4.17,
+     "threads": 25,
+     "fromS": 1.64,
+     "toS": 16.7,
+     "spanS": 15.06,
+     "ownCoresInSpan": 0.27,
+     "buildCoresInSpan": 16.5
+    },
+    {
+     "name": "hashing",
+     "cpuS": 0.61,
+     "threads": 24,
+     "fromS": 1.58,
+     "toS": 16.9,
+     "spanS": 15.32,
+     "ownCoresInSpan": 0.04,
+     "buildCoresInSpan": 16.5
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 3.85,
+     "toS": 5.25,
+     "wallS": 1.4,
+     "cores": 1.0,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 1.4,
+       "share": 1.0
+      }
+     ]
+    },
+    {
+     "fromS": 3.3,
+     "toS": 3.7,
+     "wallS": 0.4,
+     "cores": 1.36,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::module_batches",
+       "cpuS": 0.27,
+       "share": 0.5
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.08,
+       "share": 0.14
+      },
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 0.06,
+       "share": 0.11
+      },
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+       "cpuS": 0.05,
+       "share": 0.09
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "base-warm-util-import",
+   "binding": "base-ship-fp",
+   "source": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "e3b0c44298fc1c14"
+   },
+   "app": "drift-monolith",
+   "appHash": "dd160e5688e3c19c",
+   "edit": "util-import",
+   "state": "warm build after the edit",
+   "cpus": "0-23",
+   "turbopackS": 8.029,
+   "cpuS": 63.98,
+   "coresBusy": 7.97,
+   "byTaskFunction": [
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 21.14,
+     "share": 0.33
+    },
+    {
+     "name": "(none)",
+     "cpuS": 19.66,
+     "share": 0.307
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 1.78,
+     "share": 0.028
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+     "cpuS": 1.67,
+     "share": 0.026
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 1.51,
+     "share": 0.024
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 1.21,
+     "share": 0.019
+    },
+    {
+     "name": "alloc::vec::in_place_collect::from_iter_in_place::<core::iter::adapters::map::Map<core::iter::adapters::filter_map::FilterMap<core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::output::OutputAsset>>, either::Either<turbo_tasks_fs::path::FileSystemPath, turbo_tasks_fs::path::FileSystemPath>)>, next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 1.11,
+     "share": 0.017
+    },
+    {
+     "name": "<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 1.03,
+     "share": 0.016
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 0.99,
+     "share": 0.015
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 0.98,
+     "share": 0.015
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<<next_api::project::Project>::project_feature_usage",
+     "cpuS": 0.86,
+     "share": 0.013
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, next_api::nft::traced_modules_for_entries",
+     "cpuS": 0.8,
+     "share": 0.013
+    },
+    {
+     "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 0.79,
+     "share": 0.012
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::Pass, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.72,
+     "share": 0.011
+    },
+    {
+     "name": "<alloc::vec::Vec<futures_util::future::maybe_done::MaybeDone<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 0.69,
+     "share": 0.011
+    },
+    {
+     "name": "<<turbopack_browser::ecmascript::content::EcmascriptBrowserChunkContent>::code",
+     "cpuS": 0.59,
+     "share": 0.009
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 0.55,
+     "share": 0.009
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 0.45,
+     "share": 0.007
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.41,
+     "share": 0.006
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<(), core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ClientReferencesGraph>::get_client_references_for_endpoint",
+     "cpuS": 0.38,
+     "share": 0.006
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+     "cpuS": 0.35,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::reference::all_assets_from_entries",
+     "cpuS": 0.33,
+     "share": 0.005
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 0.27,
+     "share": 0.004
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::module_batches",
+     "cpuS": 0.27,
+     "share": 0.004
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraphLayer>::new",
+     "cpuS": 0.25,
+     "share": 0.004
+    },
+    {
+     "name": "<turbopack_core::chunk::chunking::chunk_items_with_info_with_type",
+     "cpuS": 0.24,
+     "share": 0.004
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::item_code_module_ids_and_paths",
+     "cpuS": 0.24,
+     "share": 0.004
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+     "cpuS": 0.22,
+     "share": 0.003
+    },
+    {
+     "name": "<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 0.22,
+     "share": 0.003
+    },
+    {
+     "name": "<futures_util::stream::futures_ordered::FuturesOrdered<turbo_tasks::vc::ToResolvedVcFuture<turbopack_core::module_graph::module_batch::ModuleBatch>> as core::iter::traits::collect::FromIterator<turbo_tasks::vc::ToResolvedVcFuture<turbopack_core::module_graph::module_batch::ModuleBatch>>>::from_iter::<core::iter::adapters::map::Map<core::iter::adapters::map::Map<core::slice::iter::Iter<(usize, turbo_tasks::vc::resolved::ResolvedVc<turbopack_core::module_graph::module_batch::ModuleBatch>)>, turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 0.19,
+     "share": 0.003
+    }
+   ],
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 0.99,
+     "threads": 1,
+     "fromS": 0.54,
+     "toS": 1.52,
+     "spanS": 0.98,
+     "ownCoresInSpan": 0.99,
+     "buildCoresInSpan": 5.29
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.56,
+     "threads": 6,
+     "fromS": 0.16,
+     "toS": 1.92,
+     "spanS": 1.76,
+     "ownCoresInSpan": 0.31,
+     "buildCoresInSpan": 6.23
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 8.9,
+     "threads": 26,
+     "fromS": 0.75,
+     "toS": 4.06,
+     "spanS": 3.32,
+     "ownCoresInSpan": 2.63,
+     "buildCoresInSpan": 5.8
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 5.02,
+     "threads": 26,
+     "fromS": 2.33,
+     "toS": 5.69,
+     "spanS": 3.35,
+     "ownCoresInSpan": 1.47,
+     "buildCoresInSpan": 7.97
+    },
+    {
+     "name": "module batches",
+     "cpuS": 0.82,
+     "threads": 25,
+     "fromS": 1.62,
+     "toS": 2.63,
+     "spanS": 1.01,
+     "ownCoresInSpan": 0.8,
+     "buildCoresInSpan": 12.14
+    },
+    {
+     "name": "async module info",
+     "cpuS": 11.94,
+     "threads": 26,
+     "fromS": 0.84,
+     "toS": 6.32,
+     "spanS": 5.48,
+     "ownCoresInSpan": 2.14,
+     "buildCoresInSpan": 8.89
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.05,
+     "threads": 1,
+     "fromS": 2.05,
+     "toS": 2.09,
+     "spanS": 0.05,
+     "ownCoresInSpan": null,
+     "buildCoresInSpan": null
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 24.83,
+     "threads": 24,
+     "fromS": 4.83,
+     "toS": 6.34,
+     "spanS": 1.5,
+     "ownCoresInSpan": 16.19,
+     "buildCoresInSpan": 16.63
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 7.04,
+     "threads": 26,
+     "fromS": 1.59,
+     "toS": 2.61,
+     "spanS": 1.02,
+     "ownCoresInSpan": 6.79,
+     "buildCoresInSpan": 11.94
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 9.72,
+     "threads": 37,
+     "fromS": 0.07,
+     "toS": 7.18,
+     "spanS": 7.12,
+     "ownCoresInSpan": 1.34,
+     "buildCoresInSpan": 8.38
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 13.58,
+     "threads": 30,
+     "fromS": 0.08,
+     "toS": 6.57,
+     "spanS": 6.49,
+     "ownCoresInSpan": 2.05,
+     "buildCoresInSpan": 8.94
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 3.4,
+     "threads": 26,
+     "fromS": 0.48,
+     "toS": 4.07,
+     "spanS": 3.59,
+     "ownCoresInSpan": 0.93,
+     "buildCoresInSpan": 5.77
+    },
+    {
+     "name": "code generation",
+     "cpuS": 0.64,
+     "threads": 26,
+     "fromS": 0.18,
+     "toS": 4.77,
+     "spanS": 4.59,
+     "ownCoresInSpan": 0.14,
+     "buildCoresInSpan": 5.98
+    },
+    {
+     "name": "minify",
+     "cpuS": 0.55,
+     "threads": 25,
+     "fromS": 4.55,
+     "toS": 4.77,
+     "spanS": 0.22,
+     "ownCoresInSpan": 2.45,
+     "buildCoresInSpan": 19.68
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 0.11,
+     "threads": 25,
+     "fromS": 0.18,
+     "toS": 4.77,
+     "spanS": 4.59,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 5.97
+    },
+    {
+     "name": "resolve",
+     "cpuS": 0.14,
+     "threads": 24,
+     "fromS": 0.15,
+     "toS": 4.61,
+     "spanS": 4.46,
+     "ownCoresInSpan": 0.03,
+     "buildCoresInSpan": 5.42
+    },
+    {
+     "name": "source maps",
+     "cpuS": 0.05,
+     "threads": 23,
+     "fromS": 0.19,
+     "toS": 4.77,
+     "spanS": 4.59,
+     "ownCoresInSpan": 0.01,
+     "buildCoresInSpan": 5.98
+    },
+    {
+     "name": "hashing",
+     "cpuS": 0.11,
+     "threads": 25,
+     "fromS": 0.11,
+     "toS": 6.46,
+     "spanS": 6.35,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 8.81
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 2.65,
+     "toS": 3.95,
+     "wallS": 1.3,
+     "cores": 1.0,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 1.3,
+       "share": 1.0
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.01,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 1.05,
+     "toS": 1.55,
+     "wallS": 0.5,
+     "cores": 1.1,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 0.48,
+       "share": 0.87
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.06,
+       "share": 0.11
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+       "cpuS": 0.0,
+       "share": 0.01
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+       "cpuS": 0.0,
+       "share": 0.01
+      }
+     ]
+    },
+    {
+     "fromS": 6.6,
+     "toS": 7.1,
+     "wallS": 0.5,
+     "cores": 1.44,
+     "top": [
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 0.33,
+       "share": 0.45
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.15,
+       "share": 0.21
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.09,
+       "share": 0.13
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.09,
+       "share": 0.13
+      }
+     ]
+    },
+    {
+     "fromS": 4.1,
+     "toS": 4.55,
+     "wallS": 0.45,
+     "cores": 1.01,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.45,
+       "share": 1.0
+      },
+      {
+       "name": "<next_napi_bindings::next_api::project::get_all_written_entrypoints_with_issues_operation",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 0.35,
+     "toS": 0.7,
+     "wallS": 0.35,
+     "cores": 1.63,
+     "top": [
+      {
+       "name": "<turbopack_core::chunk::chunking::chunk_items_with_info_with_type",
+       "cpuS": 0.22,
+       "share": 0.39
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.18,
+       "share": 0.32
+      },
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 0.17,
+       "share": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fx-base-cold-fixture-client-import",
+   "binding": "base-ship-fp",
+   "source": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "e3b0c44298fc1c14"
+   },
+   "app": "large-app-router",
+   "appHash": "eb8ae5074dd03e10",
+   "edit": "fixture-client-import",
+   "state": "cold build of the edited tree",
+   "cpus": "0-23",
+   "turbopackS": 32.277,
+   "cpuS": 457.29,
+   "coresBusy": 14.17,
+   "byTaskFunction": [
+    {
+     "name": "(none)",
+     "cpuS": 156.71,
+     "share": 0.343
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 32.4,
+     "share": 0.071
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 17.97,
+     "share": 0.039
+    },
+    {
+     "name": "<turbopack_ecmascript::references::analyze_ecmascript_module",
+     "cpuS": 15.46,
+     "share": 0.034
+    },
+    {
+     "name": "<turbopack_ecmascript::parse::parse",
+     "cpuS": 14.66,
+     "share": 0.032
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+     "cpuS": 13.6,
+     "share": 0.03
+    },
+    {
+     "name": "<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 13.03,
+     "share": 0.028
+    },
+    {
+     "name": "<<turbopack_ecmascript::EcmascriptModuleContent>::new",
+     "cpuS": 10.77,
+     "share": 0.024
+    },
+    {
+     "name": "<<turbopack_ecmascript::references::esm::base::EsmAssetReference as turbopack_ecmascript::references::esm::base::EsmAssetReference_ModuleReference_resolve_reference_inline>::resolve_reference",
+     "cpuS": 6.95,
+     "share": 0.015
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 6.51,
+     "share": 0.014
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 6.34,
+     "share": 0.014
+    },
+    {
+     "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_process_inline>::process",
+     "cpuS": 5.48,
+     "share": 0.012
+    },
+    {
+     "name": "<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+     "cpuS": 4.45,
+     "share": 0.01
+    },
+    {
+     "name": "<<turbopack_ecmascript::chunk::chunk_type::EcmascriptChunkType as turbopack_ecmascript::chunk::chunk_type::EcmascriptChunkType_ChunkType_chunk_item_size_inline>::chunk_item_size",
+     "cpuS": 4.24,
+     "share": 0.009
+    },
+    {
+     "name": "<turbopack_core::resolve::resolve",
+     "cpuS": 3.99,
+     "share": 0.009
+    },
+    {
+     "name": "<turbopack_core::resolve::resolve_internal",
+     "cpuS": 3.41,
+     "share": 0.007
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+     "cpuS": 3.25,
+     "share": 0.007
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 3.23,
+     "share": 0.007
+    },
+    {
+     "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_resolve_asset_inline>::resolve_asset",
+     "cpuS": 3.23,
+     "share": 0.007
+    },
+    {
+     "name": "turbopack_core::reference::primary_chunkable_referenced_modules",
+     "cpuS": 3.15,
+     "share": 0.007
+    },
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 3.06,
+     "share": 0.007
+    },
+    {
+     "name": "<<turbopack_nodejs::ecmascript::node::content::EcmascriptNodeChunkContent>::code",
+     "cpuS": 3.02,
+     "share": 0.007
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 2.83,
+     "share": 0.006
+    },
+    {
+     "name": "<next_core::emit::emit",
+     "cpuS": 2.39,
+     "share": 0.005
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 2.28,
+     "share": 0.005
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_ecmascript::EcmascriptModuleAsset as turbopack_ecmascript::EcmascriptModuleAsset_EcmascriptChunkPlaceable_chunk_item_content_inline>::chunk_item_content",
+     "cpuS": 2.28,
+     "share": 0.005
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_browser::chunking_context::BrowserChunkingContext as turbopack_browser::chunking_context::BrowserChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 2.28,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 2.26,
+     "share": 0.005
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+     "cpuS": 2.24,
+     "share": 0.005
+    },
+    {
+     "name": "<<turbopack_ecmascript::chunk::EcmascriptChunk as turbopack_ecmascript::chunk::EcmascriptChunk_Chunk_ident_inline>::ident",
+     "cpuS": 2.14,
+     "share": 0.005
+    }
+   ],
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 4.43,
+     "threads": 9,
+     "fromS": 1.21,
+     "toS": 7.24,
+     "spanS": 6.02,
+     "ownCoresInSpan": 0.72,
+     "buildCoresInSpan": 17.26
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.97,
+     "threads": 25,
+     "fromS": 4.18,
+     "toS": 17.13,
+     "spanS": 12.94,
+     "ownCoresInSpan": 0.07,
+     "buildCoresInSpan": 16.38
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 67.53,
+     "threads": 25,
+     "fromS": 7.88,
+     "toS": 16.82,
+     "spanS": 8.94,
+     "ownCoresInSpan": 7.4,
+     "buildCoresInSpan": 17.95
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 4.26,
+     "threads": 25,
+     "fromS": 5.72,
+     "toS": 18.57,
+     "spanS": 12.85,
+     "ownCoresInSpan": 0.33,
+     "buildCoresInSpan": 14.82
+    },
+    {
+     "name": "module batches",
+     "cpuS": 2.24,
+     "threads": 25,
+     "fromS": 8.18,
+     "toS": 16.59,
+     "spanS": 8.41,
+     "ownCoresInSpan": 0.26,
+     "buildCoresInSpan": 18.17
+    },
+    {
+     "name": "async module info",
+     "cpuS": 1.88,
+     "threads": 25,
+     "fromS": 8.59,
+     "toS": 26.62,
+     "spanS": 18.03,
+     "ownCoresInSpan": 0.1,
+     "buildCoresInSpan": 16.12
+    },
+    {
+     "name": "style groups",
+     "cpuS": 1.76,
+     "threads": 25,
+     "fromS": 8.54,
+     "toS": 11.08,
+     "spanS": 2.54,
+     "ownCoresInSpan": 0.68,
+     "buildCoresInSpan": 8.56
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.17,
+     "threads": 2,
+     "fromS": 7.62,
+     "toS": 7.79,
+     "spanS": 0.17,
+     "ownCoresInSpan": 1.0,
+     "buildCoresInSpan": 1.63
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 5.28,
+     "threads": 25,
+     "fromS": 17.95,
+     "toS": 25.58,
+     "spanS": 7.63,
+     "ownCoresInSpan": 0.68,
+     "buildCoresInSpan": 13.71
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 9.51,
+     "threads": 25,
+     "fromS": 6.43,
+     "toS": 17.15,
+     "spanS": 10.71,
+     "ownCoresInSpan": 0.87,
+     "buildCoresInSpan": 16.47
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 16.17,
+     "threads": 25,
+     "fromS": 5.98,
+     "toS": 28.14,
+     "spanS": 22.15,
+     "ownCoresInSpan": 0.72,
+     "buildCoresInSpan": 14.63
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 131.27,
+     "threads": 25,
+     "fromS": 0.96,
+     "toS": 28.11,
+     "spanS": 27.14,
+     "ownCoresInSpan": 4.74,
+     "buildCoresInSpan": 15.49
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 84.56,
+     "threads": 25,
+     "fromS": 9.43,
+     "toS": 16.99,
+     "spanS": 7.56,
+     "ownCoresInSpan": 10.96,
+     "buildCoresInSpan": 20.71
+    },
+    {
+     "name": "code generation",
+     "cpuS": 40.57,
+     "threads": 25,
+     "fromS": 9.51,
+     "toS": 22.94,
+     "spanS": 13.43,
+     "ownCoresInSpan": 2.96,
+     "buildCoresInSpan": 16.53
+    },
+    {
+     "name": "minify",
+     "cpuS": 17.59,
+     "threads": 25,
+     "fromS": 3.99,
+     "toS": 24.22,
+     "spanS": 20.23,
+     "ownCoresInSpan": 0.85,
+     "buildCoresInSpan": 14.9
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 20.75,
+     "threads": 25,
+     "fromS": 0.63,
+     "toS": 26.94,
+     "spanS": 26.32,
+     "ownCoresInSpan": 0.77,
+     "buildCoresInSpan": 15.88
+    },
+    {
+     "name": "resolve",
+     "cpuS": 64.79,
+     "threads": 25,
+     "fromS": 0.65,
+     "toS": 18.73,
+     "spanS": 18.08,
+     "ownCoresInSpan": 3.51,
+     "buildCoresInSpan": 16.31
+    },
+    {
+     "name": "source maps",
+     "cpuS": 15.24,
+     "threads": 25,
+     "fromS": 5.02,
+     "toS": 26.55,
+     "spanS": 21.52,
+     "ownCoresInSpan": 0.69,
+     "buildCoresInSpan": 14.79
+    },
+    {
+     "name": "hashing",
+     "cpuS": 3.34,
+     "threads": 25,
+     "fromS": 7.73,
+     "toS": 27.08,
+     "spanS": 19.35,
+     "ownCoresInSpan": 0.17,
+     "buildCoresInSpan": 15.62
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 19.65,
+     "toS": 20.3,
+     "wallS": 0.65,
+     "cores": 1.11,
+     "top": [
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 0.65,
+       "share": 0.9
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.06,
+       "share": 0.08
+      },
+      {
+       "name": "<<alloc::boxed::Box<dyn turbopack_core::output::OutputAssetsReference> as turbopack_core::output::OutputAssetsReference_references_inline>::references",
+       "cpuS": 0.01,
+       "share": 0.02
+      },
+      {
+       "name": "<turbo_tasks::task::function::FunctionTaskFn<<alloc::boxed::Box<dyn turbopack_core::output::OutputAssetsReference> as turbopack_core::output::OutputAssetsReference_references_inline>::references",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 27.1,
+     "toS": 27.75,
+     "wallS": 0.65,
+     "cores": 1.02,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.65,
+       "share": 0.98
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.01,
+       "share": 0.02
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.0,
+       "share": 0.0
+      },
+      {
+       "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::emit::emit_assets",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 17.25,
+     "toS": 17.8,
+     "wallS": 0.55,
+     "cores": 1.01,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.56,
+       "share": 1.0
+      }
+     ]
+    },
+    {
+     "fromS": 0.0,
+     "toS": 0.45,
+     "wallS": 0.45,
+     "cores": 1.34,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.36,
+       "share": 0.59
+      },
+      {
+       "name": "<next_core::app_structure::get_directory_tree",
+       "cpuS": 0.08,
+       "share": 0.14
+      },
+      {
+       "name": "<auto_hash_map::map::RawAutoMap<turbo_rcstr::RcStr, turbo_tasks_fs::RawDirectoryEntry, hashbrown::map::HashMap<turbo_rcstr::RcStr, turbo_tasks_fs::RawDirectoryEntry, core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_rcstr::RcStr, turbo_tasks_fs::RawDirectoryEntry), 0, 32>> as core::iter::traits::collect::FromIterator<(turbo_rcstr::RcStr, turbo_tasks_fs::RawDirectoryEntry)>>::from_iter::<core::iter::adapters::GenericShunt<core::iter::adapters::filter_map::FilterMap<std::fs::ReadDir, <turbo_tasks_fs::disk::DiskFileSystem as turbo_tasks_fs::disk::DiskFileSystem_FileSystem_raw_read_dir_inline>::raw_read_dir",
+       "cpuS": 0.06,
+       "share": 0.09
+      },
+      {
+       "name": "<turbo_tasks_fs::path::read_dir",
+       "cpuS": 0.03,
+       "share": 0.06
+      }
+     ]
+    },
+    {
+     "fromS": 8.9,
+     "toS": 9.35,
+     "wallS": 0.45,
+     "cores": 2.22,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 0.45,
+       "share": 0.45
+      },
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::style_groups",
+       "cpuS": 0.34,
+       "share": 0.34
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.15,
+       "share": 0.15
+      },
+      {
+       "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::ReverseDFSPass, core::option::Option<(petgraph::graph_impl::NodeIndex, petgraph::graph_impl::EdgeIndex)>, petgraph::graph_impl::NodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::sources::from_fn::FromFn<turbopack_core::module_graph::traced_di_graph::iter_neighbors_rev<turbopack_core::module_graph::module_batch::ModuleOrBatch, turbopack_core::module_graph::module_batches::ModuleBatchesGraphEdge>::{closure#0}>, <turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+       "cpuS": 0.04,
+       "share": 0.04
+      }
+     ]
+    },
+    {
+     "fromS": 10.6,
+     "toS": 11.05,
+     "wallS": 0.45,
+     "cores": 1.0,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::style_groups",
+       "cpuS": 0.45,
+       "share": 1.0
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 8.0,
+     "toS": 8.35,
+     "wallS": 0.35,
+     "cores": 1.01,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::module_batches",
+       "cpuS": 0.19,
+       "share": 0.54
+      },
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+       "cpuS": 0.16,
+       "share": 0.44
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+       "cpuS": 0.0,
+       "share": 0.01
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.0,
+       "share": 0.01
+      }
+     ]
+    },
+    {
+     "fromS": 31.95,
+     "toS": 32.3,
+     "wallS": 0.35,
+     "cores": 1.21,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.42,
+       "share": 1.0
+      }
+     ]
+    },
+    {
+     "fromS": 6.2,
+     "toS": 6.5,
+     "wallS": 0.3,
+     "cores": 1.01,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.11,
+       "share": 0.37
+      },
+      {
+       "name": "turbopack_core::module_graph::side_effect_module_info::compute_side_effect_free_module_info_single",
+       "cpuS": 0.06,
+       "share": 0.18
+      },
+      {
+       "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::filter_map::FilterMap<std::collections::hash::map::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, turbopack_core::module::ModuleSideEffects>, turbopack_core::module_graph::side_effect_module_info::compute_side_effect_free_module_info_single",
+       "cpuS": 0.04,
+       "share": 0.12
+      },
+      {
+       "name": "turbopack_core::module_graph::binding_usage_info::compute_binding_usage_info",
+       "cpuS": 0.04,
+       "share": 0.12
+      }
+     ]
+    },
+    {
+     "fromS": 7.3,
+     "toS": 7.6,
+     "wallS": 0.3,
+     "cores": 1.12,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.14,
+       "share": 0.43
+      },
+      {
+       "name": "turbopack_core::module_graph::side_effect_module_info::compute_side_effect_free_module_info_single",
+       "cpuS": 0.06,
+       "share": 0.19
+      },
+      {
+       "name": "turbopack_core::module_graph::binding_usage_info::compute_binding_usage_info",
+       "cpuS": 0.04,
+       "share": 0.11
+      },
+      {
+       "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::filter_map::FilterMap<std::collections::hash::map::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, turbopack_core::module::ModuleSideEffects>, turbopack_core::module_graph::side_effect_module_info::compute_side_effect_free_module_info_single",
+       "cpuS": 0.04,
+       "share": 0.11
+      }
+     ]
+    },
+    {
+     "fromS": 28.15,
+     "toS": 28.45,
+     "wallS": 0.3,
+     "cores": 1.0,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.3,
+       "share": 1.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fx-base-warm-fixture-client-import",
+   "binding": "base-ship-fp",
+   "source": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "e3b0c44298fc1c14"
+   },
+   "app": "large-app-router",
+   "appHash": "eb8ae5074dd03e10",
+   "edit": "fixture-client-import",
+   "state": "warm build after the edit",
+   "cpus": "0-23",
+   "turbopackS": 37.45,
+   "cpuS": 475.47,
+   "coresBusy": 12.7,
+   "byTaskFunction": [
+    {
+     "name": "(none)",
+     "cpuS": 206.24,
+     "share": 0.434
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 74.51,
+     "share": 0.157
+    },
+    {
+     "name": "<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 14.43,
+     "share": 0.03
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+     "cpuS": 11.7,
+     "share": 0.025
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 11.24,
+     "share": 0.024
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+     "cpuS": 10.85,
+     "share": 0.023
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 9.5,
+     "share": 0.02
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 6.02,
+     "share": 0.013
+    },
+    {
+     "name": "<<turbopack_nodejs::ecmascript::node::content::EcmascriptNodeChunkContent>::code",
+     "cpuS": 5.89,
+     "share": 0.012
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_browser::chunking_context::BrowserChunkingContext as turbopack_browser::chunking_context::BrowserChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 5.33,
+     "share": 0.011
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 5.06,
+     "share": 0.011
+    },
+    {
+     "name": "<next_api::app::AppEndpoint>::output",
+     "cpuS": 4.73,
+     "share": 0.01
+    },
+    {
+     "name": "<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 4.53,
+     "share": 0.01
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 4.51,
+     "share": 0.009
+    },
+    {
+     "name": "<<turbopack_ecmascript::chunk::EcmascriptChunk as turbopack_ecmascript::chunk::EcmascriptChunk_Chunk_ident_inline>::ident",
+     "cpuS": 3.84,
+     "share": 0.008
+    },
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 3.44,
+     "share": 0.007
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 3.36,
+     "share": 0.007
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::EcmascriptChunk as turbopack_ecmascript::chunk::EcmascriptChunk_OutputAssetsReference_references_inline>::references",
+     "cpuS": 3.16,
+     "share": 0.007
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::EcmascriptChunk as turbopack_ecmascript::chunk::EcmascriptChunk_Chunk_ident_inline>::ident",
+     "cpuS": 3.08,
+     "share": 0.006
+    },
+    {
+     "name": "turbopack_ecmascript::chunk::code_module_ids_and_paths::item_code_module_ids_and_paths",
+     "cpuS": 2.81,
+     "share": 0.006
+    },
+    {
+     "name": "<<turbopack_core::output::OutputAssetsWithReferenced>::all_assets",
+     "cpuS": 2.74,
+     "share": 0.006
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::item_code_module_ids_and_paths",
+     "cpuS": 2.58,
+     "share": 0.005
+    },
+    {
+     "name": "<<turbopack_core::output::OutputAssetsWithReferenced>::expand_all_assets",
+     "cpuS": 2.45,
+     "share": 0.005
+    },
+    {
+     "name": "turbopack_ecmascript::chunk::code_module_ids_and_paths::batch_group_code_module_ids_and_paths",
+     "cpuS": 2.38,
+     "share": 0.005
+    },
+    {
+     "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 2.13,
+     "share": 0.004
+    },
+    {
+     "name": "<<turbopack_core::output::OutputAssets>::concatenate",
+     "cpuS": 2.12,
+     "share": 0.004
+    },
+    {
+     "name": "<<turbopack_browser::ecmascript::content::EcmascriptBrowserChunkContent>::code",
+     "cpuS": 2.06,
+     "share": 0.004
+    },
+    {
+     "name": "<turbopack_core::reference::all_assets_from_entries",
+     "cpuS": 2.04,
+     "share": 0.004
+    },
+    {
+     "name": "turbopack_core::chunk::chunk_item_batch::batch_info::<turbopack_core::chunk::chunk_item_batch::ChunkItemBatchGroup, turbopack_core::chunk::chunk_item_batch::ChunkItemOrBatchWithAsyncModuleInfo, turbo_tasks::vc::resolved::ResolvedVc<turbopack_core::chunk::chunking::ChunkItemsWithInfo>, turbo_tasks::read_ref::ReadRef<turbopack_core::chunk::chunking::BatchChunkItemsWithInfo>, turbo_tasks::vc::read::ReadVcFuture<turbopack_core::chunk::chunking::BatchChunkItemsWithInfo>, turbo_tasks::vc::ToResolvedVcFuture<turbopack_core::chunk::chunking::ChunkItemsWithInfo>, turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 2.01,
+     "share": 0.004
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+     "cpuS": 1.89,
+     "share": 0.004
+    }
+   ],
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 3.63,
+     "threads": 2,
+     "fromS": 1.43,
+     "toS": 5.11,
+     "spanS": 3.68,
+     "ownCoresInSpan": 0.97,
+     "buildCoresInSpan": 1.46
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 2.29,
+     "threads": 23,
+     "fromS": 4.79,
+     "toS": 7.05,
+     "spanS": 2.26,
+     "ownCoresInSpan": 0.99,
+     "buildCoresInSpan": 10.69
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 89.94,
+     "threads": 34,
+     "fromS": 6.68,
+     "toS": 18.26,
+     "spanS": 11.58,
+     "ownCoresInSpan": 7.61,
+     "buildCoresInSpan": 18.41
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 5.12,
+     "threads": 25,
+     "fromS": 8.52,
+     "toS": 22.55,
+     "spanS": 14.03,
+     "ownCoresInSpan": 0.36,
+     "buildCoresInSpan": 18.51
+    },
+    {
+     "name": "module batches",
+     "cpuS": 2.38,
+     "threads": 25,
+     "fromS": 8.66,
+     "toS": 18.37,
+     "spanS": 9.71,
+     "ownCoresInSpan": 0.24,
+     "buildCoresInSpan": 20.16
+    },
+    {
+     "name": "async module info",
+     "cpuS": 4.16,
+     "threads": 26,
+     "fromS": 6.84,
+     "toS": 27.28,
+     "spanS": 20.44,
+     "ownCoresInSpan": 0.2,
+     "buildCoresInSpan": 17.52
+    },
+    {
+     "name": "style groups",
+     "cpuS": 1.63,
+     "threads": 16,
+     "fromS": 9.93,
+     "toS": 12.82,
+     "spanS": 2.89,
+     "ownCoresInSpan": 0.55,
+     "buildCoresInSpan": 21.72
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.21,
+     "threads": 1,
+     "fromS": 7.15,
+     "toS": 7.35,
+     "spanS": 0.2,
+     "ownCoresInSpan": 1.0,
+     "buildCoresInSpan": 9.27
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 6.95,
+     "threads": 24,
+     "fromS": 22.02,
+     "toS": 23.38,
+     "spanS": 1.36,
+     "ownCoresInSpan": 5.02,
+     "buildCoresInSpan": 18.55
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 9.61,
+     "threads": 32,
+     "fromS": 4.9,
+     "toS": 17.25,
+     "spanS": 12.35,
+     "ownCoresInSpan": 0.76,
+     "buildCoresInSpan": 16.99
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 104.66,
+     "threads": 53,
+     "fromS": 0.15,
+     "toS": 33.37,
+     "spanS": 33.22,
+     "ownCoresInSpan": 3.09,
+     "buildCoresInSpan": 13.51
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 177.28,
+     "threads": 36,
+     "fromS": 0.62,
+     "toS": 33.0,
+     "spanS": 32.38,
+     "ownCoresInSpan": 5.36,
+     "buildCoresInSpan": 13.71
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 114.64,
+     "threads": 27,
+     "fromS": 8.67,
+     "toS": 17.9,
+     "spanS": 9.23,
+     "ownCoresInSpan": 12.17,
+     "buildCoresInSpan": 20.28
+    },
+    {
+     "name": "code generation",
+     "cpuS": 16.19,
+     "threads": 26,
+     "fromS": 14.0,
+     "toS": 28.4,
+     "spanS": 14.41,
+     "ownCoresInSpan": 1.1,
+     "buildCoresInSpan": 17.62
+    },
+    {
+     "name": "minify",
+     "cpuS": 10.78,
+     "threads": 25,
+     "fromS": 13.88,
+     "toS": 28.42,
+     "spanS": 14.54,
+     "ownCoresInSpan": 0.73,
+     "buildCoresInSpan": 17.67
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 1.48,
+     "threads": 25,
+     "fromS": 13.86,
+     "toS": 28.33,
+     "spanS": 14.47,
+     "ownCoresInSpan": 0.1,
+     "buildCoresInSpan": 17.65
+    },
+    {
+     "name": "resolve",
+     "cpuS": 0.53,
+     "threads": 33,
+     "fromS": 0.32,
+     "toS": 25.59,
+     "spanS": 25.28,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 13.85
+    },
+    {
+     "name": "source maps",
+     "cpuS": 11.54,
+     "threads": 25,
+     "fromS": 17.25,
+     "toS": 28.47,
+     "spanS": 11.23,
+     "ownCoresInSpan": 1.01,
+     "buildCoresInSpan": 17.55
+    },
+    {
+     "name": "hashing",
+     "cpuS": 3.6,
+     "threads": 31,
+     "fromS": 9.31,
+     "toS": 30.94,
+     "spanS": 21.63,
+     "ownCoresInSpan": 0.16,
+     "buildCoresInSpan": 17.56
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 0.85,
+     "toS": 4.75,
+     "wallS": 3.9,
+     "cores": 1.02,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 3.36,
+       "share": 0.85
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.61,
+       "share": 0.15
+      }
+     ]
+    },
+    {
+     "fromS": 30.95,
+     "toS": 32.9,
+     "wallS": 1.95,
+     "cores": 1.02,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 1.94,
+       "share": 0.98
+      },
+      {
+       "name": "<next_core::emit::emit_rebase",
+       "cpuS": 0.01,
+       "share": 0.01
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.01,
+       "share": 0.0
+      },
+      {
+       "name": "<turbo_tasks_fs::disk::prepare_write",
+       "cpuS": 0.01,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 29.1,
+     "toS": 30.0,
+     "wallS": 0.9,
+     "cores": 1.1,
+     "top": [
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.62,
+       "share": 0.63
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.3,
+       "share": 0.3
+      },
+      {
+       "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::emit::emit_assets",
+       "cpuS": 0.03,
+       "share": 0.03
+      },
+      {
+       "name": "<next_core::emit::emit_assets",
+       "cpuS": 0.02,
+       "share": 0.02
+      }
+     ]
+    },
+    {
+     "fromS": 5.2,
+     "toS": 5.85,
+     "wallS": 0.65,
+     "cores": 1.96,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::from_graphs",
+       "cpuS": 0.65,
+       "share": 0.51
+      },
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraphLayer>::new",
+       "cpuS": 0.63,
+       "share": 0.49
+      }
+     ]
+    },
+    {
+     "fromS": 23.8,
+     "toS": 24.45,
+     "wallS": 0.65,
+     "cores": 1.7,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 1.1,
+       "share": 1.0
+      },
+      {
+       "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 7.6,
+     "toS": 8.05,
+     "wallS": 0.45,
+     "cores": 1.03,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+       "cpuS": 0.45,
+       "share": 0.97
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.01,
+       "share": 0.03
+      }
+     ]
+    },
+    {
+     "fromS": 37.1,
+     "toS": 37.5,
+     "wallS": 0.4,
+     "cores": 1.11,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.44,
+       "share": 1.0
+      }
+     ]
+    },
+    {
+     "fromS": 0.25,
+     "toS": 0.6,
+     "wallS": 0.35,
+     "cores": 1.12,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.27,
+       "share": 0.69
+      },
+      {
+       "name": "<turbopack_core::reference::primary_chunkable_referenced_modules",
+       "cpuS": 0.1,
+       "share": 0.26
+      },
+      {
+       "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_resolve_asset_inline>::resolve_asset",
+       "cpuS": 0.0,
+       "share": 0.01
+      },
+      {
+       "name": "<turbopack_ecmascript::parse::parse",
+       "cpuS": 0.0,
+       "share": 0.01
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fx-nr7-cold-fixture-client-import",
+   "binding": "nr7-ship-fp",
+   "source": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "651088a60d84428c"
+   },
+   "app": "large-app-router",
+   "appHash": "eb8ae5074dd03e10",
+   "edit": "fixture-client-import",
+   "state": "cold build of the edited tree",
+   "cpus": "0-23",
+   "turbopackS": 35.937,
+   "cpuS": 514.44,
+   "coresBusy": 14.32,
+   "byTaskFunction": [
+    {
+     "name": "(none)",
+     "cpuS": 161.7,
+     "share": 0.314
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 90.19,
+     "share": 0.175
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 18.09,
+     "share": 0.035
+    },
+    {
+     "name": "<turbopack_ecmascript::references::analyze_ecmascript_module",
+     "cpuS": 15.54,
+     "share": 0.03
+    },
+    {
+     "name": "<turbopack_ecmascript::parse::parse",
+     "cpuS": 14.7,
+     "share": 0.029
+    },
+    {
+     "name": "<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 13.18,
+     "share": 0.026
+    },
+    {
+     "name": "<<turbopack_ecmascript::EcmascriptModuleContent>::new",
+     "cpuS": 10.9,
+     "share": 0.021
+    },
+    {
+     "name": "<<turbopack_ecmascript::references::esm::base::EsmAssetReference as turbopack_ecmascript::references::esm::base::EsmAssetReference_ModuleReference_resolve_reference_inline>::resolve_reference",
+     "cpuS": 7.1,
+     "share": 0.014
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 6.72,
+     "share": 0.013
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 6.25,
+     "share": 0.012
+    },
+    {
+     "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_process_inline>::process",
+     "cpuS": 5.5,
+     "share": 0.011
+    },
+    {
+     "name": "<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+     "cpuS": 4.46,
+     "share": 0.009
+    },
+    {
+     "name": "<turbopack_core::resolve::resolve",
+     "cpuS": 4.04,
+     "share": 0.008
+    },
+    {
+     "name": "<<turbopack_ecmascript::chunk::chunk_type::EcmascriptChunkType as turbopack_ecmascript::chunk::chunk_type::EcmascriptChunkType_ChunkType_chunk_item_size_inline>::chunk_item_size",
+     "cpuS": 4.04,
+     "share": 0.008
+    },
+    {
+     "name": "turbopack_core::reference::primary_chunkable_referenced_modules",
+     "cpuS": 3.47,
+     "share": 0.007
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+     "cpuS": 3.45,
+     "share": 0.007
+    },
+    {
+     "name": "<turbopack_core::resolve::resolve_internal",
+     "cpuS": 3.41,
+     "share": 0.007
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 3.33,
+     "share": 0.006
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+     "cpuS": 3.26,
+     "share": 0.006
+    },
+    {
+     "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_resolve_asset_inline>::resolve_asset",
+     "cpuS": 3.12,
+     "share": 0.006
+    },
+    {
+     "name": "<<turbopack_nodejs::ecmascript::node::content::EcmascriptNodeChunkContent>::code",
+     "cpuS": 3.11,
+     "share": 0.006
+    },
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 2.98,
+     "share": 0.006
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 2.78,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 2.5,
+     "share": 0.005
+    },
+    {
+     "name": "<next_core::emit::emit",
+     "cpuS": 2.5,
+     "share": 0.005
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_browser::chunking_context::BrowserChunkingContext as turbopack_browser::chunking_context::BrowserChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 2.4,
+     "share": 0.005
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_ecmascript::EcmascriptModuleAsset as turbopack_ecmascript::EcmascriptModuleAsset_EcmascriptChunkPlaceable_chunk_item_content_inline>::chunk_item_content",
+     "cpuS": 2.31,
+     "share": 0.004
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 2.28,
+     "share": 0.004
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+     "cpuS": 2.26,
+     "share": 0.004
+    },
+    {
+     "name": "<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 2.26,
+     "share": 0.004
+    }
+   ],
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 4.42,
+     "threads": 8,
+     "fromS": 1.23,
+     "toS": 7.25,
+     "spanS": 6.02,
+     "ownCoresInSpan": 0.72,
+     "buildCoresInSpan": 17.42
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.89,
+     "threads": 25,
+     "fromS": 3.98,
+     "toS": 20.71,
+     "spanS": 16.74,
+     "ownCoresInSpan": 0.05,
+     "buildCoresInSpan": 16.22
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 85.35,
+     "threads": 25,
+     "fromS": 7.88,
+     "toS": 20.35,
+     "spanS": 12.47,
+     "ownCoresInSpan": 6.71,
+     "buildCoresInSpan": 17.07
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 4.32,
+     "threads": 25,
+     "fromS": 9.93,
+     "toS": 22.49,
+     "spanS": 12.56,
+     "ownCoresInSpan": 0.34,
+     "buildCoresInSpan": 17.95
+    },
+    {
+     "name": "module batches",
+     "cpuS": 3.74,
+     "threads": 25,
+     "fromS": 8.76,
+     "toS": 20.42,
+     "spanS": 11.66,
+     "ownCoresInSpan": 0.31,
+     "buildCoresInSpan": 18.12
+    },
+    {
+     "name": "async module info",
+     "cpuS": 1.86,
+     "threads": 26,
+     "fromS": 9.99,
+     "toS": 30.34,
+     "spanS": 20.34,
+     "ownCoresInSpan": 0.09,
+     "buildCoresInSpan": 16.78
+    },
+    {
+     "name": "style groups",
+     "cpuS": 2.79,
+     "threads": 25,
+     "fromS": 7.84,
+     "toS": 12.23,
+     "spanS": 4.39,
+     "ownCoresInSpan": 0.62,
+     "buildCoresInSpan": 4.91
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.17,
+     "threads": 2,
+     "fromS": 7.62,
+     "toS": 7.78,
+     "spanS": 0.17,
+     "ownCoresInSpan": 1.0,
+     "buildCoresInSpan": 1.83
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 5.12,
+     "threads": 25,
+     "fromS": 21.85,
+     "toS": 29.38,
+     "spanS": 7.54,
+     "ownCoresInSpan": 0.67,
+     "buildCoresInSpan": 13.96
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 10.75,
+     "threads": 25,
+     "fromS": 6.47,
+     "toS": 20.76,
+     "spanS": 14.29,
+     "ownCoresInSpan": 0.74,
+     "buildCoresInSpan": 16.13
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 17.11,
+     "threads": 26,
+     "fromS": 6.01,
+     "toS": 31.91,
+     "spanS": 25.9,
+     "ownCoresInSpan": 0.65,
+     "buildCoresInSpan": 14.62
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 132.88,
+     "threads": 26,
+     "fromS": 0.95,
+     "toS": 31.88,
+     "spanS": 30.94,
+     "ownCoresInSpan": 4.21,
+     "buildCoresInSpan": 15.4
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 143.78,
+     "threads": 25,
+     "fromS": 10.99,
+     "toS": 20.62,
+     "spanS": 9.64,
+     "ownCoresInSpan": 14.62,
+     "buildCoresInSpan": 21.41
+    },
+    {
+     "name": "code generation",
+     "cpuS": 40.67,
+     "threads": 26,
+     "fromS": 10.95,
+     "toS": 26.79,
+     "spanS": 15.83,
+     "ownCoresInSpan": 2.52,
+     "buildCoresInSpan": 17.27
+    },
+    {
+     "name": "minify",
+     "cpuS": 17.71,
+     "threads": 26,
+     "fromS": 3.98,
+     "toS": 27.7,
+     "spanS": 23.72,
+     "ownCoresInSpan": 0.73,
+     "buildCoresInSpan": 14.84
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 21.04,
+     "threads": 26,
+     "fromS": 0.63,
+     "toS": 30.64,
+     "spanS": 30.01,
+     "ownCoresInSpan": 0.69,
+     "buildCoresInSpan": 15.76
+    },
+    {
+     "name": "resolve",
+     "cpuS": 65.7,
+     "threads": 26,
+     "fromS": 0.63,
+     "toS": 22.21,
+     "spanS": 21.58,
+     "ownCoresInSpan": 2.98,
+     "buildCoresInSpan": 16.09
+    },
+    {
+     "name": "source maps",
+     "cpuS": 14.8,
+     "threads": 26,
+     "fromS": 4.94,
+     "toS": 30.28,
+     "spanS": 25.35,
+     "ownCoresInSpan": 0.57,
+     "buildCoresInSpan": 14.77
+    },
+    {
+     "name": "hashing",
+     "cpuS": 3.26,
+     "threads": 25,
+     "fromS": 7.74,
+     "toS": 30.78,
+     "spanS": 23.04,
+     "ownCoresInSpan": 0.14,
+     "buildCoresInSpan": 15.48
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 30.8,
+     "toS": 31.5,
+     "wallS": 0.7,
+     "cores": 1.03,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.7,
+       "share": 0.97
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.01,
+       "share": 0.02
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.01,
+       "share": 0.01
+      },
+      {
+       "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::emit::emit_assets",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 20.95,
+     "toS": 21.6,
+     "wallS": 0.65,
+     "cores": 1.06,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.66,
+       "share": 0.96
+      },
+      {
+       "name": "<<turbopack_nodejs::ecmascript::node::chunk::EcmascriptBuildNodeChunk as turbopack_nodejs::ecmascript::node::chunk::EcmascriptBuildNodeChunk_OutputAssetsReference_references_inline>::references",
+       "cpuS": 0.01,
+       "share": 0.01
+      },
+      {
+       "name": "next_napi_bindings::next_api::project::output_assets_operation",
+       "cpuS": 0.01,
+       "share": 0.01
+      },
+      {
+       "name": "<<turbopack_core::output::OutputAssetsWithReferenced>::expand_all_assets",
+       "cpuS": 0.0,
+       "share": 0.01
+      }
+     ]
+    },
+    {
+     "fromS": 23.3,
+     "toS": 23.9,
+     "wallS": 0.6,
+     "cores": 1.0,
+     "top": [
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 0.6,
+       "share": 1.0
+      }
+     ]
+    },
+    {
+     "fromS": 8.2,
+     "toS": 8.7,
+     "wallS": 0.5,
+     "cores": 1.09,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+       "cpuS": 0.5,
+       "share": 0.92
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.04,
+       "share": 0.08
+      }
+     ]
+    },
+    {
+     "fromS": 11.75,
+     "toS": 12.25,
+     "wallS": 0.5,
+     "cores": 1.13,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::style_groups",
+       "cpuS": 0.49,
+       "share": 0.87
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.08,
+       "share": 0.13
+      }
+     ]
+    },
+    {
+     "fromS": 0.0,
+     "toS": 0.45,
+     "wallS": 0.45,
+     "cores": 1.37,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.35,
+       "share": 0.56
+      },
+      {
+       "name": "<next_core::app_structure::get_directory_tree",
+       "cpuS": 0.09,
+       "share": 0.14
+      },
+      {
+       "name": "<auto_hash_map::map::RawAutoMap<turbo_rcstr::RcStr, turbo_tasks_fs::RawDirectoryEntry, hashbrown::map::HashMap<turbo_rcstr::RcStr, turbo_tasks_fs::RawDirectoryEntry, core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_rcstr::RcStr, turbo_tasks_fs::RawDirectoryEntry), 0, 32>> as core::iter::traits::collect::FromIterator<(turbo_rcstr::RcStr, turbo_tasks_fs::RawDirectoryEntry)>>::from_iter::<core::iter::adapters::GenericShunt<core::iter::adapters::filter_map::FilterMap<std::fs::ReadDir, <turbo_tasks_fs::disk::DiskFileSystem as turbo_tasks_fs::disk::DiskFileSystem_FileSystem_raw_read_dir_inline>::raw_read_dir",
+       "cpuS": 0.05,
+       "share": 0.08
+      },
+      {
+       "name": "<turbo_tasks_fs::path::read_dir",
+       "cpuS": 0.04,
+       "share": 0.06
+      }
+     ]
+    },
+    {
+     "fromS": 10.3,
+     "toS": 10.75,
+     "wallS": 0.45,
+     "cores": 2.17,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 0.45,
+       "share": 0.46
+      },
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::style_groups",
+       "cpuS": 0.34,
+       "share": 0.35
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.14,
+       "share": 0.14
+      },
+      {
+       "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::ReverseDFSPass, core::option::Option<(petgraph::graph_impl::NodeIndex, petgraph::graph_impl::EdgeIndex)>, petgraph::graph_impl::NodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::sources::from_fn::FromFn<turbopack_core::module_graph::traced_di_graph::iter_neighbors_rev<turbopack_core::module_graph::module_batch::ModuleOrBatch, turbopack_core::module_graph::module_batches::ModuleBatchesGraphEdge>::{closure#0}>, <turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+       "cpuS": 0.02,
+       "share": 0.02
+      }
+     ]
+    },
+    {
+     "fromS": 11.3,
+     "toS": 11.65,
+     "wallS": 0.35,
+     "cores": 1.18,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::style_groups",
+       "cpuS": 0.3,
+       "share": 0.73
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.07,
+       "share": 0.17
+      },
+      {
+       "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::ReverseDFSPass, core::option::Option<(petgraph::graph_impl::NodeIndex, petgraph::graph_impl::EdgeIndex)>, petgraph::graph_impl::NodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::sources::from_fn::FromFn<turbopack_core::module_graph::traced_di_graph::iter_neighbors_rev<turbopack_core::module_graph::module_batch::ModuleOrBatch, turbopack_core::module_graph::module_batches::ModuleBatchesGraphEdge>::{closure#0}>, <turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+       "cpuS": 0.03,
+       "share": 0.08
+      },
+      {
+       "name": "<<alloc::boxed::Box<dyn turbopack_core::module::Module> as turbopack_core::module::Module_ident_string_inline>::ident_string",
+       "cpuS": 0.0,
+       "share": 0.01
+      }
+     ]
+    },
+    {
+     "fromS": 35.6,
+     "toS": 35.95,
+     "wallS": 0.35,
+     "cores": 1.24,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.43,
+       "share": 1.0
+      }
+     ]
+    },
+    {
+     "fromS": 7.3,
+     "toS": 7.6,
+     "wallS": 0.3,
+     "cores": 1.12,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.15,
+       "share": 0.43
+      },
+      {
+       "name": "turbopack_core::module_graph::side_effect_module_info::compute_side_effect_free_module_info_single",
+       "cpuS": 0.06,
+       "share": 0.17
+      },
+      {
+       "name": "turbopack_core::module_graph::binding_usage_info::compute_binding_usage_info",
+       "cpuS": 0.04,
+       "share": 0.12
+      },
+      {
+       "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::filter_map::FilterMap<std::collections::hash::map::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, turbopack_core::module::ModuleSideEffects>, turbopack_core::module_graph::side_effect_module_info::compute_side_effect_free_module_info_single",
+       "cpuS": 0.04,
+       "share": 0.1
+      }
+     ]
+    },
+    {
+     "fromS": 31.95,
+     "toS": 32.25,
+     "wallS": 0.3,
+     "cores": 1.11,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.31,
+       "share": 0.94
+      },
+      {
+       "name": "<next_api::operation::entrypoints_without_collectibles_operation",
+       "cpuS": 0.01,
+       "share": 0.03
+      },
+      {
+       "name": "<indexmap::map::IndexMap<turbo_rcstr::RcStr, next_api::operation::RouteOperation, core::hash::BuildHasherDefault<rustc_hash::FxHasher>> as core::iter::traits::collect::Extend<(turbo_rcstr::RcStr, next_api::operation::RouteOperation)>>::extend::<core::iter::adapters::map::Map<auto_hash_map::map::Iter<indexmap::map::iter::Iter<turbo_rcstr::RcStr, next_api::route::Route>>, <next_api::operation::EntrypointsOperation>::new",
+       "cpuS": 0.01,
+       "share": 0.03
+      },
+      {
+       "name": "<next_api::operation::pick_endpoint",
+       "cpuS": 0.0,
+       "share": 0.01
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fx-nr7-warm-fixture-client-import",
+   "binding": "nr7-ship-fp",
+   "source": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "651088a60d84428c"
+   },
+   "app": "large-app-router",
+   "appHash": "eb8ae5074dd03e10",
+   "edit": "fixture-client-import",
+   "state": "warm build after the edit",
+   "cpus": "0-23",
+   "turbopackS": 18.845,
+   "cpuS": 109.84,
+   "coresBusy": 5.83,
+   "byTaskFunction": [
+    {
+     "name": "(none)",
+     "cpuS": 80.61,
+     "share": 0.734
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 5.95,
+     "share": 0.054
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 3.39,
+     "share": 0.031
+    },
+    {
+     "name": "<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 1.88,
+     "share": 0.017
+    },
+    {
+     "name": "<turbopack_core::reference::all_assets_from_entries",
+     "cpuS": 1.61,
+     "share": 0.015
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::style_groups",
+     "cpuS": 1.55,
+     "share": 0.014
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 1.54,
+     "share": 0.014
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraphLayer>::new",
+     "cpuS": 1.44,
+     "share": 0.013
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+     "cpuS": 1.28,
+     "share": 0.012
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, next_api::nft::traced_modules_for_entries",
+     "cpuS": 1.21,
+     "share": 0.011
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<<next_api::project::Project>::project_feature_usage",
+     "cpuS": 1.0,
+     "share": 0.009
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+     "cpuS": 0.83,
+     "share": 0.008
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::module_batches",
+     "cpuS": 0.59,
+     "share": 0.005
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::Pass, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.57,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.5,
+     "share": 0.005
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 0.45,
+     "share": 0.004
+    },
+    {
+     "name": "<futures_util::stream::futures_ordered::FuturesOrdered<turbo_tasks::vc::ToResolvedVcFuture<turbopack_core::module_graph::module_batch::ModuleBatch>> as core::iter::traits::collect::FromIterator<turbo_tasks::vc::ToResolvedVcFuture<turbopack_core::module_graph::module_batch::ModuleBatch>>>::from_iter::<core::iter::adapters::map::Map<core::iter::adapters::map::Map<core::slice::iter::Iter<(usize, turbo_tasks::vc::resolved::ResolvedVc<turbopack_core::module_graph::module_batch::ModuleBatch>)>, turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 0.41,
+     "share": 0.004
+    },
+    {
+     "name": "next_core::emit::emit_assets",
+     "cpuS": 0.35,
+     "share": 0.003
+    },
+    {
+     "name": "turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 0.31,
+     "share": 0.003
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries_visited",
+     "cpuS": 0.27,
+     "share": 0.002
+    },
+    {
+     "name": "next_api::client_references::map_client_references",
+     "cpuS": 0.25,
+     "share": 0.002
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+     "cpuS": 0.23,
+     "share": 0.002
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<(), core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ClientReferencesGraph>::get_client_references_for_endpoint",
+     "cpuS": 0.22,
+     "share": 0.002
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbo_tasks_fs::retry::retry_blocking<turbo_tasks_fs::content::File, <turbo_tasks_fs::disk::DiskFileSystem as turbo_tasks_fs::disk::DiskFileSystem_FileSystem_read_inline>::read",
+     "cpuS": 0.19,
+     "share": 0.002
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::ReverseDFSPass, core::option::Option<(petgraph::graph_impl::NodeIndex, petgraph::graph_impl::EdgeIndex)>, petgraph::graph_impl::NodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::sources::from_fn::FromFn<turbopack_core::module_graph::traced_di_graph::iter_neighbors_rev<turbopack_core::module_graph::module_batch::ModuleOrBatch, turbopack_core::module_graph::module_batches::ModuleBatchesGraphEdge>::{closure#0}>, <turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 0.19,
+     "share": 0.002
+    },
+    {
+     "name": "<<turbopack_ecmascript::async_chunk::module::AsyncLoaderModule>::chunk_group_result",
+     "cpuS": 0.17,
+     "share": 0.002
+    },
+    {
+     "name": "<hashbrown::raw::RawTable<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 0.17,
+     "share": 0.002
+    },
+    {
+     "name": "turbopack::global_module_ids::get_global_module_id_strategy",
+     "cpuS": 0.16,
+     "share": 0.001
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::ClientReferencesGraph>::get_client_references_for_endpoint",
+     "cpuS": 0.14,
+     "share": 0.001
+    },
+    {
+     "name": "next_api::server_actions::map_server_actions",
+     "cpuS": 0.14,
+     "share": 0.001
+    }
+   ],
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 3.66,
+     "threads": 2,
+     "fromS": 1.41,
+     "toS": 5.12,
+     "spanS": 3.71,
+     "ownCoresInSpan": 0.97,
+     "buildCoresInSpan": 1.47
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 1.69,
+     "threads": 7,
+     "fromS": 4.8,
+     "toS": 6.24,
+     "spanS": 1.45,
+     "ownCoresInSpan": 1.15,
+     "buildCoresInSpan": 4.38
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 15.89,
+     "threads": 32,
+     "fromS": 5.64,
+     "toS": 9.84,
+     "spanS": 4.2,
+     "ownCoresInSpan": 3.71,
+     "buildCoresInSpan": 11.67
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 5.75,
+     "threads": 25,
+     "fromS": 8.46,
+     "toS": 9.84,
+     "spanS": 1.38,
+     "ownCoresInSpan": 4.1,
+     "buildCoresInSpan": 13.91
+    },
+    {
+     "name": "module batches",
+     "cpuS": 3.28,
+     "threads": 25,
+     "fromS": 8.29,
+     "toS": 10.29,
+     "spanS": 2.0,
+     "ownCoresInSpan": 1.61,
+     "buildCoresInSpan": 10.91
+    },
+    {
+     "name": "async module info",
+     "cpuS": 0.1,
+     "threads": 6,
+     "fromS": 5.28,
+     "toS": 10.36,
+     "spanS": 5.09,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 10.1
+    },
+    {
+     "name": "style groups",
+     "cpuS": 1.65,
+     "threads": 1,
+     "fromS": 9.24,
+     "toS": 10.86,
+     "spanS": 1.62,
+     "ownCoresInSpan": 1.0,
+     "buildCoresInSpan": 7.87
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.22,
+     "threads": 1,
+     "fromS": 7.14,
+     "toS": 7.36,
+     "spanS": 0.21,
+     "ownCoresInSpan": 1.0,
+     "buildCoresInSpan": 16.38
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 0.03,
+     "threads": 8,
+     "fromS": 10.98,
+     "toS": 11.61,
+     "spanS": 0.62,
+     "ownCoresInSpan": 0.05,
+     "buildCoresInSpan": 11.87
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 10.54,
+     "threads": 30,
+     "fromS": 4.93,
+     "toS": 10.15,
+     "spanS": 5.22,
+     "ownCoresInSpan": 1.98,
+     "buildCoresInSpan": 9.94
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 34.74,
+     "threads": 44,
+     "fromS": 0.09,
+     "toS": 15.54,
+     "spanS": 15.45,
+     "ownCoresInSpan": 2.2,
+     "buildCoresInSpan": 5.55
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 47.37,
+     "threads": 33,
+     "fromS": 0.11,
+     "toS": 13.68,
+     "spanS": 13.56,
+     "ownCoresInSpan": 3.42,
+     "buildCoresInSpan": 5.85
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 9.54,
+     "threads": 26,
+     "fromS": 9.01,
+     "toS": 10.89,
+     "spanS": 1.88,
+     "ownCoresInSpan": 4.98,
+     "buildCoresInSpan": 9.0
+    },
+    {
+     "name": "code generation",
+     "cpuS": 0.03,
+     "threads": 18,
+     "fromS": 0.29,
+     "toS": 11.52,
+     "spanS": 11.23,
+     "ownCoresInSpan": 0.0,
+     "buildCoresInSpan": 6.33
+    },
+    {
+     "name": "minify",
+     "cpuS": 0.02,
+     "threads": 17,
+     "fromS": 0.31,
+     "toS": 11.52,
+     "spanS": 11.21,
+     "ownCoresInSpan": 0.0,
+     "buildCoresInSpan": 6.34
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 0.0,
+     "threads": 3,
+     "fromS": 0.23,
+     "toS": 11.0,
+     "spanS": 10.77,
+     "ownCoresInSpan": 0.0,
+     "buildCoresInSpan": 5.96
+    },
+    {
+     "name": "resolve",
+     "cpuS": 0.26,
+     "threads": 30,
+     "fromS": 0.29,
+     "toS": 12.4,
+     "spanS": 12.11,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 6.02
+    },
+    {
+     "name": "source maps",
+     "cpuS": 0.0,
+     "threads": 1,
+     "fromS": 0.31,
+     "toS": 0.31,
+     "spanS": 0.0,
+     "ownCoresInSpan": null,
+     "buildCoresInSpan": null
+    },
+    {
+     "name": "hashing",
+     "cpuS": 0.05,
+     "threads": 16,
+     "fromS": 0.2,
+     "toS": 15.11,
+     "spanS": 14.92,
+     "ownCoresInSpan": 0.0,
+     "buildCoresInSpan": 5.45
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 0.85,
+     "toS": 4.75,
+     "wallS": 3.9,
+     "cores": 1.0,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 3.38,
+       "share": 0.87
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.52,
+       "share": 0.13
+      }
+     ]
+    },
+    {
+     "fromS": 12.05,
+     "toS": 13.45,
+     "wallS": 1.4,
+     "cores": 1.24,
+     "top": [
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 1.24,
+       "share": 0.71
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.5,
+       "share": 0.29
+      }
+     ]
+    },
+    {
+     "fromS": 13.7,
+     "toS": 14.95,
+     "wallS": 1.25,
+     "cores": 1.0,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.54,
+       "share": 0.43
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.35,
+       "share": 0.28
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.23,
+       "share": 0.18
+      },
+      {
+       "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::emit::emit_assets",
+       "cpuS": 0.07,
+       "share": 0.06
+      }
+     ]
+    },
+    {
+     "fromS": 9.9,
+     "toS": 10.85,
+     "wallS": 0.95,
+     "cores": 1.05,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::style_groups",
+       "cpuS": 0.91,
+       "share": 0.92
+      },
+      {
+       "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::ReverseDFSPass, core::option::Option<(petgraph::graph_impl::NodeIndex, petgraph::graph_impl::EdgeIndex)>, petgraph::graph_impl::NodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::sources::from_fn::FromFn<turbopack_core::module_graph::traced_di_graph::iter_neighbors_rev<turbopack_core::module_graph::module_batch::ModuleOrBatch, turbopack_core::module_graph::module_batches::ModuleBatchesGraphEdge>::{closure#0}>, <turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+       "cpuS": 0.04,
+       "share": 0.04
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.03,
+       "share": 0.03
+      },
+      {
+       "name": "<<turbopack_nodejs::ecmascript::node::entry::chunk::EcmascriptBuildNodeEntryChunk as turbopack_nodejs::ecmascript::node::entry::chunk::EcmascriptBuildNodeEntryChunk_OutputAssetsReference_references_inline>::references",
+       "cpuS": 0.01,
+       "share": 0.01
+      }
+     ]
+    },
+    {
+     "fromS": 7.4,
+     "toS": 7.9,
+     "wallS": 0.5,
+     "cores": 1.23,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+       "cpuS": 0.5,
+       "share": 0.81
+      },
+      {
+       "name": "next_api::server_actions::map_server_actions",
+       "cpuS": 0.09,
+       "share": 0.14
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.02,
+       "share": 0.03
+      },
+      {
+       "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_api::server_actions::map_server_actions",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 11.6,
+     "toS": 12.0,
+     "wallS": 0.4,
+     "cores": 1.94,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.45,
+       "share": 0.58
+      },
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 0.32,
+       "share": 0.42
+      }
+     ]
+    },
+    {
+     "fromS": 18.5,
+     "toS": 18.85,
+     "wallS": 0.35,
+     "cores": 1.45,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.51,
+       "share": 1.0
+      }
+     ]
+    },
+    {
+     "fromS": 0.25,
+     "toS": 0.55,
+     "wallS": 0.3,
+     "cores": 1.1,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.22,
+       "share": 0.66
+      },
+      {
+       "name": "<turbopack_core::reference::primary_chunkable_referenced_modules",
+       "cpuS": 0.1,
+       "share": 0.31
+      },
+      {
+       "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_resolve_asset_inline>::resolve_asset",
+       "cpuS": 0.0,
+       "share": 0.01
+      },
+      {
+       "name": "<<turbopack_ecmascript::EcmascriptModuleContent>::new",
+       "cpuS": 0.0,
+       "share": 0.01
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nr6-cold-util-import",
+   "binding": "nr6-ship-fp",
+   "source": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "81e24a315c8d19a6"
+   },
+   "app": "drift-monolith",
+   "appHash": "dd160e5688e3c19c",
+   "edit": "util-import",
+   "state": "cold build of the edited tree",
+   "cpus": "0-23",
+   "turbopackS": 14.604,
+   "cpuS": 203.7,
+   "coresBusy": 13.95,
+   "byTaskFunction": [
+    {
+     "name": "(none)",
+     "cpuS": 41.93,
+     "share": 0.206
+    },
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 28.88,
+     "share": 0.142
+    },
+    {
+     "name": "<next_core::next_app::app_client_references_chunks::derived_isolated_merged_groups",
+     "cpuS": 17.42,
+     "share": 0.086
+    },
+    {
+     "name": "<indexmap::map::IndexMap<u32, (), core::hash::BuildHasherDefault<rustc_hash::FxHasher>> as core::iter::traits::collect::Extend<(u32, ())>>::extend::<core::iter::adapters::map::Map<core::iter::adapters::map::Map<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupSummary>, next_core::next_app::app_client_references_chunks::derived_isolated_merged_groups",
+     "cpuS": 14.05,
+     "share": 0.069
+    },
+    {
+     "name": "<turbopack_ecmascript::parse::parse",
+     "cpuS": 9.81,
+     "share": 0.048
+    },
+    {
+     "name": "<turbopack_ecmascript::references::analyze_ecmascript_module",
+     "cpuS": 8.54,
+     "share": 0.042
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 7.17,
+     "share": 0.035
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 4.59,
+     "share": 0.023
+    },
+    {
+     "name": "<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+     "cpuS": 4.03,
+     "share": 0.02
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+     "cpuS": 3.38,
+     "share": 0.017
+    },
+    {
+     "name": "<<turbopack_ecmascript::references::esm::base::EsmAssetReference as turbopack_ecmascript::references::esm::base::EsmAssetReference_ModuleReference_resolve_reference_inline>::resolve_reference",
+     "cpuS": 2.86,
+     "share": 0.014
+    },
+    {
+     "name": "<<turbopack_ecmascript::EcmascriptModuleContent>::new",
+     "cpuS": 2.77,
+     "share": 0.014
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_ecmascript::EcmascriptModuleContent>::new_merged",
+     "cpuS": 2.08,
+     "share": 0.01
+    },
+    {
+     "name": "alloc::vec::in_place_collect::from_iter_in_place::<core::iter::adapters::map::Map<core::iter::adapters::filter_map::FilterMap<core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::output::OutputAsset>>, either::Either<turbo_tasks_fs::path::FileSystemPath, turbo_tasks_fs::path::FileSystemPath>)>, next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 1.94,
+     "share": 0.01
+    },
+    {
+     "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_process_inline>::process",
+     "cpuS": 1.86,
+     "share": 0.009
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+     "cpuS": 1.73,
+     "share": 0.008
+    },
+    {
+     "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 1.42,
+     "share": 0.007
+    },
+    {
+     "name": "<turbopack_core::resolve::resolve_internal",
+     "cpuS": 1.4,
+     "share": 0.007
+    },
+    {
+     "name": "<alloc::vec::Vec<futures_util::future::maybe_done::MaybeDone<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 1.32,
+     "share": 0.006
+    },
+    {
+     "name": "turbopack_core::reference::primary_chunkable_referenced_modules",
+     "cpuS": 1.31,
+     "share": 0.006
+    },
+    {
+     "name": "<next_api::app::AppEndpoint>::output",
+     "cpuS": 1.28,
+     "share": 0.006
+    },
+    {
+     "name": "<turbopack_core::resolve::resolve",
+     "cpuS": 1.23,
+     "share": 0.006
+    },
+    {
+     "name": "next_core::next_app::app_client_references_chunks::get_app_client_references_chunks",
+     "cpuS": 1.21,
+     "share": 0.006
+    },
+    {
+     "name": "<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 1.17,
+     "share": 0.006
+    },
+    {
+     "name": "<<turbopack::ModuleAssetContext as turbopack::ModuleAssetContext_AssetContext_resolve_asset_inline>::resolve_asset",
+     "cpuS": 1.12,
+     "share": 0.006
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 1.09,
+     "share": 0.005
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<<next_api::project::Project>::project_feature_usage",
+     "cpuS": 0.99,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 0.98,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 0.98,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 0.93,
+     "share": 0.005
+    }
+   ],
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 1.87,
+     "threads": 7,
+     "fromS": 0.52,
+     "toS": 13.28,
+     "spanS": 12.76,
+     "ownCoresInSpan": 0.14,
+     "buildCoresInSpan": 14.95
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.5,
+     "threads": 24,
+     "fromS": 2.56,
+     "toS": 9.4,
+     "spanS": 6.84,
+     "ownCoresInSpan": 0.07,
+     "buildCoresInSpan": 13.3
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 49.04,
+     "threads": 25,
+     "fromS": 3.1,
+     "toS": 9.23,
+     "spanS": 6.12,
+     "ownCoresInSpan": 7.85,
+     "buildCoresInSpan": 13.57
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 5.22,
+     "threads": 25,
+     "fromS": 3.86,
+     "toS": 11.41,
+     "spanS": 7.55,
+     "ownCoresInSpan": 0.68,
+     "buildCoresInSpan": 14.91
+    },
+    {
+     "name": "module batches",
+     "cpuS": 1.83,
+     "threads": 25,
+     "fromS": 3.39,
+     "toS": 8.99,
+     "spanS": 5.6,
+     "ownCoresInSpan": 0.32,
+     "buildCoresInSpan": 13.4
+    },
+    {
+     "name": "async module info",
+     "cpuS": 13.33,
+     "threads": 25,
+     "fromS": 8.36,
+     "toS": 12.62,
+     "spanS": 4.26,
+     "ownCoresInSpan": 3.06,
+     "buildCoresInSpan": 15.56
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.05,
+     "threads": 2,
+     "fromS": 3.02,
+     "toS": 3.06,
+     "spanS": 0.05,
+     "ownCoresInSpan": null,
+     "buildCoresInSpan": null
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 35.53,
+     "threads": 25,
+     "fromS": 9.7,
+     "toS": 12.22,
+     "spanS": 2.52,
+     "ownCoresInSpan": 13.79,
+     "buildCoresInSpan": 15.38
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 8.24,
+     "threads": 25,
+     "fromS": 2.73,
+     "toS": 9.45,
+     "spanS": 6.71,
+     "ownCoresInSpan": 1.2,
+     "buildCoresInSpan": 13.64
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 3.97,
+     "threads": 25,
+     "fromS": 2.4,
+     "toS": 13.58,
+     "spanS": 11.18,
+     "ownCoresInSpan": 0.35,
+     "buildCoresInSpan": 13.7
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 34.93,
+     "threads": 25,
+     "fromS": 0.37,
+     "toS": 13.58,
+     "spanS": 13.21,
+     "ownCoresInSpan": 2.59,
+     "buildCoresInSpan": 14.85
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 16.6,
+     "threads": 25,
+     "fromS": 3.52,
+     "toS": 9.38,
+     "spanS": 5.87,
+     "ownCoresInSpan": 2.77,
+     "buildCoresInSpan": 14.38
+    },
+    {
+     "name": "code generation",
+     "cpuS": 14.58,
+     "threads": 24,
+     "fromS": 5.6,
+     "toS": 9.41,
+     "spanS": 3.81,
+     "ownCoresInSpan": 3.75,
+     "buildCoresInSpan": 20.67
+    },
+    {
+     "name": "minify",
+     "cpuS": 6.99,
+     "threads": 24,
+     "fromS": 5.6,
+     "toS": 9.41,
+     "spanS": 3.81,
+     "ownCoresInSpan": 1.8,
+     "buildCoresInSpan": 20.67
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 11.5,
+     "threads": 25,
+     "fromS": 0.35,
+     "toS": 13.32,
+     "spanS": 12.97,
+     "ownCoresInSpan": 0.87,
+     "buildCoresInSpan": 15.02
+    },
+    {
+     "name": "resolve",
+     "cpuS": 28.75,
+     "threads": 25,
+     "fromS": 0.32,
+     "toS": 13.29,
+     "spanS": 12.97,
+     "ownCoresInSpan": 2.17,
+     "buildCoresInSpan": 15.04
+    },
+    {
+     "name": "source maps",
+     "cpuS": 4.05,
+     "threads": 25,
+     "fromS": 2.06,
+     "toS": 13.18,
+     "spanS": 11.12,
+     "ownCoresInSpan": 0.36,
+     "buildCoresInSpan": 13.97
+    },
+    {
+     "name": "hashing",
+     "cpuS": 0.62,
+     "threads": 25,
+     "fromS": 0.99,
+     "toS": 13.4,
+     "spanS": 12.4,
+     "ownCoresInSpan": 0.05,
+     "buildCoresInSpan": 14.71
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 4.05,
+     "toS": 5.55,
+     "wallS": 1.5,
+     "cores": 1.03,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 1.5,
+       "share": 0.97
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.05,
+       "share": 0.03
+      },
+      {
+       "name": "<<turbopack_ecmascript::EcmascriptModuleAsset as turbopack_ecmascript::EcmascriptModuleAsset_MergeableModule_merge_inline>::merge",
+       "cpuS": 0.0,
+       "share": 0.0
+      },
+      {
+       "name": "<<turbopack_ecmascript::rename::module::EcmascriptModuleRenameModule as turbopack_ecmascript::rename::module::EcmascriptModuleRenameModule_MergeableModule_merge_inline>::merge",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 3.3,
+     "toS": 3.65,
+     "wallS": 0.35,
+     "cores": 1.28,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::module_batches",
+       "cpuS": 0.28,
+       "share": 0.62
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.08,
+       "share": 0.18
+      },
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+       "cpuS": 0.07,
+       "share": 0.15
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+       "cpuS": 0.02,
+       "share": 0.04
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nr6-warm-util-import",
+   "binding": "nr6-ship-fp",
+   "source": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "81e24a315c8d19a6"
+   },
+   "app": "drift-monolith",
+   "appHash": "dd160e5688e3c19c",
+   "edit": "util-import",
+   "state": "warm build after the edit",
+   "cpus": "0-23",
+   "turbopackS": 8.734,
+   "cpuS": 69.11,
+   "coresBusy": 7.91,
+   "byTaskFunction": [
+    {
+     "name": "next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 23.97,
+     "share": 0.347
+    },
+    {
+     "name": "(none)",
+     "cpuS": 20.77,
+     "share": 0.301
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+     "cpuS": 1.71,
+     "share": 0.025
+    },
+    {
+     "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 1.5,
+     "share": 0.022
+    },
+    {
+     "name": "<next_api::nft_json::all_assets_from_entries_filtered",
+     "cpuS": 1.43,
+     "share": 0.021
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_chunk_group_inline>::chunk_group",
+     "cpuS": 1.32,
+     "share": 0.019
+    },
+    {
+     "name": "alloc::vec::in_place_collect::from_iter_in_place::<core::iter::adapters::map::Map<core::iter::adapters::filter_map::FilterMap<core::iter::adapters::map::Map<alloc::vec::into_iter::IntoIter<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::output::OutputAsset>>, either::Either<turbo_tasks_fs::path::FileSystemPath, turbo_tasks_fs::path::FileSystemPath>)>, next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 1.19,
+     "share": 0.017
+    },
+    {
+     "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+     "cpuS": 1.0,
+     "share": 0.014
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>>, <next_api::module_graph::NextDynamicGraph>::get_next_dynamic_imports_for_endpoint",
+     "cpuS": 0.94,
+     "share": 0.014
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::Pass, core::option::Option<(turbopack_core::module_graph::GraphNodeIndex, turbopack_core::module_graph::GraphEdgeIndex)>, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl<(), core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbo_tasks::read_ref::ReadRef<turbopack_core::module_graph::SingleModuleGraph>>, core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<turbopack_core::module_graph::chunk_group_info::ChunkGroupEntry>, either::Either<core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, <turbopack_core::module_graph::GraphEntries>::chunk_group_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::all_chunk_group_entry_modules::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_unordered<<next_api::project::Project>::project_feature_usage",
+     "cpuS": 0.89,
+     "share": 0.013
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_edges_dfs_impl::<(), core::iter::adapters::copied::Copied<core::iter::adapters::chain::Chain<core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, core::slice::iter::Iter<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>>>, next_api::nft::traced_modules_for_entries",
+     "cpuS": 0.85,
+     "share": 0.012
+    },
+    {
+     "name": "<futures_util::stream::futures_unordered::FuturesUnordered<futures_util::stream::futures_ordered::OrderWrapper<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 0.79,
+     "share": 0.011
+    },
+    {
+     "name": "<turbopack_core::module_graph::module_batches::ModuleBatchesGraph>::traverse_edges_from_entries_dfs::<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+     "cpuS": 0.73,
+     "share": 0.011
+    },
+    {
+     "name": "<alloc::vec::Vec<(<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::Pass, turbopack_core::module_graph::GraphNodeIndex)>>::extend_desugared::<core::iter::adapters::map::Map<core::iter::sources::from_fn::FromFn<<turbopack_core::module_graph::ModuleGraphSnapshot>::iter_graphs_neighbors_rev::{closure#0}>, <turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.73,
+     "share": 0.011
+    },
+    {
+     "name": "<alloc::vec::Vec<futures_util::future::maybe_done::MaybeDone<next_core::next_manifests::client_reference_manifest::build_manifest",
+     "cpuS": 0.69,
+     "share": 0.01
+    },
+    {
+     "name": "<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 0.66,
+     "share": 0.009
+    },
+    {
+     "name": "<<turbopack_browser::ecmascript::content::EcmascriptBrowserChunkContent>::code",
+     "cpuS": 0.63,
+     "share": 0.009
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+     "cpuS": 0.61,
+     "share": 0.009
+    },
+    {
+     "name": "<turbopack_ecmascript::chunk::code_module_ids_and_paths::minified_module_factory",
+     "cpuS": 0.54,
+     "share": 0.008
+    },
+    {
+     "name": "<turbopack_core::chunk::chunking::chunk_items_with_info_with_type",
+     "cpuS": 0.47,
+     "share": 0.007
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::from_graphs",
+     "cpuS": 0.43,
+     "share": 0.006
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraphLayer>::new",
+     "cpuS": 0.4,
+     "share": 0.006
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<auto_hash_map::map::RawAutoMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), indexmap::map::IndexMap<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>), core::hash::BuildHasherDefault<rustc_hash::FxHasher>>, auto_hash_map::tiny_vec::TinyVec<(turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>, (next_core::next_manifests::ActionLayer, turbo_tasks::vc::resolved::ResolvedVc<next_api::server_actions::ActionMap>)), 0, 32>>, alloc::vec::Vec<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ServerActionsGraph>::get_server_actions_for_endpoint",
+     "cpuS": 0.4,
+     "share": 0.006
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<turbopack_nodejs::chunking_context::NodeJsChunkingContext as turbopack_nodejs::chunking_context::NodeJsChunkingContext_ChunkingContext_entry_chunk_group_inline>::entry_chunk_group",
+     "cpuS": 0.38,
+     "share": 0.005
+    },
+    {
+     "name": "<<turbopack_core::output::OutputAssets>::concatenate",
+     "cpuS": 0.37,
+     "share": 0.005
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::chunk_group_info",
+     "cpuS": 0.36,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::module_graph::ModuleGraphSnapshot>::traverse_nodes_dfs::<(), core::iter::sources::once::Once<turbo_tasks::vc::resolved::ResolvedVc<alloc::boxed::Box<dyn turbopack_core::module::Module>>>, <next_api::module_graph::ClientReferencesGraph>::get_client_references_for_endpoint",
+     "cpuS": 0.35,
+     "share": 0.005
+    },
+    {
+     "name": "<<turbopack_core::module_graph::ModuleGraph>::module_batches",
+     "cpuS": 0.34,
+     "share": 0.005
+    },
+    {
+     "name": "<turbopack_core::reference::all_assets_from_entries",
+     "cpuS": 0.32,
+     "share": 0.005
+    },
+    {
+     "name": "<tracing::instrument::Instrumented<<next_api::nft_json::NftJsonAsset as next_api::nft_json::NftJsonAsset_Asset_content_inline>::content",
+     "cpuS": 0.2,
+     "share": 0.003
+    }
+   ],
+   "groups": [
+    {
+     "name": "module graph construction",
+     "cpuS": 1.0,
+     "threads": 1,
+     "fromS": 0.56,
+     "toS": 1.54,
+     "spanS": 0.98,
+     "ownCoresInSpan": 1.0,
+     "buildCoresInSpan": 5.77
+    },
+    {
+     "name": "binding usage",
+     "cpuS": 0.97,
+     "threads": 9,
+     "fromS": 0.16,
+     "toS": 2.07,
+     "spanS": 1.9,
+     "ownCoresInSpan": 0.5,
+     "buildCoresInSpan": 4.83
+    },
+    {
+     "name": "chunk group info",
+     "cpuS": 9.2,
+     "threads": 26,
+     "fromS": 1.01,
+     "toS": 4.54,
+     "spanS": 3.53,
+     "ownCoresInSpan": 2.56,
+     "buildCoresInSpan": 5.94
+    },
+    {
+     "name": "merged modules",
+     "cpuS": 5.49,
+     "threads": 25,
+     "fromS": 2.76,
+     "toS": 6.09,
+     "spanS": 3.33,
+     "ownCoresInSpan": 1.61,
+     "buildCoresInSpan": 7.4
+    },
+    {
+     "name": "module batches",
+     "cpuS": 1.36,
+     "threads": 24,
+     "fromS": 1.64,
+     "toS": 3.12,
+     "spanS": 1.48,
+     "ownCoresInSpan": 0.91,
+     "buildCoresInSpan": 9.68
+    },
+    {
+     "name": "async module info",
+     "cpuS": 14.86,
+     "threads": 26,
+     "fromS": 1.23,
+     "toS": 6.99,
+     "spanS": 5.75,
+     "ownCoresInSpan": 2.53,
+     "buildCoresInSpan": 8.71
+    },
+    {
+     "name": "module ids",
+     "cpuS": 0.05,
+     "threads": 1,
+     "fromS": 2.35,
+     "toS": 2.4,
+     "spanS": 0.05,
+     "ownCoresInSpan": null,
+     "buildCoresInSpan": null
+    },
+    {
+     "name": "client reference manifests",
+     "cpuS": 27.76,
+     "threads": 24,
+     "fromS": 5.33,
+     "toS": 7.0,
+     "spanS": 1.67,
+     "ownCoresInSpan": 16.32,
+     "buildCoresInSpan": 16.72
+    },
+    {
+     "name": "whole-app graph traversals (any)",
+     "cpuS": 7.86,
+     "threads": 25,
+     "fromS": 1.61,
+     "toS": 3.11,
+     "spanS": 1.5,
+     "ownCoresInSpan": 5.13,
+     "buildCoresInSpan": 9.53
+    },
+    {
+     "name": "persistent cache restore",
+     "cpuS": 9.67,
+     "threads": 47,
+     "fromS": 0.06,
+     "toS": 7.89,
+     "spanS": 7.83,
+     "ownCoresInSpan": 1.21,
+     "buildCoresInSpan": 8.28
+    },
+    {
+     "name": "aggregation updates",
+     "cpuS": 14.77,
+     "threads": 31,
+     "fromS": 0.07,
+     "toS": 7.3,
+     "spanS": 7.23,
+     "ownCoresInSpan": 2.0,
+     "buildCoresInSpan": 8.74
+    },
+    {
+     "name": "chunking (make chunks)",
+     "cpuS": 4.09,
+     "threads": 26,
+     "fromS": 0.5,
+     "toS": 4.55,
+     "spanS": 4.05,
+     "ownCoresInSpan": 0.99,
+     "buildCoresInSpan": 5.75
+    },
+    {
+     "name": "code generation",
+     "cpuS": 0.6,
+     "threads": 26,
+     "fromS": 0.18,
+     "toS": 5.26,
+     "spanS": 5.08,
+     "ownCoresInSpan": 0.12,
+     "buildCoresInSpan": 5.67
+    },
+    {
+     "name": "minify",
+     "cpuS": 0.53,
+     "threads": 25,
+     "fromS": 5.1,
+     "toS": 5.26,
+     "spanS": 0.17,
+     "ownCoresInSpan": 3.16,
+     "buildCoresInSpan": 18.08
+    },
+    {
+     "name": "parse / analyze",
+     "cpuS": 0.09,
+     "threads": 24,
+     "fromS": 0.15,
+     "toS": 5.26,
+     "spanS": 5.11,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 5.65
+    },
+    {
+     "name": "resolve",
+     "cpuS": 0.13,
+     "threads": 21,
+     "fromS": 0.15,
+     "toS": 7.56,
+     "spanS": 7.41,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 8.52
+    },
+    {
+     "name": "source maps",
+     "cpuS": 0.06,
+     "threads": 22,
+     "fromS": 0.19,
+     "toS": 7.17,
+     "spanS": 6.98,
+     "ownCoresInSpan": 0.01,
+     "buildCoresInSpan": 8.59
+    },
+    {
+     "name": "hashing",
+     "cpuS": 0.1,
+     "threads": 24,
+     "fromS": 2.36,
+     "toS": 7.22,
+     "spanS": 4.85,
+     "ownCoresInSpan": 0.02,
+     "buildCoresInSpan": 9.24
+    }
+   ],
+   "serial": [
+    {
+     "fromS": 3.15,
+     "toS": 4.45,
+     "wallS": 1.3,
+     "cores": 1.03,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::merged_modules",
+       "cpuS": 1.3,
+       "share": 0.96
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.03,
+       "share": 0.02
+      },
+      {
+       "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+       "cpuS": 0.01,
+       "share": 0.01
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+       "cpuS": 0.01,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 0.4,
+     "toS": 0.95,
+     "wallS": 0.55,
+     "cores": 1.85,
+     "top": [
+      {
+       "name": "<turbopack_core::chunk::chunking::chunk_items_with_info_with_type",
+       "cpuS": 0.45,
+       "share": 0.44
+      },
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 0.4,
+       "share": 0.4
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.16,
+       "share": 0.16
+      }
+     ]
+    },
+    {
+     "fromS": 4.55,
+     "toS": 5.05,
+     "wallS": 0.5,
+     "cores": 1.13,
+     "top": [
+      {
+       "name": "(none)",
+       "cpuS": 0.54,
+       "share": 0.95
+      },
+      {
+       "name": "<turbopack_core::chunk::chunk_group::chunk_group_content_operation",
+       "cpuS": 0.01,
+       "share": 0.02
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<turbopack_core::chunk::chunking::make_chunks",
+       "cpuS": 0.0,
+       "share": 0.01
+      },
+      {
+       "name": "<turbopack_core::chunk::chunking::make_chunks",
+       "cpuS": 0.0,
+       "share": 0.01
+      }
+     ]
+    },
+    {
+     "fromS": 7.35,
+     "toS": 7.8,
+     "wallS": 0.45,
+     "cores": 1.43,
+     "top": [
+      {
+       "name": "<turbopack_core::reference::all_assets_from_entries",
+       "cpuS": 0.29,
+       "share": 0.46
+      },
+      {
+       "name": "next_core::emit::emit_assets",
+       "cpuS": 0.15,
+       "share": 0.24
+      },
+      {
+       "name": "<tracing::instrument::Instrumented<next_core::emit::emit_assets",
+       "cpuS": 0.1,
+       "share": 0.15
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.05,
+       "share": 0.08
+      }
+     ]
+    },
+    {
+     "fromS": 1.7,
+     "toS": 2.05,
+     "wallS": 0.35,
+     "cores": 1.99,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraph>::from_graphs",
+       "cpuS": 0.35,
+       "share": 0.5
+      },
+      {
+       "name": "<<turbopack_core::module_graph::ModuleGraphLayer>::new",
+       "cpuS": 0.35,
+       "share": 0.5
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    },
+    {
+     "fromS": 1.25,
+     "toS": 1.55,
+     "wallS": 0.3,
+     "cores": 1.0,
+     "top": [
+      {
+       "name": "<<turbopack_core::module_graph::SingleModuleGraph>::new_with_entries",
+       "cpuS": 0.3,
+       "share": 1.0
+      },
+      {
+       "name": "(none)",
+       "cpuS": 0.0,
+       "share": 0.0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

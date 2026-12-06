@@ -1,0 +1,6 @@
+{
+  "description": "The numbers of entry chunk groups only come from a hash of their ident (a place in a bucket of 64); chunk groups found by the traversal keep their discovery order after them. Superseded by 98, which numbers every chunk group. In binding bgid3 (95 + 96 + 97): after one new route 225,075 task executions against 835,411 with 95 alone, compile 19.4s against 25.8s (one counted build each, bench/turbopack-canary-new-route-fix.json, sweep stepsNewRoute); cold 17.82s, warm after one util import 9.28s, level with canary's 17.79s and 9.38s (sweep steps, medians of 3)",
+  "patch": "bench/turbopack-gym/candidates/97-canary-entry-chunk-group-numbers-by-place.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}

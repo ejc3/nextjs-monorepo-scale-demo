@@ -1,0 +1,6 @@
+{
+  "description": "ChunkGroupInfo::distinct_isolated_merged_groups(keys) returns the keys without the isolated merged chunk groups whose merge tag and entries equal an earlier one's; get_app_client_references_chunks chunks the distinct ones only. Pages under one layout hold such equal groups, which differ only in their parent's number, so after a new route each page chunked a group the cache did not hold. After one new route (one counted build each, bench/turbopack-canary-new-route-fix.json, sweep stepsNewRoute): 5,891 tasks created against 143,311 without it, 60,409 executions against 202,861, compile 14.9s against 19.1s. Cost (sweep steps, medians of 3): cold 18.39s against 18.20s, unchanged warm build 2.40s against 2.26s, warm after one util import 9.87s against 9.82s. Limit: the lowest-numbered of several equal groups is kept, so a new equal group with a lower number replaces the kept one. Test: test_distinct_isolated_merged_groups",
+  "patch": "bench/turbopack-gym/candidates/99-canary-distinct-isolated-merged-groups.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}
