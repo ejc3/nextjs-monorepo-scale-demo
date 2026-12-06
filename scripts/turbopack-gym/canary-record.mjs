@@ -205,6 +205,8 @@ const STAT_FNS = {
   moduleGraphLayerNew: "turbopack_core::module_graph::ModuleGraphLayer::new",
   moduleGraphLayerNewInner: "turbopack_core::module_graph::ModuleGraphLayer::new_inner",
   bindingUsageInfo: "turbopack_core::module_graph::binding_usage_info::compute_binding_usage_info",
+  moduleBatchGroupNew: "turbopack_core::module_graph::module_batch::ModuleBatchGroup::new",
+  makeChunks: "turbopack_core::chunk::chunking::make_chunks",
 };
 let taskCounts;
 if (a["task-counts"]) {

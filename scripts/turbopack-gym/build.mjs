@@ -96,30 +96,31 @@ export async function build(name, { from, patches = [], jobs } = {}) {
   const log = join(ensureDir(join(ROOT, "logs")), `build-${name}.log`);
   const t0 = Date.now();
   await cargoBuild({ cwd: wt, target, log, jobs, profile });
-  // the diff covers new (untracked) files too: mark them intent-to-add first
-  sh("git", ["-C", wt, "add", "-A", "-N"]);
   const tmp = ensureDir(join(BINDINGS, `.build-${name}-${process.pid}`));
   copyFileSync(join(target, "release", "libnext_napi_bindings.so"), join(tmp, BINDING_FILE));
-  writeFileSync(join(tmp, "candidate.diff"), sh("git", ["-C", wt, "diff", "gym/base"]));
-  writeFileSync(
-    join(tmp, "source.json"),
-    JSON.stringify(
-      {
-        name,
-        head: sh("git", ["-C", wt, "rev-parse", "HEAD"]).trim(),
-        base: sh("git", ["-C", wt, "rev-parse", "gym/base"]).trim(),
-        built: new Date().toISOString(),
-        profile,
-        cargo: PROFILES[profile],
-        features: featuresFor(wt),
-        seconds: (Date.now() - t0) / 1000,
-      },
-      null,
-      1,
-    ),
-  );
+  writeSource(wt, tmp, name, {
+    built: new Date().toISOString(),
+    profile,
+    cargo: PROFILES[profile],
+    features: featuresFor(wt),
+    seconds: (Date.now() - t0) / 1000,
+  });
   const id = installBinding(name, tmp); // immutable store entry + atomic name flip
   return { name, id, seconds: (Date.now() - t0) / 1000 };
+}
+
+// A store entry's record of the source it was built from: the tree's diff against gym/base
+// (new, untracked files included) and its head. Every script that installs a binding it
+// built writes this, or a run of it reads as an unpatched build of no known commit.
+export function writeSource(wt, dir, name, meta = {}) {
+  // the diff covers new (untracked) files too: mark them intent-to-add first
+  sh("git", ["-C", wt, "add", "-A", "-N"]);
+  writeFileSync(join(dir, "candidate.diff"), sh("git", ["-C", wt, "diff", "gym/base"]));
+  const rev = (r) => sh("git", ["-C", wt, "rev-parse", r]).trim();
+  writeFileSync(
+    join(dir, "source.json"),
+    JSON.stringify({ name, head: rev("HEAD"), base: rev("gym/base"), ...meta }, null, 1),
+  );
 }
 
 // cargo build of next-napi-bindings pinned to GYM_BUILD_CPUS under their CPU locks, as

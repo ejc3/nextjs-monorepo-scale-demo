@@ -1,0 +1,66 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/module_batches.rs b/turbopack/crates/turbopack-core/src/module_graph/module_batches.rs
+index 3b110927..db706cf5 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/module_batches.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/module_batches.rs
+@@ -881,6 +881,61 @@ pub async fn compute_module_batches(
+                 .push(ModuleOrBatch::Module(module));
+         }
+ 
++        // Debug aid: write every batch group (its chunk group set and its items, in order) to the
++        // file named by TURBOPACK_DUMP_BATCH_GROUPS.
++        if let Some(path) = std::env::var_os("TURBOPACK_DUMP_BATCH_GROUPS") {
++            use std::{
++                fmt::Write as _,
++                hash::{Hash, Hasher},
++                io::Write as _,
++            };
++
++            use crate::module_graph::module_batch::IdentStrings;
++            let mut groups = Vec::new();
++            for (key, items) in batch_groups.iter() {
++                if items.len() < 2 {
++                    continue;
++                }
++                let bits = (**key).iter().collect::<Vec<u32>>();
++                let mut hasher = FxHasher::default();
++                bits.hash(&mut hasher);
++                let mut names = Vec::new();
++                for item in items {
++                    names.push(match item.ident_strings().await? {
++                        IdentStrings::None => "-".to_string(),
++                        IdentStrings::Single(name) => format!("M {name}"),
++                        IdentStrings::Multiple(names) => format!(
++                            "B{} {}",
++                            names.len(),
++                            names.first().map_or("", |name| name.as_str())
++                        ),
++                    });
++                }
++                let mut sorted = names.clone();
++                sorted.sort();
++                let mut text = format!(
++                    "G first={} items={} groups={} bits={:016x}\n",
++                    sorted[0],
++                    names.len(),
++                    bits.len(),
++                    hasher.finish()
++                );
++                for name in &names {
++                    writeln!(text, "  {name}")?;
++                }
++                groups.push((sorted[0].clone(), text));
++            }
++            groups.sort();
++            let mut file = std::fs::OpenOptions::new()
++                .create(true)
++                .append(true)
++                .open(path)?;
++            writeln!(file, "=== compute_module_batches: {} groups", groups.len())?;
++            for (_, text) in groups {
++                file.write_all(text.as_bytes())?;
++            }
++        }
++
+         // Create the batch group instances
+         let batch_groups = batch_groups
+             .into_iter()

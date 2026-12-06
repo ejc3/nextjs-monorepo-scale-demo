@@ -77,3 +77,6 @@ scripts/turbopack-gym/hosts.local.json
 /route-planner/engine-rs/pkg/
 /bench/route-planner-bench.partial.json
 /bench/route-planner-fixes.partial.json
+
+# Python bytecode from running the gym's Python tools
+__pycache__/

@@ -1291,6 +1291,37 @@ functions in the warm builds after 1 and 10 imports (the task-count sweep's file
 group list of a cold build before and after one import (`TURBOPACK_PRINT_CHUNK_GROUPS=1`:
 identical on each side, one module in four more groups), and `tools/cascade/compare.py` over
 those two outputs.
+`bench/turbopack-canary-batch-order.json` (`canary-record.mjs`) and
+`bench/turbopack-canary-new-route.json` (`tools/new-route/record.py`) are one further boot of a
+dedicated 96-vCPU i8g.24xlarge, 24 CPUs, release profile. The first holds canary and
+vercel/next.js#101627 (89), each alone and with candidate 95 (the items of every batch group
+sorted by ident before `ModuleBatchGroup::new`), at 1 and 10 imports, warm and cold: a timing
+sweep, and a task-count sweep with the executions of `AppEndpoint::output`,
+`ModuleBatchGroup::new` and `make_chunks`. The second explains the warm build after one new
+route on canary, one build each:
+- task counts of the cold, the unchanged warm and the new-route warm build of a
+  `fixture-bench.mjs` sweep. Per function they give the tasks created in the build and the
+  other executions, which run a task again; the counters do not tell a task restored from the
+  cache from one created in the same build, and a cold build has 189 such executions.
+- the dirty marks of the chunking functions with their causes, from a build with
+  `tools/task-log.patch` (binding `basetl`, `tools/new-route/tasklog.mjs`,
+  `TURBO_TASKS_LOG_FNS`: every execution and dirty mark of the named functions, with
+  turbo-tasks-backend's `task_dirty_cause`). A mark on a clean task is an invalidation; most
+  marks reach a task that is already dirty. The printing slows the build several times, so the
+  record keeps counts and order, not times.
+- perf profiles of the warm build and of a cold build of the edited tree
+  (`tools/new-route/profile.mjs`), from a frame-pointer build of canary with the release
+  profile (`base-ship-fp`, `tools/new-route/fp-binding.mjs`).
+`record.py` refuses a sweep with more than one build of a state, runs of more than one boot, a
+binding that is not the source `canary-bindings.json` lists, and a logged or profiled build of
+another tree than the sweep's edited one. The three scripts write under `NEW_ROUTE_OUT`.
+`bench/turbopack-canary-batch-groups.json` (`tools/batch-groups/compare.py`) is from the same
+boot: `tools/batch-groups/dump.patch` (`TURBOPACK_DUMP_BATCH_GROUPS`, bindings `basedump` and
+`cgdump`, builds by `tools/batch-groups/dump.mjs`) writes every batch group's chunk groups and
+ordered items (a batch as its size and first module), and the record compares a cold build's groups with those of the warm build after
+one import, on canary and with 89: which groups are equal, which hold the same items in
+another order, and the item that moved farthest in each. The patch applies to canary and to 89, not on top of 95, which changes the same
+lines.
 A sweep's warm builds of one binding all start from one seed cache, so their range understates
 the spread between sweeps; the seed rounds give that spread. No doc cites these records yet, and
 numbers from different boots are not compared with each other.

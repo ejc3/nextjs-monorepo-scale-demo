@@ -168,8 +168,42 @@
       "diffSha256": "9fa5d748b6b9e134"
     },
     "restorewait": {
-      "patches": ["94-canary-restore-wait-block-in-place.patch"],
+      "patches": [
+        "94-canary-restore-wait-block-in-place.patch"
+      ],
       "diffSha256": "211596ba3b39e768"
+    },
+    "bgorder": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch"
+      ],
+      "diffSha256": "83ca74cb2961c4e0"
+    },
+    "cgbg": {
+      "patches": [
+        "89-upstream-101627.patch",
+        "95-canary-batch-group-item-order.patch"
+      ],
+      "diffSha256": "ea681f72ad406a21"
+    },
+    "basedump": {
+      "patches": [
+        "../tools/batch-groups/dump.patch"
+      ],
+      "diffSha256": "4f2848c9c4cea001"
+    },
+    "cgdump": {
+      "patches": [
+        "89-upstream-101627.patch",
+        "../tools/batch-groups/dump.patch"
+      ],
+      "diffSha256": "487d4c152e98897c"
+    },
+    "basetl": {
+      "patches": [
+        "../tools/task-log.patch"
+      ],
+      "diffSha256": "459c9617332285c0"
     }
   },
   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",

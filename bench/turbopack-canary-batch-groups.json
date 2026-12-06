@@ -1,0 +1,89 @@
+{
+ "generator": "bench/turbopack-gym/tools/batch-groups/compare.py",
+ "what": "the batch groups (compute_module_batches) of a cold build and of the warm build after one util import, vercel/next.js v16.6.0-canary.1 with tools/batch-groups/dump.patch, next.js's release profile; one build each",
+ "machine": {
+  "arch": "arm64",
+  "cpuModel": "Neoverse-V2",
+  "cores": 96,
+  "numaNodes": 1,
+  "memGiB": 742,
+  "instanceType": "i8g.24xlarge",
+  "node": "v22.23.3",
+  "sharedBox": false
+ },
+ "note": "a group is its chunk groups and its items in order; the dump prints both, for every ModuleBatchGroup that compute_module_batches creates (two items or more; a single item gets no group). It prints a batch as its size and first module, so two batches of one size and first module compare equal here; the task counts of bench/turbopack-canary-batch-order.json (ModuleBatchGroup::new executions in the warm build) are the check that does not depend on that. groupsWithTheSameItemsInAnotherOrder: a group of the cold build that has no equal after the edit, while a group with the same chunk groups and the same set of items exists there",
+ "bindings": [
+  {
+   "binding": "basedump-ship",
+   "bindingSource": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "4f2848c9c4cea001",
+    "profile": "ship",
+    "patches": [
+     "../tools/batch-groups/dump.patch"
+    ]
+   },
+   "coldBuild": {
+    "appTree": "50c444544e88adb3",
+    "groups": 3013
+   },
+   "warmBuildAfterOneImport": {
+    "appTree": "3f3fb5a41d1ef5f7",
+    "groups": 3013
+   },
+   "groupsEqual": 3013,
+   "groupsWithTheSameItemsInAnotherOrder": [],
+   "otherGroupsGone": 0,
+   "otherGroupsNew": 0
+  },
+  {
+   "binding": "cgdump-ship",
+   "bindingSource": {
+    "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",
+    "diffSha256": "487d4c152e98897c",
+    "profile": "ship",
+    "patches": [
+     "89-upstream-101627.patch",
+     "../tools/batch-groups/dump.patch"
+    ]
+   },
+   "coldBuild": {
+    "appTree": "50c444544e88adb3",
+    "groups": 3013
+   },
+   "warmBuildAfterOneImport": {
+    "appTree": "3f3fb5a41d1ef5f7",
+    "groups": 3013
+   },
+   "groupsEqual": 3010,
+   "groupsWithTheSameItemsInAnotherOrder": [
+    {
+     "chunkGroups": 1902,
+     "items": 1037,
+     "positionsDiffering": 176,
+     "itemMovedFarthest": "[project]/src/lib/u012.ts [app-rsc] (ecmascript)",
+     "itsPlacesEarlier": 175,
+     "firstItem": "[project]/src/ui/index.ts [app-rsc] (ecmascript) <locals>"
+    },
+    {
+     "chunkGroups": 1902,
+     "items": 843,
+     "positionsDiffering": 14,
+     "itemMovedFarthest": "[project]/src/lib/u012.ts [app-client] (ecmascript)",
+     "itsPlacesEarlier": 13,
+     "firstItem": "[project]/src/ui/C011.tsx [app-client] (ecmascript)"
+    },
+    {
+     "chunkGroups": 1902,
+     "items": 843,
+     "positionsDiffering": 14,
+     "itemMovedFarthest": "[project]/src/lib/u012.ts [app-ssr] (ecmascript)",
+     "itsPlacesEarlier": 13,
+     "firstItem": "[project]/src/ui/C011.tsx [app-ssr] (ecmascript)"
+    }
+   ],
+   "otherGroupsGone": 0,
+   "otherGroupsNew": 0
+  }
+ ]
+}
