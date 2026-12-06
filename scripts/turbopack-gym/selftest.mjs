@@ -909,6 +909,60 @@ rmSync(scratch, { recursive: true, force: true });
   );
 }
 
+// --- outdiff.mjs --record ------------------------------------------------------------
+// The record of the files a new route changes needs the control (two builds of the unedited
+// tree) and the builds' binding, canary with the release profile on a dedicated machine.
+{
+  const root = mkdtempSync(join(tmpdir(), "gym-selftest-outdiff-"));
+  const head = JSON.parse(
+    readFileSync(
+      new URL("../../bench/turbopack-gym/canary-bindings.json", import.meta.url),
+      "utf8",
+    ),
+  ).head;
+  const source = { head, diffSha256: "e3b0c44298fc1c14", profile: "ship", sharedBox: false };
+  const edits = ["new-route", "new-route-last", "new-route-first"].map(
+    (n) => `${n} ${JSON.stringify({ what: n, total: 1, notCompared: 0, kinds: {} })}`,
+  );
+  const control = `control ${JSON.stringify({ total: 1, differ: {}, paths: [] })}`;
+  const attempt = (lines) => {
+    writeFileSync(join(root, "log"), lines.join("\n") + "\n");
+    rmSync(join(root, "out.json"), { force: true });
+    return spawnSync(
+      "node",
+      [
+        new URL("../../bench/turbopack-gym/tools/new-route/outdiff.mjs", import.meta.url).pathname,
+        "--record",
+        join(root, "log"),
+        join(root, "out.json"),
+      ],
+      { env: { ...process.env, GYM_ROOT: root }, stdio: "ignore" },
+    ).status;
+  };
+  const src = (o) => `source ${JSON.stringify({ ...source, ...o })}`;
+  check(
+    attempt([src({}), control, ...edits]) === 0 &&
+      JSON.parse(readFileSync(join(root, "out.json"), "utf8")).control?.total === 1,
+    "outdiff record publishes a run with its control and its binding",
+  );
+  check(
+    attempt([src({}), ...edits]) !== 0 && !existsSync(join(root, "out.json")),
+    "outdiff record refuses a run without two builds of the unedited tree",
+  );
+  check(attempt([control, ...edits]) !== 0, "outdiff record refuses a run without its binding");
+  check(
+    attempt([src({ diffSha256: "0000000000000000" }), control, ...edits]) !== 0 &&
+      attempt([src({ profile: undefined }), control, ...edits]) !== 0 &&
+      attempt([src({ sharedBox: true }), control, ...edits]) !== 0,
+    "outdiff record refuses a patched binding, another profile and a shared machine",
+  );
+  check(
+    attempt([src({}), control, ...edits.slice(1)]) !== 0,
+    "outdiff record refuses a run without one of the three edits",
+  );
+  rmSync(root, { recursive: true, force: true });
+}
+
 // --- fixture-record.mjs --------------------------------------------------------------
 // On a synthetic log of two bindings: the record publishes a complete sweep, and refuses a
 // binding with fewer builds of a state than another, a (state, binding, rep) built twice (a

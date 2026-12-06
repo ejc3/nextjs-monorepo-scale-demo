@@ -4,8 +4,8 @@
 <dir> holds, per profile, <name>.run.json (the build's run.json) and <name>.attrib.json (perf-attrib.py's output).
 The record keeps, per profile: the binding and its source, the app and tree, the build's state (a cold build of the
 edited tree, or a warm one), compile time, CPU seconds in the compile window, and the CPU seconds per task function
-and per group. Refuses profiles of more than one machine boot and a binding whose source is not the one
-canary-bindings.json lists. One profiled build each: the profiler costs time, so compare a profile only with the
+and per group. Refuses profiles of more than one machine boot, of a shared machine, an attribution whose window is
+not the build's compile span, and a binding whose source is not the one canary-bindings.json lists. One profiled build each: the profiler costs time, so compare a profile only with the
 other profile of the same app and state."""
 import json, os, re, sys
 src, out = sys.argv[1:3]
@@ -25,6 +25,10 @@ for n in names:
     s = run["bindingSource"]
     if s["head"] != head or s["diffSha256"] != want or s.get("profile") != "ship":
         sys.exit(f"profiles-record: {n}: binding {b} was built from {s}, canary-bindings.json lists {want}")
+    # the attribution is of this build: its window is the build's compile span
+    if abs(att["window"]["run-turbopack"] - run["turbopack"]["s"]) > 0.01:
+        sys.exit(f"profiles-record: {n}: the attribution's window is {att['window']['run-turbopack']}s, the build's compile {run['turbopack']['s']}s")
+    if run["machine"]["sharedBox"] is not False: sys.exit(f"profiles-record: {n}: not a dedicated machine")
     lab = re.fullmatch(r"prof-(cold|warm)-(.+)", run["label"])
     if not lab: sys.exit(f"profiles-record: {n}: label {run['label']}")
     boots.add(run["machine"]["boot"])
