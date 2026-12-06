@@ -115,7 +115,12 @@ function taskCounts(ls) {
   const sts = fs.map((f) => JSON.parse(readFileSync(f, "utf8")));
   return {
     executionsTotalRuns: sts.map((st) => Object.values(st).reduce((x, v) => x + v.executions, 0)),
-    tasksCreatedTotalRuns: sts.map((st) => Object.values(st).reduce((x, v) => x + (v.cache_miss ?? 0), 0)),
+    // null when the build's counters have no cache misses at all (a binding without that counter)
+    tasksCreatedTotalRuns: sts.map((st) =>
+      Object.values(st).some((v) => v.cache_miss !== undefined)
+        ? Object.values(st).reduce((x, v) => x + (v.cache_miss ?? 0), 0)
+        : null,
+    ),
     executionsRuns: Object.fromEntries(
       Object.keys(STAT_FNS).map((k) => [k, sts.map((st) => st[STAT_FNS[k]]?.executions ?? 0)]),
     ),

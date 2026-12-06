@@ -87,8 +87,9 @@ function monoNewRoute(app) {
     what: `new route ${to}, a copy of ${MONO_PAGE} with another title`,
   };
 }
-// Controls for the new route: the same kind of copy, placed where its route path sorts after every other
-// route's, or before them. Chunk groups are numbered in route order, so a route added last renumbers none.
+// Controls for the new route: the same kind of copy, placed where its route path sorts after that of every
+// other static page below the root, or before them (the root page, pages under [id] and route handlers are
+// not compared). Chunk groups are numbered in route order.
 const routePath = (page) =>
   page
     .split("/")
@@ -109,7 +110,7 @@ function monoNewRouteAt(app, last) {
   return {
     files: [[to, text]],
     created: [to.split("/").slice(0, -1).join("/")],
-    what: `new route ${to}, a copy of ${from} with another title; its route path sorts ${last ? "after" : "before"} every other route's`,
+    what: `new route ${to}, a copy of ${from} with another title; its route path sorts ${last ? "after" : "before"} that of every other static page below the root`,
   };
 }
 function monoLayoutBody(app) {

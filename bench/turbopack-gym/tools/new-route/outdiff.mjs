@@ -72,5 +72,6 @@ for (const name of ["new-route", "new-route-last", "new-route-first"]) {
   }
 }
 rmSync(join(app, DIST), { recursive: true, force: true });
+mkdirSync(join(ROOT, "logs"), { recursive: true });
 writeFileSync(join(ROOT, "logs", "outdiff.json"), JSON.stringify(result, null, 1));
 console.log("OUTDIFF_DONE");

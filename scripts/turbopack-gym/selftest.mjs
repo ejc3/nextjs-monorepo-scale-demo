@@ -927,6 +927,7 @@ rmSync(scratch, { recursive: true, force: true });
     ),
   );
   let lastErr = "";
+  let stats = { f: { executions: 1 } };
   const attempt = (mutate = () => {}, pairs = ["monolith=t"]) => {
     rmSync(root, { recursive: true, force: true });
     mkdirSync(join(root, "logs"), { recursive: true });
@@ -954,10 +955,7 @@ rmSync(scratch, { recursive: true, force: true });
     mutate(lines, counted);
     for (const id of counted) {
       mkdirSync(join(root, "runs", id), { recursive: true });
-      writeFileSync(
-        join(root, "runs", id, "task-stats.json"),
-        JSON.stringify({ f: { executions: 1 } }),
-      );
+      writeFileSync(join(root, "runs", id, "task-stats.json"), JSON.stringify(stats));
     }
     writeFileSync(join(root, "log.jsonl"), lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
     const r = spawnSync(
@@ -1009,6 +1007,18 @@ rmSync(scratch, { recursive: true, force: true });
       out()[0].executionsTotalRuns.length === 3,
     "fixture record reads task counters when every build has them",
   );
+  check(
+    out()[0].tasksCreatedTotalRuns.every((n) => n === null),
+    "fixture record gives no count of created tasks when the counters have no cache misses",
+  );
+  stats = { f: { executions: 3, cache_miss: 2 }, g: { executions: 1 } };
+  check(
+    attempt((_, counted) => counted.push(...ALL)) === 0 &&
+      out()[0].tasksCreatedTotalRuns.every((n) => n === 2) &&
+      out()[0].executionsTotalRuns.every((n) => n === 4),
+    "fixture record sums the created tasks of a build whose counters have cache misses",
+  );
+  stats = { f: { executions: 1 } };
   check(
     attempt((_, counted) => counted.push("warmbase0")) !== 0 && /task counters/.test(lastErr),
     "fixture record refuses a sweep where only some builds have task counters",
