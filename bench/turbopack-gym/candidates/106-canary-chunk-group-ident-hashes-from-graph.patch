@@ -1,0 +1,133 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+index 1487e25d..906f5d9b 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+@@ -895,6 +895,95 @@ impl ChunkGroupKey {
+     }
+ }
+ 
++/// [`chunk_group_ident_hash`] of [`ChunkGroupKey::ident_str`] for every chunk group, in the order
++/// of `chunk_groups`, or `None` when the graph does not hold the ident strings of its modules
++/// (see [`ModuleGraphSnapshot::module_ident_string`]).
++///
++/// `ident_str` asks every module for its ident string in a task of its own, and renders the string
++/// of a parent once for every chunk group merged into it. Here the modules' ident strings are read
++/// from the graph in one join, and a merged chunk group takes its parent's string, which is
++/// rendered once.
++async fn ident_hashes_from_graph<T>(
++    graph: &ModuleGraph,
++    chunk_groups: &FxIndexMap<ChunkGroupKey, T>,
++) -> Result<Option<Vec<u64>>> {
++    let mut module_idents = Vec::new();
++    for key in chunk_groups.keys() {
++        let modules: &[ResolvedVc<Box<dyn Module>>] = match key {
++            ChunkGroupKey::Entry(modules) | ChunkGroupKey::SharedMultiple(modules) => {
++                modules.as_slice()
++            }
++            ChunkGroupKey::Async(module)
++            | ChunkGroupKey::Collected(module)
++            | ChunkGroupKey::Isolated(module)
++            | ChunkGroupKey::Shared(module) => std::slice::from_ref(module),
++            ChunkGroupKey::IsolatedMerged { .. } | ChunkGroupKey::SharedMerged { .. } => &[],
++        };
++        for &module in modules {
++            let Ok(ident) = graph.module_ident_string(module) else {
++                return Ok(None);
++            };
++            module_idents.push(ident);
++        }
++    }
++    let module_idents = module_idents.into_iter().try_join().await?;
++    let mut module_idents = module_idents.iter().map(|ident| ident.as_str());
++    let mut ident_strs: Vec<String> = Vec::with_capacity(chunk_groups.len());
++    for key in chunk_groups.keys() {
++        let ident_str = match key {
++            ChunkGroupKey::Entry(modules) => format!(
++                "Entry({:?})",
++                module_idents
++                    .by_ref()
++                    .take(modules.len())
++                    .collect::<Vec<_>>()
++            ),
++            ChunkGroupKey::SharedMultiple(modules) => format!(
++                "SharedMultiple({:?})",
++                module_idents
++                    .by_ref()
++                    .take(modules.len())
++                    .collect::<Vec<_>>()
++            ),
++            ChunkGroupKey::Async(_)
++            | ChunkGroupKey::Collected(_)
++            | ChunkGroupKey::Isolated(_)
++            | ChunkGroupKey::Shared(_) => {
++                let ident = module_idents
++                    .next()
++                    .context("every module of a chunk group key has an ident string")?;
++                match key {
++                    ChunkGroupKey::Async(_) => format!("Async({ident:?})"),
++                    ChunkGroupKey::Collected(_) => format!("Collected({ident:?})"),
++                    ChunkGroupKey::Isolated(_) => format!("Isolated({ident:?})"),
++                    _ => format!("Shared({ident:?})"),
++                }
++            }
++            ChunkGroupKey::IsolatedMerged { parent, merge_tag } => format!(
++                "IsolatedMerged {{ parent: {}, merge_tag: {:?} }}",
++                ident_strs
++                    .get(parent.0 as usize)
++                    .context("a merged chunk group was found before its parent")?,
++                merge_tag
++            ),
++            ChunkGroupKey::SharedMerged { parent, merge_tag } => format!(
++                "SharedMerged {{ parent: {}, merge_tag: {:?} }}",
++                ident_strs
++                    .get(parent.0 as usize)
++                    .context("a merged chunk group was found before its parent")?,
++                merge_tag
++            ),
++        };
++        ident_strs.push(ident_str);
++    }
++    Ok(Some(
++        ident_strs
++            .iter()
++            .map(|ident_str| chunk_group_ident_hash(ident_str))
++            .collect(),
++    ))
++}
++
+ #[turbo_tasks::task_input]
+ #[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, Encode, Decode)]
+ pub struct ChunkGroupId(u32);
+@@ -1275,16 +1364,22 @@ pub async fn compute_chunk_group_info(
+                     power
+                 }
+             }
+-            let found_keys = chunk_groups_map
+-                .keys()
+-                .cloned()
+-                .collect::<OrderedAutoSet<_>>();
+-            let hashes = found_keys
+-                .iter()
+-                .map(async |key| Ok(chunk_group_ident_hash(&key.ident_str(&found_keys).await?)))
+-                .try_join()
+-                .await?;
+-            drop(found_keys);
++            let hashes = match ident_hashes_from_graph(graph, &chunk_groups_map).await? {
++                Some(hashes) => hashes,
++                None => {
++                    let found_keys = chunk_groups_map
++                        .keys()
++                        .cloned()
++                        .collect::<OrderedAutoSet<_>>();
++                    found_keys
++                        .iter()
++                        .map(async |key| {
++                            Ok(chunk_group_ident_hash(&key.ident_str(&found_keys).await?))
++                        })
++                        .try_join()
++                        .await?
++                }
++            };
+             // A merged chunk group has to come after its parent: `compute_module_batches` orders
+             // the entries of a merged chunk group while it visits the parent, and uses that order
+             // when it visits the merged chunk group for the ones merged into it in turn. So the

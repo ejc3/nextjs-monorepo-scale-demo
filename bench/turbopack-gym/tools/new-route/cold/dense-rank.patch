@@ -1,0 +1,16 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+index 4a13f7cb..3838d442 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+@@ -1340,6 +1340,11 @@ pub async fn compute_chunk_group_info(
+                 }
+                 number_count += (1usize << bucket_bits) * STABLE_ID_BUCKET_SIZE;
+             }
++            // DIAGNOSTIC: dense numbers, the rank by depth and hash (not stable under additions)
++            for (rank, &found) in order.iter().enumerate() {
++                numbers[found] = rank as u32;
++            }
++            number_count = order.len();
+             ident_hashes = (0..number_count)
+                 .map(|number| {
+                     chunk_group_ident_hash(&format!("{UNUSED_NUMBER_MERGE_TAG}{number}"))

@@ -1355,6 +1355,23 @@ canary, leaving out the files that differ between two builds of the unedited tre
 `control`), and holds no timings. The unit tests the candidates' descriptions name are one
 diff, `bench/turbopack-gym/upstream/new-route-tests.patch`, against 95, 96 and 98 to 102 applied
 in order.
+`bench/turbopack-canary-new-route-cold.json` (`tools/fixture/fixture-record.mjs`) is one boot of
+a dedicated 96-vCPU i8g.24xlarge, 24 CPUs, release profile, and measures candidates 103 to 106
+(the cold-build and memory recovery on top of 95, 96 and 98 to 102) across six sweeps, each with
+one output per state and tree across its bindings:
+- `fixture`: next.js's `bench/large-app-router`, cold and unchanged warm, medians of 3; canary,
+  95, 96 and 98 to 102 (`nr8-ship`), + 103 (`c103-ship`), + 104 (`c104-ship`), + 103 + 104
+  (`c105-ship`), + 103 + 104 + 106 (`c110-ship`), all of 103 to 106 (`c109-ship`), and the
+  unstable dense-rank diagnostic (`nr8d-ship`, `tools/new-route/cold/dense-rank.patch`).
+- `monolith`, `monolithSeedB`, `monolithSeedC`, `monolithSeedD`: the generated app, cold,
+  unchanged warm, warm after one util import and warm after one new route; canary, `nr8-ship`,
+  `c105-ship`, `c109-ship` and `c110-ship` (medians of 3 in `monolith`, one build each in the
+  three extra seed rounds).
+- `counted`: the generated app with task counters (`GYM_TASK_STATS=1`), one build each of cold,
+  unchanged warm, three new-route positions (`new-route`, `new-route-last`, `new-route-first`)
+  and `util-import`, for canary, `nr8-ship` and `c110-ship`.
+Candidate 106's unit test is `bench/turbopack-gym/upstream/new-route-cold-tests.patch`, on top of
+`new-route-tests.patch` and 103, 104 and 106 (with or without 105).
 A sweep's warm builds of one binding all start from one seed cache, so their range understates
 the spread between sweeps; the seed rounds of the records that have them give that spread. No doc cites these records yet, and
 numbers from different boots are not compared with each other.

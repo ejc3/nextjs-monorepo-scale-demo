@@ -324,6 +324,90 @@
         "102-canary-chunking-local-group-numbers.patch"
       ],
       "diffSha256": "7233abe2a0fc52fe"
+    },
+    "c103": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch",
+        "102-canary-chunking-local-group-numbers.patch",
+        "103-canary-batch-sort-keys-one-join.patch"
+      ],
+      "diffSha256": "3b633a495b014622"
+    },
+    "c104": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch",
+        "102-canary-chunking-local-group-numbers.patch",
+        "104-canary-chunk-group-numbers-denser.patch"
+      ],
+      "diffSha256": "7272120b78ebb9a0"
+    },
+    "c105": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch",
+        "102-canary-chunking-local-group-numbers.patch",
+        "103-canary-batch-sort-keys-one-join.patch",
+        "104-canary-chunk-group-numbers-denser.patch"
+      ],
+      "diffSha256": "5a3e33ac5867fc4b"
+    },
+    "c109": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch",
+        "102-canary-chunking-local-group-numbers.patch",
+        "103-canary-batch-sort-keys-one-join.patch",
+        "104-canary-chunk-group-numbers-denser.patch",
+        "105-canary-renumber-sets-parallel.patch",
+        "106-canary-chunk-group-ident-hashes-from-graph.patch"
+      ],
+      "diffSha256": "b8a0c5ce29d92457"
+    },
+    "c110": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch",
+        "102-canary-chunking-local-group-numbers.patch",
+        "103-canary-batch-sort-keys-one-join.patch",
+        "104-canary-chunk-group-numbers-denser.patch",
+        "106-canary-chunk-group-ident-hashes-from-graph.patch"
+      ],
+      "diffSha256": "80fbaf72deefa7a3"
+    },
+    "nr8d": {
+      "patches": [
+        "95-canary-batch-group-item-order.patch",
+        "96-canary-batch-chunk-groups-by-module.patch",
+        "98-canary-chunk-group-numbers-by-place.patch",
+        "99-canary-distinct-isolated-merged-groups.patch",
+        "100-canary-merged-groups-one-task.patch",
+        "101-canary-chunk-group-number-pass.patch",
+        "102-canary-chunking-local-group-numbers.patch",
+        "../tools/new-route/cold/dense-rank.patch"
+      ],
+      "diffSha256": "33480f14f89082e7"
     }
   },
   "head": "79b447119c68224ea340b8b8a26d0b4f088bd535",

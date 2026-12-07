@@ -1,0 +1,100 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+index 4a13f7cb..60799928 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+@@ -1255,14 +1255,26 @@ pub async fn compute_chunk_group_info(
+         //
+         // A chunk group goes into one of a number of buckets by a hash of its identity (module
+         // idents and merge tags, never a number), and into a place in the bucket by the same hash.
+-        // Every bucket has room for `STABLE_ID_BUCKET_SIZE` chunk groups and is about a quarter to
+-        // half full; the unused numbers are chunk groups without entries. Another chunk group then
+-        // renumbers only the ones that wanted the same place in the same bucket, and all of them
+-        // from its merge depth on when the number of buckets of that depth changes.
++        // Every bucket has room for `STABLE_ID_BUCKET_SIZE` chunk groups and is about half to three
++        // quarters full; the unused numbers are chunk groups without entries. Another chunk group
++        // then renumbers only the ones that wanted the same place in the same bucket, and all of
++        // them from its merge depth on when the number of buckets of that depth changes. The
++        // numbers are bits in the sets of `module_chunk_groups`, and a set takes memory up to its
++        // highest bit, so the unused numbers are kept to a third to a half of all numbers.
+         // [`chunk_group_ident_hash`] of every chunk group, by number
+         let mut ident_hashes: Vec<u64> = Vec::new();
+         if !chunk_groups_map.is_empty() {
+-            const STABLE_ID_BUCKET_SIZE: usize = 64;
++            const STABLE_ID_BUCKET_SIZE: usize = 256;
++            // The number of buckets is one of 1, 2, 3, 4, 6, 8, 12, 16, ...: the least of them
++            // that leaves the buckets at most three quarters full on average.
++            fn bucket_count_at_least(min: usize) -> usize {
++                let power = min.max(1).next_power_of_two();
++                if power >= 4 && power / 4 * 3 >= min {
++                    power / 4 * 3
++                } else {
++                    power
++                }
++            }
+             let found_keys = chunk_groups_map
+                 .keys()
+                 .cloned()
+@@ -1296,29 +1308,26 @@ pub async fn compute_chunk_group_info(
+             let mut numbers = vec![0u32; hashes.len()];
+             let mut number_count = 0;
+             for of_depth in order.chunk_by(|&a, &b| depths[a] == depths[b]) {
+-                let mut bucket_bits = (of_depth.len() * 2 / STABLE_ID_BUCKET_SIZE)
+-                    .next_power_of_two()
+-                    .ilog2();
++                let mut bucket_count =
++                    bucket_count_at_least(of_depth.len().div_ceil(STABLE_ID_BUCKET_SIZE / 4 * 3));
+                 'place: loop {
+-                    let bucket_of = |hash: u64| {
+-                        if bucket_bits == 0 {
+-                            0
+-                        } else {
+-                            (hash >> (64 - bucket_bits)) as usize
+-                        }
+-                    };
++                    // in the order of the hashes, which is the order they are visited in
++                    let bucket_of =
++                        |hash: u64| ((hash as u128 * bucket_count as u128) >> 64) as usize;
+                     let mut bucket = usize::MAX;
+-                    let mut used = 0u64;
++                    let mut used = [false; STABLE_ID_BUCKET_SIZE];
++                    let mut used_count = 0;
+                     for &found in of_depth {
+                         let hash = hashes[found];
+                         if bucket_of(hash) != bucket {
+                             bucket = bucket_of(hash);
+-                            used = 0;
++                            used = [false; STABLE_ID_BUCKET_SIZE];
++                            used_count = 0;
+                         }
+-                        if used == u64::MAX {
+-                            // a full bucket: place them again in twice as many
+-                            bucket_bits += 1;
+-                            if bucket_bits > 32 {
++                        if used_count == STABLE_ID_BUCKET_SIZE {
++                            // a full bucket: place them again in more buckets
++                            bucket_count = bucket_count_at_least(bucket_count + 1);
++                            if bucket_count > of_depth.len() {
+                                 // more chunk groups with one hash than a bucket holds
+                                 bail!("cannot number the chunk groups: too many equal ident hashes");
+                             }
+@@ -1329,16 +1338,17 @@ pub async fn compute_chunk_group_info(
+                         // depend only on the hashes in it, and another chunk group in the bucket
+                         // moves only the ones whose place it takes.
+                         let mut place = (hash % STABLE_ID_BUCKET_SIZE as u64) as usize;
+-                        while used & (1 << place) != 0 {
++                        while used[place] {
+                             place = (place + 1) % STABLE_ID_BUCKET_SIZE;
+                         }
+-                        used |= 1 << place;
++                        used[place] = true;
++                        used_count += 1;
+                         numbers[found] =
+                             (number_count + bucket * STABLE_ID_BUCKET_SIZE + place) as u32;
+                     }
+                     break;
+                 }
+-                number_count += (1usize << bucket_bits) * STABLE_ID_BUCKET_SIZE;
++                number_count += bucket_count * STABLE_ID_BUCKET_SIZE;
+             }
+             ident_hashes = (0..number_count)
+                 .map(|number| {
