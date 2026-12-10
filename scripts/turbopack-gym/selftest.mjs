@@ -2047,6 +2047,282 @@ function reportWith(keys, extra = {}, args = []) {
   rmSync(dir, { recursive: true, force: true });
 }
 
+// --- host transport ---------------------------------------------------------------------
+{
+  const { host, remoteArgv } = await import(new URL("./hosts.mjs", import.meta.url).pathname);
+  const entries = {
+    plain: { address: "192.0.2.10", key: "/keys/example", root: "/scratch/gym" },
+    cert: {
+      address: "192.0.2.11",
+      user: "example-user",
+      root: "/scratch/gym",
+      sshOptions: ["-o", 'CertificateFile="/keys/example cert.pub"'],
+    },
+    brokered: { address: "192.0.2.12", root: "/scratch/gym", transport: "/opt/example-transport" },
+  };
+  const plain = host("plain", entries);
+  const [c1, a1] = remoteArgv(plain, "run", "uptime");
+  check(
+    c1 === "ssh" &&
+      a1.at(-2) === "ubuntu@192.0.2.10" &&
+      a1.at(-1) === "uptime" &&
+      a1.includes("/keys/example"),
+    "a host without a transport runs commands over ssh with its key",
+  );
+  const cert = host("cert", entries);
+  const [, a2] = remoteArgv(cert, "run", "uptime");
+  check(
+    a2.includes('CertificateFile="/keys/example cert.pub"') &&
+      a2.at(-2) === "example-user@192.0.2.11",
+    "sshOptions are appended to every ssh call, and user names the target",
+  );
+  const [c3, a3] = remoteArgv(cert, "push", "/src/", "/dest/", "--exclude", "x");
+  const e = a3[a3.indexOf("-e") + 1];
+  check(
+    c3 === "rsync" &&
+      e.includes(`'CertificateFile="/keys/example cert.pub"'`) &&
+      a3.at(-1) === "example-user@192.0.2.11:/dest/" &&
+      a3.includes("--exclude"),
+    "rsync gets the same ssh arguments, each quoted, and the extra rsync options",
+  );
+  // what ssh and rsync make of a double-quoted value with a space: ssh -G parses it, and
+  // rsync's -e splitter hands ssh the option with its quotes
+  const sshG = spawnSync("ssh", ["-G", ...a2.slice(0, -2), "example.invalid"], {
+    encoding: "utf8",
+  });
+  const printer = join(mkdtempSync(join(tmpdir(), "gym-selftest-rsh-")), "rsh");
+  writeFileSync(printer, `#!/bin/sh\nprintf '%s\\n' "$@" > "$0.args"\nexit 1\n`, {
+    mode: 0o755,
+  });
+  const rs = spawnSync(
+    "rsync",
+    ["-e", e.replace(/^'ssh'/, `'${printer}'`), join(tmpdir(), "."), "host.invalid:/x/"],
+    { encoding: "utf8" },
+  );
+  const rshArgs = existsSync(`${printer}.args`) ? readFileSync(`${printer}.args`, "utf8") : "";
+  rmSync(join(printer, ".."), { recursive: true, force: true });
+  if (sshG.error || rs.error) notApplicable("ssh -G and rsync -e on a quoted ssh option");
+  else
+    check(
+      sshG.status === 0 &&
+        sshG.stdout.includes("certificatefile /keys/example cert.pub") &&
+        rshArgs.split("\n").includes('CertificateFile="/keys/example cert.pub"'),
+      `a double-quoted sshOptions value with a space reaches ssh and rsync's remote shell whole (ssh -G ${sshG.status}; rsync handed: ${JSON.stringify(rshArgs.split("\n").filter((l) => l.startsWith("CertificateFile")))})`,
+    );
+  const [c4, a4] = remoteArgv(cert, "pull", "/remote/f.json", "/local/f.json");
+  check(
+    c4 === "scp" && a4.at(-2) === "example-user@192.0.2.11:/remote/f.json",
+    "pull copies one file with scp",
+  );
+  const brokered = host("brokered", entries);
+  check(
+    JSON.stringify(remoteArgv(brokered, "run", "uptime")) ===
+      JSON.stringify(["/opt/example-transport", ["run", "ubuntu@192.0.2.12", "uptime"]]) &&
+      JSON.stringify(remoteArgv(brokered, "push", "/src/", "/dest/", "--delete-excluded")) ===
+        JSON.stringify([
+          "/opt/example-transport",
+          ["push", "ubuntu@192.0.2.12", "/src/", "/dest/", "--delete-excluded"],
+        ]) &&
+      JSON.stringify(remoteArgv(brokered, "pull", "/r", "/l")) ===
+        JSON.stringify(["/opt/example-transport", ["pull", "ubuntu@192.0.2.12", "/r", "/l"]]),
+    "a host with a transport sends run, push and pull to it, with the target first",
+  );
+  // refused before `resolve` runs: a resolve command that would leave a marker never does
+  const marker = join(tmpdir(), `gym-selftest-resolve-${process.pid}`);
+  rmSync(marker, { force: true });
+  let threw = 0;
+  const bads = [
+    { sshOptions: "-o X=1" },
+    { sshOptions: ["-p", "2222"] },
+    { sshOptions: ["-o"] },
+    { sshOptions: ["-o", "ProxyCommand=sh -c 'nc %h %p'"] },
+    { transport: ["x"] },
+    { transport: "" },
+    { key: "/keys/o'brien.pem" },
+    { buildsBindings: "false" },
+    { instanceType: 7 },
+  ];
+  for (const bad of bads)
+    try {
+      host("bad", { bad: { resolve: `touch ${marker}; echo 192.0.2.13`, root: "/s", ...bad } });
+    } catch {
+      threw++;
+    }
+  check(
+    threw === bads.length && !existsSync(marker),
+    "a host entry with sshOptions not -o pairs (or holding a quote), a transport not a path, a key with a quote, or a mistyped buildsBindings or instanceType is refused before its resolve command runs",
+  );
+  // build.mjs --host sends each patch, given as --patch <f> or --patch=<f>, as the same file in
+  // the host's checkout, and refuses one outside the synced bench/turbopack-gym/
+  const { remoteBuildArgs } = await import("./build.mjs");
+  const { parseArgs: parse } = await import(LIB);
+  const cand = join(lib.REPO, "bench", "turbopack-gym", "candidates");
+  const onePatch = readdirSync(cand).find((f) => f.endsWith(".patch"));
+  const opts = { from: 1, patch: "list", jobs: 1, host: 1 };
+  const remoteArgs = remoteBuildArgs(
+    parse(["c1", `--patch=${join(cand, onePatch)}`, "--from", "gym/base", "--host", "x"], opts),
+    "/scratch/gym/repo",
+  );
+  let outside = "";
+  try {
+    remoteBuildArgs(parse(["c1", "--patch", join(lib.REPO, "package.json")], opts), "/r");
+  } catch (err) {
+    outside = err.message;
+  }
+  check(
+    JSON.stringify(remoteArgs) ===
+      JSON.stringify([
+        "c1",
+        "--from",
+        "gym/base",
+        "--patch",
+        `/scratch/gym/repo/bench/turbopack-gym/candidates/${onePatch}`,
+      ]) && /not under bench\/turbopack-gym/.test(outside),
+    `build.mjs --host rewrites --patch=<file> to the host's checkout and refuses a patch outside it (${remoteArgs.join(" ")})`,
+  );
+  // every remote action in the gym goes through remoteArgv: no script calls ssh, rsync or scp itself
+  // (by name through any spawning helper, or in a shell command string)
+  const directCall =
+    /\b(execFileSync|execFile|execSync|exec|spawn|spawnSync|sh)\(\s*["'`](ssh|rsync|scp)\b/;
+  check(
+    directCall.test(`sh("scp", [a])`) &&
+      directCall.test("execSync(`ssh ${x}`)") &&
+      directCall.test(`spawnSync('rsync', [])`) &&
+      !directCall.test(`return ["ssh", [...h.ssh]]`),
+    "the direct-call check sees ssh, rsync and scp called through sh, execSync and spawnSync",
+  );
+  const dir = new URL(".", import.meta.url).pathname;
+  const direct = readdirSync(dir)
+    .filter((f) => f.endsWith(".mjs") && f !== "hosts.mjs" && f !== "selftest.mjs")
+    .filter((f) => directCall.test(readFileSync(join(dir, f), "utf8")));
+  const hostsSrc = readFileSync(join(dir, "hosts.mjs"), "utf8");
+  check(
+    direct.length === 0 && !directCall.test(hostsSrc),
+    `no script calls ssh, rsync or scp outside remoteArgv (${direct.join(", ") || "none"})`,
+  );
+  const buildSrc = readFileSync(join(dir, "build.mjs"), "utf8");
+  const setupSrc = readFileSync(join(dir, "setup.mjs"), "utf8");
+  check(
+    /if \(h\.buildsBindings\) return;/.test(hostsSrc) &&
+      /if \(entry && !entry\.buildsBindings\)\n\s+throw/.test(buildSrc) &&
+      buildSrc.indexOf("remoteBuildArgs(a, `${entry.root}/repo`)") <
+        buildSrc.indexOf("const h = host(a.host);") &&
+      /!h\.buildsBindings \|\| a\["apps-only"\] \? \["--apps-only"\]/.test(setupSrc),
+    "a host that builds its own bindings gets none shipped, builds with build.mjs --host (checked before resolve runs) and runs the whole setup unless --apps-only",
+  );
+  // build.mjs --host and setup.mjs --host end with the remote run: through a transport that
+  // answers every command, each prints the remote output and exits 0, and runs nothing here
+  // (a local build or setup in an empty GYM_ROOT fails, and a clone has no proxy to reach)
+  {
+    const repo = mkdtempSync(join(tmpdir(), "gym-selftest-host-only-"));
+    const gymDir = join(repo, "scripts", "turbopack-gym");
+    cpSync(dir, gymDir, { recursive: true });
+    const transport = join(repo, "transport.sh");
+    writeFileSync(
+      transport,
+      `#!/bin/sh\n[ "$1" = run ] && case "$3" in *"node '"*) echo '{"remote":"ok"}';; esac\nexit 0\n`,
+      { mode: 0o755 },
+    );
+    writeFileSync(
+      join(gymDir, "hosts.local.json"),
+      JSON.stringify({
+        fake: { address: "192.0.2.20", root: "/scratch/gym", transport, buildsBindings: true },
+      }),
+    );
+    const noProxy = "http://127.0.0.1:9";
+    const env = {
+      ...process.env,
+      GYM_ROOT: join(repo, "root"),
+      HTTPS_PROXY: noProxy,
+      HTTP_PROXY: noProxy,
+      https_proxy: noProxy,
+      http_proxy: noProxy,
+      GIT_TERMINAL_PROMPT: "0",
+    };
+    const ran = ["build.mjs c1", "setup.mjs"].map((cmd) => {
+      const [script, ...args] = cmd.split(" ");
+      const r = spawnSync(process.execPath, [join(gymDir, script), ...args, "--host", "fake"], {
+        env,
+        encoding: "utf8",
+        timeout: 60_000,
+      });
+      return { cmd, status: r.status, stdout: r.stdout };
+    });
+    // canonical.mjs builds and checks bindings here and ships them; a self-building host takes
+    // none, so it refuses that host before any setup or build
+    const canon = spawnSync(process.execPath, [join(gymDir, "canonical.mjs"), "--host", "fake"], {
+      env,
+      encoding: "utf8",
+      timeout: 60_000,
+    });
+    rmSync(repo, { recursive: true, force: true });
+    check(
+      canon.status === 1 &&
+        canon.stderr.includes("run canonical.mjs on fake itself") &&
+        !canon.stderr.includes("setup.mjs"),
+      `canonical.mjs --host refuses a host that builds its own bindings before it sets up or builds anything (exit ${canon.status})`,
+    );
+    check(
+      ran.every((r) => r.status === 0 && r.stdout === '{"remote":"ok"}\n'),
+      `build.mjs --host and setup.mjs --host print the remote run's output and stop there (${ran.map((r) => `${r.cmd}: ${r.status}`).join(", ")})`,
+    );
+  }
+  check(
+    /\.\.\.\(h\.instanceType \? \{ GYM_INSTANCE_TYPE: h\.instanceType \} : \{\}\)/.test(hostsSrc),
+    "a host's instanceType reaches its runs as GYM_INSTANCE_TYPE",
+  );
+  // behind a proxy that answers every request with a page of its own, the record takes
+  // GYM_INSTANCE_TYPE (or, on EC2, the instance type), never the proxy's page
+  const { createServer } = await import("node:http");
+  let proxied = 0;
+  const proxy = createServer((req, res) => {
+    proxied++;
+    res.end("<html><body>a proxy's page</body></html>");
+  });
+  await new Promise((r) => proxy.listen(0, "127.0.0.1", r));
+  const url = `http://127.0.0.1:${proxy.address().port}`;
+  const probe = spawn(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `const l = await import(${JSON.stringify(LIB)}); console.log(JSON.stringify(l.machine().instanceType));`,
+    ],
+    {
+      env: {
+        ...process.env,
+        http_proxy: url,
+        HTTP_PROXY: url,
+        all_proxy: url,
+        ALL_PROXY: url,
+        no_proxy: "",
+        NO_PROXY: "",
+        GYM_INSTANCE_TYPE: "selftest-machine",
+      },
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  let probed = "";
+  probe.stdout.on("data", (d) => (probed += d));
+  await new Promise((r) => probe.on("close", r));
+  proxy.close();
+  const seen = JSON.parse(probed.trim() || "null");
+  check(
+    spawnSync("curl", ["--version"]).status === 0 &&
+      (seen === "selftest-machine" || /^[a-z][a-z0-9-]*\.[a-z0-9-]+$/.test(seen)) &&
+      proxied === 0,
+    `behind a proxy, a record's instanceType is GYM_INSTANCE_TYPE or the EC2 type, and the metadata request skips the proxy (${seen}; ${proxied} proxied)`,
+  );
+  const { ec2InstanceType } = await import(LIB);
+  check(
+    ec2InstanceType("i8g.24xlarge") === "i8g.24xlarge" &&
+      ec2InstanceType("c7i.metal-48xl") === "c7i.metal-48xl" &&
+      ec2InstanceType("<html><body>169.254.169.254 is private</body></html>") === null &&
+      ec2InstanceType("") === null,
+    "only an EC2 instance type name is read as one",
+  );
+}
+
 // --- GYM_RUNS ---------------------------------------------------------------------------
 {
   // the run directories can live apart from GYM_ROOT (a volume that outlives the machine)

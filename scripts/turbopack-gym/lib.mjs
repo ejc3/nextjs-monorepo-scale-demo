@@ -298,10 +298,14 @@ export const DEFAULT_LANE_POOL = [`0-${third - 1}:${third}-${2 * third - 1}`];
 export const BUILD_CPUS = process.env.GYM_BUILD_CPUS || `${2 * third}-${NCPU - 1}`;
 
 // What a record needs to say about the machine a run happened on. instanceType comes
-// from the EC2 instance metadata service when there is one. sharedBox is a declaration
-// (GYM_SHARED_BOX=1 marks a box with other users' processes on it); the repo never
-// draws a ratio between a dedicated-box record and a shared-box one.
+// from the EC2 instance metadata service when there is one, else from GYM_INSTANCE_TYPE
+// (a machine outside EC2 names its own kind, e.g. in a host's profile), else null.
+// sharedBox is a declaration (GYM_SHARED_BOX=1 marks a box with other users' processes on
+// it); the repo never draws a ratio between a dedicated-box record and a shared-box one.
 let machineCache;
+// An EC2 instance type as the metadata service writes it (i8g.24xlarge, c7i.metal-48xl), or null.
+export const ec2InstanceType = (answer) =>
+  /^[a-z][a-z0-9-]*\.[a-z0-9-]+$/.test(answer || "") ? answer : null;
 export function machine() {
   if (machineCache) return machineCache;
   const { cpus, totalmem, arch } = os();
@@ -320,8 +324,12 @@ export function machine() {
   } catch {}
   let instanceType = null;
   try {
+    // straight to the metadata service: a proxy in the environment answers for it with a page
+    // of its own (an error page at status 200 reads as an instance type)
     const curl = (args) =>
-      execFileSync("curl", ["-s", "-m", "1", ...args], { encoding: "utf8" }).trim();
+      execFileSync("curl", ["-sf", "-m", "1", "--noproxy", "*", ...args], {
+        encoding: "utf8",
+      }).trim();
     const token = curl([
       "-X",
       "PUT",
@@ -329,13 +337,15 @@ export function machine() {
       "X-aws-ec2-metadata-token-ttl-seconds: 60",
       "http://169.254.169.254/latest/api/token",
     ]);
-    instanceType =
+    instanceType = ec2InstanceType(
       curl([
         "-H",
         `X-aws-ec2-metadata-token: ${token}`,
         "http://169.254.169.254/latest/meta-data/instance-type",
-      ]) || null;
+      ]),
+    );
   } catch {}
+  if (!instanceType) instanceType = process.env.GYM_INSTANCE_TYPE || null;
   machineCache = {
     arch: arch(),
     cpuModel,

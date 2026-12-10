@@ -8,7 +8,9 @@
 //   node scripts/turbopack-gym/setup.mjs --tag v16.6.0-canary.1 --apps monolith,quick
 //                                                         # only these apps (vizdash's lockfile pins one Next release)
 //   node scripts/turbopack-gym/setup.mjs --host bigbox   # apps + the base binding, on another machine
-//                                                         # (run a local setup first: bindings build here)
+//                                                         # (run a local setup first: bindings build here),
+//                                                         # or the whole setup there for a host whose
+//                                                         # entry says buildsBindings
 //
 // Idempotent. An app is regenerated and reinstalled when its tree differs from what the
 // generator produces now (so a changed generator or spec never leaves a stale app).
@@ -151,17 +153,22 @@ const baseOk = () => {
 
 if (a.host) {
   const h = host(a.host);
-  if (!baseOk())
+  // a host that builds its own bindings runs the whole setup; any other gets this machine's
+  // base binding and sets up only its apps
+  if (!h.buildsBindings && !baseOk())
     throw new Error(
       "no verified local base binding: run setup.mjs here first (bindings build here)",
     );
   sync(h, ["base"]);
-  const { code } = await runRemote(h, "scripts/turbopack-gym/setup.mjs", [
-    "--apps-only",
+  const { code, out } = await runRemote(h, "scripts/turbopack-gym/setup.mjs", [
+    ...(!h.buildsBindings || a["apps-only"] ? ["--apps-only"] : []),
+    ...(h.buildsBindings && a["no-fp"] ? ["--no-fp"] : []),
     "--tag",
     TAG,
     ...(a.apps ? ["--apps", a.apps] : []),
   ]);
+  // the remote run is the whole command: drain its output, then exit before the local path
+  await new Promise((done) => process.stdout.write(out, done));
   process.exit(typeof code === "number" ? code : 1);
 }
 
