@@ -562,6 +562,29 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
   app>` checks the generator (determinism, refusals, dimension retargeting) and the app's
   data engine, insights and search page (loaded through a transpiling loader), and
   pins its browser-only fixes at the source.
+- `scripts/apiapp-gen.mjs`: one App Router app shaped like an API-heavy product app, whose
+  compile time is in writing entrypoints and emitting rather than in the module graph.
+  Defaults are measured from one production app: 1,385 routes (77% route handlers, 23
+  section layouts) plus the root page, 12,900 modules with a lognormal size (median 144
+  lines, p90 614) plus 44 catalog modules of about 11,000 lines, 13% `'use client'`,
+  lognormal import counts (route handler median 8, page 5, library module 4). Static imports
+  point down the module index (a DAG whose low end is a shared core); 391 draws of an
+  `import()` site near the top of the library (371 modules making 1,172 calls) load from a
+  pool of 437 targets (399 used), mostly small core modules, so lazy loading forms cycles.
+  Catalogs, `import()` sites and targets, and jobs scale with `--modules` unless given.
+  `--lazy-feature-pct` makes that share of the targets "feature" modules in the upper half
+  with many extra imports from anywhere below them. A server module's entry runs its
+  functions and its static dependencies' entries once per process and loads its
+  `import()` targets without calling them, so nothing is tree-shaken and a full build's
+  prerender finishes. A job registry loads 87 jobs with `import()`;
+  `--babel-pct` files carry a pragma that a content-gated `babel-loader` rule matches. The
+  `next.config` turns on React Compiler, browser and server source maps, standalone output
+  and nested async chunking (each takes `on` or `off`, e.g. `--server-source-maps off`) and
+  reads the same `MONOLITH_*`.
+  Deterministic per `--seed`; `monolith.json` records counts (`lazy`: the `import()` site
+  modules, calls and distinct targets made) and options, and is written first, so `--clean`
+  replaces a run that stopped part way. Options take `--name value` or `APIAPP_<NAME>`
+  (`APIAPP_CLEAN=1` for `--clean`); an unknown or repeated option is refused.
 - `scripts/turbopack-gym/`: patch Turbopack, build the native binding, measure.
   - `setup.mjs` (`make gym-setup`): clone next.js, check `gym/base` is the tag's commit,
     build the base binding through `build.mjs` and a frame-pointer one, (re)generate and
