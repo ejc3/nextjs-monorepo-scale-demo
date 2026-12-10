@@ -31,7 +31,7 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { appTreeHash } from "./bench.mjs";
 import { countedRuns } from "./drift.mjs";
-import { APPS, RESULTS, RUNS, pageWorkersEnv, parseArgs } from "./lib.mjs";
+import { APPS, RESULTS, RUNS, localApp, pageWorkersEnv, parseArgs } from "./lib.mjs";
 
 const a = parseArgs(process.argv.slice(2), {
   out: 1,
@@ -55,7 +55,14 @@ const lines = (f) =>
         .filter(Boolean)
         .map((l) => JSON.parse(l))
     : [];
-const run = (id) => JSON.parse(readFileSync(join(RUNS, id, "run.json"), "utf8"));
+// every run a record reads (sweeps, A/Bs, profiles) is of a generated app: a registered
+// app's run carries localApp, and its name is refused too
+const run = (id) => {
+  const r = JSON.parse(readFileSync(join(RUNS, id, "run.json"), "utf8"));
+  if (r.localApp || (r.app && (localApp(r.app) || localApp(join(APPS, r.app)))))
+    throw new Error(`run ${id} built a registered app (${r.app}): records name generated apps`);
+  return r;
+};
 const r3 = (x) => +x.toFixed(3);
 const stat = (xs) => {
   if (!xs.length) return null;
@@ -312,6 +319,8 @@ if (workers.size !== 1)
 if (pristine.size !== 1) throw new Error(`the sweeps started from ${pristine.size} app trees`);
 const apps = [...Object.values(sweeps), ...(taskCounts ? [taskCounts] : [])].map((x) => x.app);
 if (!apps.length) throw new Error("a record needs a sweep (--tags or --task-counts)");
+if (apps.some((x) => localApp(x) || localApp(join(APPS, x))))
+  throw new Error("a sweep built a registered app: records name generated apps");
 const appDir = join(APPS, apps[0]);
 if (apps.some((x) => join(APPS, x) !== appDir))
   throw new Error("the sweeps built more than one app");

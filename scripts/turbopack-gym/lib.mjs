@@ -3,10 +3,14 @@ import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   appendFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
   truncateSync,
   writeFileSync,
 } from "node:fs";
@@ -39,6 +43,115 @@ export const RUNS = process.env.GYM_RUNS ? resolve(process.env.GYM_RUNS) : join(
 // Raw run/A-B logs (gitignored); records of record are written to bench/ by record.mjs.
 export const RESULTS = process.env.GYM_RESULTS || join(REPO, "bench", "raw", "turbopack-gym");
 export const CANDIDATES = join(REPO, "bench", "turbopack-gym", "candidates");
+
+// Apps other than the generated ones: a machine's own Next.js apps, named in the gitignored
+// scripts/turbopack-gym/apps.local.json so that nothing about them enters the repository.
+//
+//   { "example-app": { "path": "/abs/path/to/app", "distDirEnv": "EXAMPLE_DIST_DIR",
+//                      "env": { "NODE_OPTIONS": "--max-old-space-size=16384" },
+//                      "passEnv": ["HTTPS_PROXY"] } }
+//
+// path: the installed app (its node_modules/next is the Next.js that builds it).
+// distDirEnv: the variable the app's next.config reads for `distDir`; a build writes to its
+//   own directory, so an app that cannot move its output cannot be measured.
+// env: variables the app's build needs; passEnv: variables copied from the gym's own
+//   environment. Neither may set a variable the gym controls (gymOwnedEnv).
+// exclusive: true when two builds of the app cannot overlap (its build takes a lock of its
+//   own in the app tree): bench.mjs then holds a named lock for the app around each build,
+//   and ab.mjs, whose two sides build at once, refuses it.
+// Such an app is measured like a generated one (bench, ab, profile, next-ab, with
+// --app <name>); a record of record names only generated apps.
+export const LOCAL_APPS_FILE = join(REPO, "scripts", "turbopack-gym", "apps.local.json");
+const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+export const gymOwnedEnv = (name) =>
+  [
+    "HOME",
+    "PATH",
+    "NEXT_TELEMETRY_DISABLED",
+    "NEXT_TEST_NATIVE_DIR",
+    "NEXT_TURBOPACK_TASK_STATISTICS",
+  ].includes(name) ||
+  name.startsWith("MONOLITH_") ||
+  name.startsWith("NEXT_SERVER_ACTIONS_");
+// The apps setup.mjs generates (its APP_SPECS, which it checks against this list). A
+// registered app may not take one of these names or point at one of their directories.
+export const GENERATED_APPS = ["monolith", "quick", "vizdash", "vizdash-quick"];
+// GYM_APPS_FILE reads another file (the selftest's).
+export function localApps(file = process.env.GYM_APPS_FILE || LOCAL_APPS_FILE) {
+  if (!existsSync(file)) return {};
+  const apps = JSON.parse(readFileSync(file, "utf8"));
+  for (const [name, a] of Object.entries(apps)) {
+    const bad = (msg) => {
+      throw new Error(`${file}: app ${name}: ${msg}`);
+    };
+    if (!ENV_NAME.test(name.replace(/-/g, "_"))) bad("names are letters, digits, - and _");
+
+    if (typeof a.path !== "string" || !a.path.startsWith("/")) bad("path must be absolute");
+    if (
+      GENERATED_APPS.includes(name) ||
+      GENERATED_APPS.some((g) => resolve(a.path) === join(APPS, g))
+    )
+      bad(`${name}: a generated app's name or directory`);
+    if (typeof a.distDirEnv !== "string" || !ENV_NAME.test(a.distDirEnv))
+      bad("distDirEnv must name the variable its next.config reads for distDir");
+    const env = a.env ?? {};
+    if (typeof env !== "object" || Array.isArray(env)) bad("env must be an object");
+    const pass = a.passEnv ?? [];
+    if (!Array.isArray(pass)) bad("passEnv must be a list of variable names");
+    for (const k of [a.distDirEnv, ...Object.keys(env), ...pass]) {
+      if (!ENV_NAME.test(k)) bad(`${k} is not a variable name`);
+      if (gymOwnedEnv(k)) bad(`${k} is set by the gym`);
+    }
+    for (const [k, v] of Object.entries(env)) if (typeof v !== "string") bad(`env.${k}: a string`);
+    if (a.exclusive !== undefined && typeof a.exclusive !== "boolean")
+      bad("exclusive: true or false");
+    if (Object.keys(env).includes(a.distDirEnv) || pass.includes(a.distDirEnv))
+      bad(`${a.distDirEnv} is the dist directory variable`);
+  }
+  // one registration per directory: a path lookup (localApp) finds one entry, its variables
+  // and its lock
+  const byDir = new Map();
+  for (const [name, a] of Object.entries(apps)) {
+    const d = existsSync(a.path) ? realpathSync(a.path) : resolve(a.path);
+    if (byDir.has(d))
+      throw new Error(`${file}: apps ${byDir.get(d)} and ${name} name one directory (${d})`);
+    byDir.set(d, name);
+  }
+  return apps;
+}
+// The registered app named, or (given a path) whose directory is, `nameOrDir`:
+// { name, ...entry }, or null.
+export function localApp(nameOrDir, apps = localApps()) {
+  if (!nameOrDir) return null;
+  if (Object.hasOwn(apps, nameOrDir)) return { name: nameOrDir, ...apps[nameOrDir] };
+  if (!nameOrDir.includes("/")) return null;
+  const real = (p) => (existsSync(p) ? realpathSync(p) : resolve(p));
+  for (const [name, a] of Object.entries(apps))
+    if (real(a.path) === real(nameOrDir)) return { name, ...a };
+  return null;
+}
+// An app's directory: a registered app's path, a path as given, or a generated app's name.
+export function appDir(nameOrDir = "monolith", apps = localApps()) {
+  if (Object.hasOwn(apps, nameOrDir)) return resolve(apps[nameOrDir].path);
+  return nameOrDir.includes("/") ? resolve(nameOrDir) : join(APPS, nameOrDir);
+}
+// The variables a registered app's build gets: its env, the passEnv values present in this
+// process, and the dist directory.
+export function localAppEnv(app, distDir, from = process.env) {
+  const env = { ...(app.env || {}) };
+  for (const k of app.passEnv || []) if (from[k] !== undefined) env[k] = from[k];
+  env[app.distDirEnv] = distDir;
+  return env;
+}
+// A build's variables from an app's own (appEnv) and a caller's: the caller's win, except
+// NODE_OPTIONS, where both apply (the app's first), so an option a caller adds (next-ab's
+// --require) does not drop the app's (a larger heap).
+export function mergeBuildEnv(appEnv, callerEnv) {
+  const env = { ...appEnv, ...callerEnv };
+  const opts = [appEnv.NODE_OPTIONS, callerEnv.NODE_OPTIONS].filter(Boolean);
+  if (opts.length) env.NODE_OPTIONS = [...new Set(opts)].join(" ");
+  return env;
+}
 
 // How a record names a binding: bindings.json's diff hash and each patch file's hash. A
 // one-patch binding's diff is that patch, so a record refuses the two disagreeing (a patch
@@ -85,6 +198,18 @@ export function sh(cmd, args, opts = {}) {
 export function ensureDir(p) {
   mkdirSync(p, { recursive: true });
   return p;
+}
+
+// Move a directory, by a copy and a delete when the two paths are on different filesystems
+// (a registered app's folder and the gym's run directories can be).
+export function moveDir(src, dest) {
+  try {
+    renameSync(src, dest);
+  } catch (e) {
+    if (e.code !== "EXDEV") throw e;
+    cpSync(src, dest, { recursive: true, verbatimSymlinks: true, preserveTimestamps: true });
+    rmSync(src, { recursive: true, force: true });
+  }
 }
 
 export function parseArgs(argv, spec) {

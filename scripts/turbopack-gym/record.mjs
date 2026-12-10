@@ -21,6 +21,7 @@ import {
   REPO,
   RESULTS,
   RUNS,
+  localApp,
   median,
   parseArgs,
   publicMachine,
@@ -59,13 +60,17 @@ const loadRun = (id) => {
   const p = join(RUNS, id, "run.json");
   if (!existsSync(p))
     throw new Error(`run ${id} is not on this host: write the record where it ran (--host)`);
-  return JSON.parse(readFileSync(p, "utf8"));
+  const run = JSON.parse(readFileSync(p, "utf8"));
+  if (run.localApp)
+    throw new Error(`run ${id} built a registered app: records name generated apps`);
+  return run;
 };
 
 // the app each run built must be the app this host has now (whose shape the record states)
 const appInfo = new Map();
 function app(name) {
   if (!appInfo.has(name)) {
+    if (localApp(name)) throw new Error(`${name} is a registered app: records name generated apps`);
     const dir = join(APPS, name);
     const { out, ...shape } = JSON.parse(readFileSync(join(dir, "monolith.json"), "utf8"));
     appInfo.set(name, { shape, hash: appTreeHash(dir) });
