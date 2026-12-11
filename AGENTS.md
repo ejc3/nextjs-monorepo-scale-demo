@@ -577,8 +577,10 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
     `cpu.stat` (sampled by a separate python3 process; a gap over 3 s fails the run), an
     output fingerprint (normalized contents of every emitted file; one- and two-character
     words are normalized everywhere, so a change confined to them is not detected; plus the
-    exact hash), the app tree hash with installed next/react/@next/swc versions,
-    binding provenance (source head, diff hash, module hash), machine fields (instance
+    exact hash; a symlink is hashed by its target path; an output of 4,000 or more entries
+    is hashed by up to 16 `fingerprint-worker.mjs` processes pinned to the build's CPUs with
+    `taskset`), the app tree hash with installed next/react/@next/swc versions, binding
+    provenance (source head, diff hash, module hash), machine fields (instance
     type from EC2 metadata; a hashed boot id kept out of records). `GYM_TASK_STATS=1` has
     Turbopack write its per-function task counts (cache hits, misses, executions) for the
     build to `task-stats.json` in the run directory, on a release that counts executions

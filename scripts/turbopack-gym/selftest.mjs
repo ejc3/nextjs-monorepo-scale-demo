@@ -12,6 +12,8 @@
 // drift:   drift.mjs's edits land in N distinct modules, an interrupted sweep's journal
 //          restores the tree (bytes and timestamps), and an edited tree is refused;
 //          drift.mjs record refuses a run whose log line does not fit it or its plan.
+// fingerprint: a symlink counts by its target path; hashed on worker processes, an output
+//          gives the serial result, and a failing worker stops the others.
 // builds:  8 builds of the quick app with the base binding (4 lanes x 2 rounds, under
 //          CPU locks) have one normalized fingerprint; a copy of the app with one
 //          numeric constant changed (same length) does not. route-stats.mjs on a kept
@@ -29,9 +31,10 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { APPS, parseArgs } from "./lib.mjs";
 
@@ -1966,6 +1969,82 @@ function reportWith(keys, extra = {}, args = []) {
       ),
     "climb.mjs skips candidates marked climb: false, and u1, 68 and 69 are",
   );
+}
+
+// --- output fingerprint: links and worker processes ----------------------------------
+{
+  // a symlink in the output (a standalone build links external packages there) counts by its
+  // target path: a directory it points at is not read as a file, and what a link to a file
+  // holds does not count
+  const { outputFiles, outputFilesParallel } = await import(
+    new URL("./bench.mjs", import.meta.url).pathname
+  );
+  const dir = mkdtempSync(join(tmpdir(), "gym-fp-"));
+  const out = join(dir, ".next-gym-a");
+  mkdirSync(join(out, "node_modules"), { recursive: true });
+  mkdirSync(join(dir, "pkg"));
+  writeFileSync(join(dir, "target.txt"), "one");
+  writeFileSync(join(out, "a.txt"), "x");
+  symlinkSync("../../pkg", join(out, "node_modules", "pkg-1"));
+  symlinkSync("../../pkg", join(out, "node_modules", "pkg-2"));
+  symlinkSync("../../nowhere", join(out, "node_modules", "pkg-3"));
+  symlinkSync("../target.txt", join(out, "t.txt"));
+  const hashOf = (p) => outputFiles(out).find(([r]) => r === p)?.[1];
+  const tBefore = hashOf("t.txt");
+  writeFileSync(join(dir, "target.txt"), "two");
+  check(
+    outputFiles(out).length === 5 &&
+      hashOf("node_modules/pkg-1") === hashOf("node_modules/pkg-2") &&
+      hashOf("node_modules/pkg-1") !== hashOf("node_modules/pkg-3") &&
+      tBefore === hashOf("t.txt"),
+    "the output fingerprint records a symlink by its target path, whatever it points at",
+  );
+  // hashed on worker processes (under the CPU locks of the CPUs they are pinned to), a large
+  // output gives the same entries in the same order
+  for (let i = 0; i < 60; i++)
+    writeFileSync(join(out, `chunk-${i}.js`), `/* ${out} */ var a${i} = "${"x".repeat(i * 50)}";`);
+  const tryIt = (f, ms = 60000) =>
+    Promise.race([
+      f().then(
+        (v) => ({ v }),
+        (e) => ({ e }),
+      ),
+      new Promise((r) =>
+        setTimeout(() => r({ e: new Error(`no answer in ${ms} ms`) }), ms).unref(),
+      ),
+    ]);
+  const fpCpus = `0-${Math.min(3, availableParallelism() - 1)}`;
+  const nWorkers = Math.min(4, availableParallelism());
+  if (nWorkers < 2) notApplicable("fingerprint worker processes (one CPU)");
+  else {
+    const parallel = await lib.withCpus(fpCpus, () =>
+      tryIt(() => outputFilesParallel(out, fpCpus, 10)),
+    );
+    check(
+      parallel.v?.length === 65 && JSON.stringify(parallel.v) === JSON.stringify(outputFiles(out)),
+      `the output fingerprint hashed on ${nWorkers} worker processes equals the one hashed here${parallel.e ? ` (${parallel.e.message})` : ""}`,
+    );
+    // one entry per worker: one worker blocks on a FIFO, one fails on a socket (which nothing,
+    // root included, can read as a file). The call rejects, and no worker outlives it.
+    const out2 = join(dir, ".next-gym-b");
+    mkdirSync(out2);
+    const fifo = spawnSync("mkfifo", [join(out2, "blocks")]);
+    const { createServer: createSocket } = await import("node:net");
+    const sock = createSocket();
+    await new Promise((r) => sock.listen(join(out2, "socket.js"), r));
+    for (let i = 0; i < nWorkers - 2; i++) writeFileSync(join(out2, `c${i}.js`), "c");
+    const failed = await lib.withCpus(fpCpus, () =>
+      tryIt(() => outputFilesParallel(out2, fpCpus, 1)),
+    );
+    sock.close();
+    const left = spawnSync("pgrep", ["-f", out2], { encoding: "utf8" }).stdout.trim();
+    if (left) spawnSync("pkill", ["-KILL", "-f", out2]);
+    check(
+      fifo.status === 0 && /fingerprint worker/.test(failed.e?.message || "") && !left,
+      `a failing fingerprint worker stops the others: the call rejects and none outlives it (mkfifo ${fifo.status}; ${failed.e?.message ?? "no error"}; left: ${left || "none"})`,
+    );
+  }
+  rmSync(dir, { recursive: true, force: true });
 }
 
 // --- GYM_RUNS ---------------------------------------------------------------------------

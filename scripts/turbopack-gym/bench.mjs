@@ -18,7 +18,16 @@
 // --out:     JSONL file to append to (default runs.jsonl in the results dir).
 
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -94,14 +103,15 @@ const sha16 = (data) => createHash("sha256").update(data).digest("hex").slice(0,
 // Fingerprint of a build's output, so a candidate that skips or changes work shows up
 // as different output rather than a speedup. Every emitted file counts except the
 // top-level persistent cache and trace files and server/preview-props.json (per-build
-// random keys). `exactSha` hashes paths and bytes as written. Turbopack's output is not
-// byte-identical across builds of one binding (the two sides of an A/A differ in
-// exactSha), so `sha` hashes a normalized form of every path and content: the per-run
-// distDir name, script and stylesheet file names (.js/.css and their .map: chunk names
-// carry per-build hashes), and 32+ character hex strings (file hashes in .nft.json,
-// preview keys) and one- and two-character words (minified locals) are replaced
-// everywhere. Files then match as a multiset per directory, and every file's remaining
-// content is compared (see normalizeIdentifiers for what that cannot see).
+// random keys). A symlink (a standalone build links external packages into its output)
+// counts by its target path, never by what it points at. `exactSha` hashes paths and bytes
+// as written. Turbopack's output is not byte-identical across builds of one binding (the
+// two sides of an A/A differ in exactSha), so `sha` hashes a normalized form of every path
+// and content: the per-run distDir name, script and stylesheet file names (.js/.css and
+// their .map: chunk names carry per-build hashes), and 32+ character hex strings (file
+// hashes in .nft.json, preview keys) and one- and two-character words (minified locals)
+// are replaced everywhere. Files then match as a multiset per directory, and every file's
+// remaining content is compared (see normalizeIdentifiers for what that cannot see).
 const SKIP_TOP = new Set(["cache", "trace", "trace-build", "trace-turbopack"]);
 const SKIP_PATHS = new Set(["server/preview-props.json"]);
 // One- and two-character words (minified locals) become "_" everywhere, string contents
@@ -123,43 +133,131 @@ export function normalizer(dist) {
     );
 }
 
-// path -> [exact hash, normalized path, normalized hash] for every fingerprinted file
-export function outputFiles(distDir) {
-  const norm = normalizer(distDir.split("/").at(-1));
-  const files = [];
+// The fingerprinted entries of an output directory, as [path, "file" | "link"].
+export function listOutput(distDir) {
+  const entries = [];
   const walk = (dir, rel) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const r = rel ? `${rel}/${e.name}` : e.name;
       if ((!rel && SKIP_TOP.has(e.name)) || SKIP_PATHS.has(r)) continue;
       if (e.isDirectory()) walk(join(dir, e.name), r);
-      else {
-        const buf = readFileSync(join(dir, e.name));
-        files.push([r, sha16(buf), norm(r), sha16(norm(buf.toString("latin1")))]);
-      }
+      else entries.push([r, e.isSymbolicLink() ? "link" : "file"]);
     }
   };
   walk(distDir, "");
-  return files;
+  return entries;
 }
 
-export function fingerprint(distDir) {
-  const files = outputFiles(distDir);
-  if (!files.length) throw new Error(`empty output in ${distDir}`);
-  return {
-    files: files.length,
-    sha: sha16(
-      files
-        .map(([, , p, h]) => `${p}\t${h}`)
-        .sort()
-        .join("\n"),
-    ),
-    exactSha: sha16(
-      files
-        .map(([p, h]) => `${p}\t${h}`)
-        .sort()
-        .join("\n"),
-    ),
+// [exact hash, normalized path, normalized hash] of one entry, keyed by its path. A link Next
+// writes into the output (an external package linked from node_modules) is hashed by its
+// target, never by what it points at.
+export function hashEntry(distDir, norm, [r, kind]) {
+  if (kind === "link") {
+    const target = readlinkSync(join(distDir, r));
+    return [r, sha16(`link:${target}`), norm(r), sha16(`link:${norm(target)}`)];
+  }
+  const buf = readFileSync(join(distDir, r));
+  return [r, sha16(buf), norm(r), sha16(norm(buf.toString("latin1")))];
+}
+
+// path -> [exact hash, normalized path, normalized hash] for every fingerprinted file
+export function outputFiles(distDir) {
+  const norm = normalizer(distDir.split("/").at(-1));
+  return listOutput(distDir).map((e) => hashEntry(distDir, norm, e));
+}
+
+// outputFiles with the hashing on child processes pinned to `cpus` (the finished build's own
+// CPUs, still held by its run; the walk and the merge run here, unpinned). Below
+// `minEntries` entries, or with fewer than two CPUs, it hashes here. The result is the same
+// list in the same order. One worker failing stops the others, and every worker has exited
+// before this returns or throws.
+export async function outputFilesParallel(distDir, cpus, minEntries = 4000) {
+  const entries = listOutput(distDir);
+  const workers = cpus ? Math.min(cpuCount(cpus), 16) : 1;
+  if (entries.length < minEntries || workers < 2) {
+    const norm = normalizer(distDir.split("/").at(-1));
+    return entries.map((e) => hashEntry(distDir, norm, e));
+  }
+  const tmp = mkdtempSync(join(tmpdir(), "gym-fp-"));
+  const children = [];
+  const exits = [];
+  const stopAll = () => {
+    for (const c of children) if (c.exitCode === null && c.signalCode === null) c.kill("SIGKILL");
   };
+  const offAbort = onAbort(stopAll);
+  try {
+    // every list is written before the first worker starts, so a write that fails leaves no
+    // worker behind
+    const lists = Array.from({ length: workers }, (_, w) => {
+      const mine = entries.filter((_, i) => i % workers === w);
+      const list = join(tmp, `${w}.json`);
+      writeFileSync(list, JSON.stringify(mine));
+      return { w, mine, list };
+    });
+    const runs = lists.map(({ w, mine, list }) => {
+      const child = spawn(
+        "taskset",
+        ["-c", cpus, process.execPath, FINGERPRINT_WORKER, distDir, list],
+        { stdio: ["ignore", "pipe", "inherit"] },
+      );
+      children.push(child);
+      exits.push(new Promise((r) => child.on("close", r)));
+      return new Promise((res, rej) => {
+        const out = [];
+        child.stdout.on("data", (d) => out.push(d));
+        child.on("error", rej);
+        child.on("close", (code, signal) => {
+          if (code !== 0) return rej(new Error(`fingerprint worker ${w} exited ${code ?? signal}`));
+          try {
+            const got = JSON.parse(Buffer.concat(out).toString());
+            if (!Array.isArray(got) || got.length !== mine.length)
+              throw new Error(`returned ${got?.length} of ${mine.length} entries`);
+            res(got);
+          } catch (e) {
+            rej(new Error(`fingerprint worker ${w}: ${e.message}`));
+          }
+        });
+      });
+    });
+    const settled = await Promise.allSettled(
+      runs.map((p) => p.catch((e) => (stopAll(), Promise.reject(e)))),
+    );
+    const failed = settled.find((r) => r.status === "rejected");
+    if (failed) throw failed.reason;
+    const byPath = new Map(settled.flatMap((r) => r.value).map((t) => [t[0], t]));
+    const missing = entries.find(([r]) => !byPath.has(r));
+    if (missing) throw new Error(`fingerprint workers returned no entry for ${missing[0]}`);
+    return entries.map(([r]) => byPath.get(r));
+  } finally {
+    offAbort();
+    stopAll();
+    await Promise.all(exits);
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+const FINGERPRINT_WORKER = new URL("./fingerprint-worker.mjs", import.meta.url).pathname;
+
+const digest = (files) => ({
+  files: files.length,
+  sha: sha16(
+    files
+      .map(([, , p, h]) => `${p}\t${h}`)
+      .sort()
+      .join("\n"),
+  ),
+  exactSha: sha16(
+    files
+      .map(([p, h]) => `${p}\t${h}`)
+      .sort()
+      .join("\n"),
+  ),
+});
+
+// cpus: the finished build's CPU list, to hash a large output on (outputFilesParallel)
+export async function fingerprint(distDir, cpus) {
+  const files = await outputFilesParallel(distDir, cpus);
+  if (!files.length) throw new Error(`empty output in ${distDir}`);
+  return digest(files);
 }
 
 // Content hash of what a build of the app compiles: its generated tree (sources,
@@ -172,6 +270,7 @@ export function appTreeHash(app) {
       if (e.name === "node_modules" || e.name.startsWith(".next")) continue;
       const r = rel ? `${rel}/${e.name}` : e.name;
       if (e.isDirectory()) walk(join(dir, e.name), r);
+      else if (e.isSymbolicLink()) entries.push(`${r}\tlink:${readlinkSync(join(dir, e.name))}`);
       else entries.push(`${r}\t${sha16(readFileSync(join(dir, e.name)))}`);
     }
   };
@@ -367,6 +466,13 @@ export async function bench({
     };
   };
   const totalCpu = samples.at(-1)[1] / 1e6;
+  // a fingerprint that fails leaves no output directory behind, like a failed build
+  let output;
+  try {
+    output = await fingerprint(join(app, distDir), cpus);
+  } catch (e) {
+    fail(`output fingerprint: ${e.message}`);
+  }
   const rec = {
     id,
     label,
@@ -386,7 +492,7 @@ export async function bench({
     turbopack: phase("run-turbopack", true),
     persistence: phase("turbopack-persistence", false),
     compaction: phase("turbopack-compaction", false),
-    output: fingerprint(join(app, distDir)),
+    output,
     machine: { ...machine(), buildNode },
     bindingSource: source,
     ...(taskStats ? { taskStats: true } : {}),
