@@ -28,6 +28,7 @@ import {
   APPS,
   BINDINGS,
   BINDING_FILE,
+  GENERATED_APPS,
   NEXTJS,
   REPO,
   ROOT,
@@ -57,6 +58,8 @@ export const APP_SPECS = {
   vizdash: { gen: "vizdash-gen.mjs", args: [], frozen: true },
   "vizdash-quick": { gen: "vizdash-gen.mjs", args: ["--dashboards", "228"], frozen: true },
 };
+if (JSON.stringify(Object.keys(APP_SPECS)) !== JSON.stringify(GENERATED_APPS))
+  throw new Error("APP_SPECS and lib.GENERATED_APPS name different apps");
 const specOf = (s) => (Array.isArray(s) ? { gen: "monolith-gen.mjs", args: s, frozen: false } : s);
 
 // the generator reads MONOLITH_* overrides from the environment: clear them so the

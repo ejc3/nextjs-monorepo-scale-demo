@@ -68,6 +68,7 @@ bench/fleet-flow-bench.partial.json
 /bench/lockfile-bench.partial.json
 # turbopack-gym: per-machine host definitions (addresses, keys, paths)
 scripts/turbopack-gym/hosts.local.json
+scripts/turbopack-gym/apps.local.json
 # make monolith output (scripts/monolith-gen.mjs)
 /monolith/
 # make vizdash output (scripts/vizdash-gen.mjs)

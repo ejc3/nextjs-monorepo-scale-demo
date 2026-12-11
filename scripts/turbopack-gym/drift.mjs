@@ -55,6 +55,7 @@ import {
   APPS,
   REPO,
   RESULTS,
+  localApp,
   ROOT,
   RUNS,
   appendJsonl,
@@ -63,6 +64,7 @@ import {
   ensureDir,
   machine,
   median,
+  moveDir,
   pageWorkersEnv,
   parseArgs,
   publicMachine,
@@ -300,6 +302,8 @@ function copyTree(from, to) {
 
 async function sweep(o) {
   const appName = o.app;
+  if (localApp(appName) || localApp(join(APPS, appName)))
+    throw new Error(`--app ${appName}: drift edits a generated app's feature modules`);
   const app = join(APPS, appName);
   if (SHARED_APPS.has(appName) || appName.includes("/"))
     throw new Error(`--app ${appName}: drift edits the tree; use a copy under $GYM_ROOT/apps`);
@@ -470,7 +474,7 @@ async function sweep(o) {
                 );
               const cacheAfter = bytesOf(join(dist, "cache"));
               rec.distDir = join(ensureDir(OUTPUTS), rec.id);
-              renameSync(dist, rec.distDir);
+              moveDir(dist, rec.distDir);
               if (rec.appHash !== edited)
                 throw new Error(`run ${rec.id} built tree ${rec.appHash}, not ${edited}`);
               outs[`${binding}\t${mode}`] = rec;

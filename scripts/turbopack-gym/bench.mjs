@@ -31,8 +31,11 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
 import {
-  APPS,
   RESULTS,
+  appDir,
+  localApp,
+  localAppEnv,
+  mergeBuildEnv,
   RUNS,
   appendJsonl,
   cpuCount,
@@ -43,6 +46,7 @@ import {
   onAbort,
   parseArgs,
   withCpus,
+  withLock,
 } from "./lib.mjs";
 import { resolveBinding } from "./bindings.mjs";
 
@@ -107,11 +111,12 @@ const sha16 = (data) => createHash("sha256").update(data).digest("hex").slice(0,
 // counts by its target path, never by what it points at. `exactSha` hashes paths and bytes
 // as written. Turbopack's output is not byte-identical across builds of one binding (the
 // two sides of an A/A differ in exactSha), so `sha` hashes a normalized form of every path
-// and content: the per-run distDir name, script and stylesheet file names (.js/.css and
-// their .map: chunk names carry per-build hashes), and 32+ character hex strings (file
-// hashes in .nft.json, preview keys) and one- and two-character words (minified locals)
-// are replaced everywhere. Files then match as a multiset per directory, and every file's
-// remaining content is compared (see normalizeIdentifiers for what that cannot see).
+// and content: the per-run distDir name, a registered app's random build id, script and
+// stylesheet file names (.js/.css and their .map: chunk names carry per-build hashes), and
+// 32+ character hex strings (file hashes in .nft.json, preview keys) and one- and
+// two-character words (minified locals) are replaced everywhere. Files then match as a
+// multiset per directory, and every file's remaining content is compared (see
+// normalizeIdentifiers for what that cannot see).
 const SKIP_TOP = new Set(["cache", "trace", "trace-build", "trace-turbopack"]);
 const SKIP_PATHS = new Set(["server/preview-props.json"]);
 // One- and two-character words (minified locals) become "_" everywhere, string contents
@@ -123,10 +128,10 @@ export function normalizeIdentifiers(text) {
   return text.replace(/(?<![\w$])[A-Za-z_$][\w$]?(?![\w$])/g, "_");
 }
 
-export function normalizer(dist) {
+export function normalizer(dist, buildId = null) {
   return (text) =>
     normalizeIdentifiers(
-      text
+      (buildId ? text.replaceAll(buildId, "<build>") : text)
         .replaceAll(dist, "<dist>")
         .replace(/[\w.\-]+\.(?:js|css)(?:\.map)?\b/g, "#file")
         .replace(/\b[0-9a-f]{32,}\b/g, "#h"),
@@ -160,9 +165,18 @@ export function hashEntry(distDir, norm, [r, kind]) {
   return [r, sha16(buf), norm(r), sha16(norm(buf.toString("latin1")))];
 }
 
+// The normalizer for one output directory. The generated apps pin their build id to
+// BUILD_ID; a registered app may keep Next.js's random one, which appears in paths and
+// content, so an id of 8 or more characters is replaced too (as fixture-bench.mjs does).
+export function outputNormalizer(distDir) {
+  const idFile = join(distDir, "BUILD_ID");
+  const id = existsSync(idFile) ? readFileSync(idFile, "utf8").trim() : "";
+  return normalizer(distDir.split("/").at(-1), id.length >= 8 ? id : null);
+}
+
 // path -> [exact hash, normalized path, normalized hash] for every fingerprinted file
 export function outputFiles(distDir) {
-  const norm = normalizer(distDir.split("/").at(-1));
+  const norm = outputNormalizer(distDir);
   return listOutput(distDir).map((e) => hashEntry(distDir, norm, e));
 }
 
@@ -175,7 +189,7 @@ export async function outputFilesParallel(distDir, cpus, minEntries = 4000) {
   const entries = listOutput(distDir);
   const workers = cpus ? Math.min(cpuCount(cpus), 16) : 1;
   if (entries.length < minEntries || workers < 2) {
-    const norm = normalizer(distDir.split("/").at(-1));
+    const norm = outputNormalizer(distDir);
     return entries.map((e) => hashEntry(distDir, norm, e));
   }
   const tmp = mkdtempSync(join(tmpdir(), "gym-fp-"));
@@ -262,12 +276,14 @@ export async function fingerprint(distDir, cpus) {
 
 // Content hash of what a build of the app compiles: its generated tree (sources,
 // manifests, configs; not node_modules or build output) and the installed versions of
-// next, react, react-dom and @next/swc. Computed for every run.
+// next, react, react-dom and @next/swc. Computed for every run. Dot directories (.git, a
+// registered app's own build state) do not count; the generated apps have none.
 export function appTreeHash(app) {
   const entries = [];
   const walk = (dir, rel) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       if (e.name === "node_modules" || e.name.startsWith(".next")) continue;
+      if (e.isDirectory() && e.name.startsWith(".")) continue;
       const r = rel ? `${rel}/${e.name}` : e.name;
       if (e.isDirectory()) walk(join(dir, e.name), r);
       else if (e.isSymbolicLink()) entries.push(`${r}\tlink:${readlinkSync(join(dir, e.name))}`);
@@ -324,13 +340,15 @@ onAbort(() => {
 // node: a node binary to build with instead of the one on PATH; its version and the
 // binary's hash are recorded.
 export function prepare({ binding = "base", app: appArg, node }) {
-  const app = !appArg ? join(APPS, "monolith") : appArg.includes("/") ? appArg : join(APPS, appArg);
+  const app = appDir(appArg || "monolith");
+  // a registered app (lib.localApps): its build variables and the one naming its dist directory
+  const local = localApp(app);
   const resolved = binding === "stock" ? null : resolveBinding(binding);
   const version = execFileSync(node || "node", ["--version"], { encoding: "utf8" }).trim();
   const buildNode = node
     ? `${version} (${createHash("sha256").update(readFileSync(node)).digest("hex").slice(0, 16)})`
     : version;
-  return { app, resolved, appHash: appTreeHash(app), buildNode, node };
+  return { app, local, resolved, appHash: appTreeHash(app), buildNode, node };
 }
 
 // prepared: prepare()'s result for this binding and app (an A/B prepares both sides
@@ -339,7 +357,15 @@ export function prepare({ binding = "base", app: appArg, node }) {
 // restored persistent cache (drift.mjs); default a fresh one per run. optional: trace
 // events that may be absent (a build from a warm cache skips the spans of cached work).
 // node: a node binary to build with (prepare()); its directory also leads the build's PATH.
-export async function bench({
+// A registered app whose builds cannot overlap (lib.localApps `exclusive`) builds under a
+// named lock for the app; any other build runs as soon as its CPUs are held.
+export async function bench(opts) {
+  const local = opts.prepared?.local ?? localApp(appDir(opts.app || "monolith"));
+  if (!local?.exclusive) return benchOnce(opts);
+  return withLock(`app-${local.name}`, () => benchOnce(opts));
+}
+
+async function benchOnce({
   binding = "base",
   prepared,
   cpus,
@@ -353,7 +379,7 @@ export async function bench({
   node: nodeArg,
 }) {
   checkAborted();
-  const { app, resolved, appHash, buildNode, node } =
+  const { app, local, resolved, appHash, buildNode, node } =
     prepared || prepare({ binding, app: appArg, node: nodeArg });
   const id = `${Date.now().toString(36)}-${randomBytes(3).toString("hex")}`;
   if (fixedDistDir !== undefined && !/^\.next[\w.+-]*$/.test(fixedDistDir))
@@ -371,8 +397,10 @@ export async function bench({
     MONOLITH_BUILD_ID: BUILD_ID,
     // fixed so server-reference-manifest.json is comparable across builds
     NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: "Z3ltLWZpeGVkLWtleS1mb3ItY29tcGFyaXNvbnMhISE=",
-    ...env,
+    ...mergeBuildEnv(local ? localAppEnv(local, distDir) : {}, env),
   };
+  if (local && env[local.distDirEnv] !== undefined)
+    throw new Error(`${local.name}: ${local.distDirEnv} names the dist directory; the gym sets it`);
   const source = resolved ? resolved.source : { npm: "@next/swc (the installed next version)" };
   if (resolved) childEnv.NEXT_TEST_NATIVE_DIR = resolved.dir;
   if (node) childEnv.PATH = `${dirname(node)}:${childEnv.PATH}`;
@@ -480,7 +508,15 @@ export async function bench({
     cpus,
     ncpu: cpuCount(cpus),
     env,
-    app: app.split("/").at(-1),
+    app: local ? local.name : app.split("/").at(-1),
+    // the app's own variables and the names (not values) of those copied from this process
+    ...(local
+      ? {
+          localApp: true,
+          localEnv: { ...(local.env || {}), [local.distDirEnv]: distDir },
+          localPassEnv: local.passEnv || [],
+        }
+      : {}),
     appHash,
     when: new Date(t0).toISOString(),
     wall: +wall.toFixed(3),

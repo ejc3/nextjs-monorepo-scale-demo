@@ -668,6 +668,18 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
     a `transport` executable that implements `run`, `push` and `pull` its own way
     (`hosts.mjs`, `remoteArgv`). `instanceType` names a machine outside EC2 in its records
     (`GYM_INSTANCE_TYPE`; on EC2 the metadata service names it).
+  - Apps other than the generated ones are named in the gitignored
+    `scripts/turbopack-gym/apps.local.json` (`lib.mjs`, `localApps`): each entry gives the
+    installed app's `path`, the variable its `next.config` reads for `distDir`
+    (`distDirEnv`), and the `env` and `passEnv` its build needs (none may set a variable the
+    gym sets, and a name may not be a generated app's). A caller's `NODE_OPTIONS` adds to the
+    app's. `exclusive: true` marks an app whose build keeps state in its own tree (a lock
+    file, generated sources): its builds take a named lock so two never overlap, and `ab.mjs`
+    refuses it. `GYM_APPS_FILE` names another file. `bench.mjs`, `ab.mjs`, `profile.mjs` and
+    `next-ab.mjs` take such an app by name with `--app`, and its runs carry `localApp: true`;
+    `record.mjs`, `canary-record.mjs`, `drift.mjs` and `next-ab.mjs --out` refuse one, so a
+    record of record names only generated apps and nothing about a machine's own apps enters
+    the repository.
   - Dedicated boxes: every published number comes from a machine running nothing else (a
     `machine.sharedBox: false` record); a shared dev box is for building and testing only.
     The workflow on such a box:

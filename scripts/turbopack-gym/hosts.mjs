@@ -143,6 +143,8 @@ export function sync(h, bindings) {
   rsync(h, `${REPO}/scripts/turbopack-gym/`, `${h.repoDir}/scripts/turbopack-gym/`, [
     "--exclude",
     "hosts.local.json",
+    "--exclude",
+    "apps.local.json",
   ]);
   rsync(h, `${REPO}/scripts/monolith-gen.mjs`, `${h.repoDir}/scripts/monolith-gen.mjs`);
   rsync(h, `${REPO}/scripts/vizdash-gen.mjs`, `${h.repoDir}/scripts/vizdash-gen.mjs`);

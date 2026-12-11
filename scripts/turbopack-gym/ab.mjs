@@ -18,13 +18,15 @@
 // to immutable store directories (bindings.mjs), and both sides are prepared (hashed)
 // before either build of a rep launches. Exit: 0 win, 1 no win, 2 error.
 
-import { readFileSync, renameSync, rmSync } from "node:fs";
+import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { bench, memoryNodes, prepare } from "./bench.mjs";
 import { resolveBinding, verifyResolved } from "./bindings.mjs";
 import {
-  APPS,
   RESULTS,
+  appDir as appDirOf,
+  localApp,
+  moveDir,
   RUNS,
   appendJsonl,
   expandCpus,
@@ -65,6 +67,11 @@ export function validateLanes(pair) {
 export async function ab(opts) {
   const pool = !opts.lanes || opts.lanes === "auto" ? LOCAL_LANES : [opts.lanes];
   pool.forEach(validateLanes);
+  // before any lock: an exclusive app would hold its lanes and then refuse
+  if (localApp(appDirOf(opts.app || "monolith"))?.exclusive)
+    throw new Error(
+      `${opts.app}: its builds cannot overlap (exclusive), and an A/B builds both sides at once`,
+    );
   return withCpus(pool, (pair) => {
     const [laneA, laneB] = validateLanes(pair);
     // resolve both names once, under the locks, to immutable store directories
@@ -92,7 +99,7 @@ async function abUnlocked({
   tag,
   resolved = {},
 }) {
-  const appDir = join(APPS, app);
+  const appDir = appDirOf(app);
   if (reps > 1 && reps % 2) reps++; // whole swap pairs only
   const pairs = [];
   for (let i = 0; i < reps; i++) {
@@ -125,7 +132,7 @@ async function abUnlocked({
     for (const r of [ra, rb]) {
       if (ra.output.sha === rb.output.sha) rmSync(r.distDir, { recursive: true, force: true });
       else {
-        renameSync(r.distDir, join(RUNS, r.id, "output"));
+        moveDir(r.distDir, join(RUNS, r.id, "output"));
         console.error(`[ab] rep ${i + 1}: outputs differ, kept in ${join(RUNS, r.id, "output")}`);
       }
     }
@@ -164,6 +171,7 @@ async function abUnlocked({
     threshold,
     guard,
     app,
+    ...(localApp(appDir) ? { localApp: true } : {}),
     host: process.env.GYM_HOST || "local",
     lanes: [laneA, laneB],
     metric,

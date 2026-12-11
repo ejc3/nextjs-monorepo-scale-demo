@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { bench } from "./bench.mjs";
 import { readdirSync } from "node:fs";
 import { release } from "node:os";
-import { APPS, RUNS, parseArgs, sh, withCpus } from "./lib.mjs";
+import { APPS, RUNS, localApp, parseArgs, sh, withCpus } from "./lib.mjs";
 import { LOCAL_LANES } from "./hosts.mjs";
 
 // Ubuntu's /usr/bin/perf is a wrapper that refuses a kernel without its exact
@@ -87,7 +87,8 @@ await withCpus(cpus, async () => {
     rec = await bench({
       binding: a.binding || "base",
       cpus,
-      app: a.app ? join(APPS, a.app) : undefined,
+      // an unregistered name is a folder under APPS, as before registered apps
+      app: a.app && !localApp(a.app) ? join(APPS, a.app) : a.app,
       label: "profile",
       keep: false,
     });

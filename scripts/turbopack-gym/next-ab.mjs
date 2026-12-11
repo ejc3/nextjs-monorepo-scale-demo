@@ -43,8 +43,9 @@ import { createRequire } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
 import { bench } from "./bench.mjs";
 import {
-  APPS,
   REPO,
+  appDir as appDirOf,
+  localApp,
   ROOT,
   bindingsMap,
   checkBindingSource,
@@ -178,9 +179,16 @@ export async function nextAb({
   for (const m of modes) if (!["cold", "warm"].includes(m)) throw new Error(`mode ${m}`);
   if (patch) patch = resolve(patch);
   [node, candidateNode] = [node, candidateNode].map((n) => n && resolve(n));
-  const appDir = existsSync(app) ? resolve(app) : join(APPS, app);
+  const appDir = localApp(app) || !existsSync(app) ? appDirOf(app) : resolve(app);
+  if (out && localApp(appDir))
+    throw new Error(
+      `${app} is a registered app: --out writes a record, and records name generated apps`,
+    );
   const work = mkdtempSync(join(ensureDir(join(ROOT, "tmp")), "next-ab-"));
-  const dist = join(appDir, DIST);
+  // one dist directory per invocation, so two comparisons of one app on disjoint CPUs never
+  // remove or restore each other's output
+  const distName = `${DIST}-${basename(work).replace(/^next-ab-/, "")}`;
+  const dist = join(appDir, distName);
   try {
     const { overlays, sources } = patch
       ? buildOverlays({ app: appDir, patch, work })
@@ -217,7 +225,7 @@ export async function nextAb({
           ...sides[side].env,
         }),
         node: sides[side].node,
-        distDir: DIST,
+        distDir: distName,
         keep: mode === "seed",
         label: `next-ab-${side}-${mode}`,
         optional: mode === "warm" ? WARM_OPTIONAL : [],

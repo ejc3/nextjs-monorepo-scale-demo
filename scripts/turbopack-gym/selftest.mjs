@@ -29,13 +29,14 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { APPS, parseArgs } from "./lib.mjs";
 
 const a = parseArgs(process.argv.slice(2), { builds: "bool", child: 1, out: 1 });
@@ -863,6 +864,18 @@ rmSync(scratch, { recursive: true, force: true });
     attempt((_, runs) => (runs.w1.bindingSource = { ...runs.w1.bindingSource, head: "other" })) !==
       0,
     "canary record refuses an A/B run of another binding source",
+  );
+  // a registered app's A/B, beside a generated-app sweep, never reaches the record
+  extraFiles = () =>
+    writeFileSync(
+      join(root, "results", "ab.jsonl"),
+      JSON.stringify({ ...abLine, app: "mine", runs: [["abA", "abB"]] }) + "\n",
+    );
+  check(
+    attempt((_, runs) => {
+      for (const id of ["abA", "abB"]) runs[id] = { ...runs.w0, id, app: "mine", localApp: true };
+    }) !== 0 && /registered app/.test(lastErr),
+    "canary record refuses an A/B or profile run of a registered app beside a generated-app sweep",
   );
   extraFiles = () => {};
   canaryArgs = ["--tags", "t"];
@@ -1971,6 +1984,67 @@ function reportWith(keys, extra = {}, args = []) {
   );
 }
 
+// --- registered apps: random build ids, moves across filesystems, next-ab dist dirs ----
+{
+  const { fingerprint } = await import("./bench.mjs");
+  // two builds of one tree by an app that keeps Next.js's random build id
+  const out = (name, id, page) => {
+    const d = mkdtempSync(join(tmpdir(), `gym-selftest-${name}-`));
+    writeFileSync(join(d, "BUILD_ID"), id);
+    mkdirSync(join(d, "static", id), { recursive: true });
+    writeFileSync(join(d, "static", id, "_buildManifest.js"), `self.m={buildId:"${id}"}`);
+    mkdirSync(join(d, "server", "app"), { recursive: true });
+    writeFileSync(join(d, "server", "app", "index.html"), `<p>${page}</p><s>${id}</s>`);
+    return d;
+  };
+  const a = out("bid-a", "Qx7mPz2LkV9sDf3HnB8wR", "same page");
+  const b = out("bid-b", "Jt4yWc6NaE1uGo5KrM0vX", "same page");
+  const c = out("bid-c", "Zp8bTf2QsL7hVn4XcD1kY", "other page");
+  const [fa, fb, fc] = [await fingerprint(a), await fingerprint(b), await fingerprint(c)];
+  for (const d of [a, b, c]) rmSync(d, { recursive: true, force: true });
+  check(
+    fa.sha === fb.sha && fa.sha !== fc.sha,
+    "two builds that differ only in a random build id have one fingerprint, and a changed page still differs",
+  );
+  const lib = await import("./lib.mjs");
+  const devOf = (p) => (existsSync(p) ? statSync(p).dev : null);
+  const other = ["/dev/shm", lib.ROOT].find(
+    (p) => devOf(p) != null && devOf(p) !== devOf(tmpdir()),
+  );
+  if (!lib.moveDir)
+    check(false, "lib.mjs moves an output directory across filesystems (no moveDir)");
+  else if (!other) notApplicable("a move across filesystems (one filesystem here)");
+  else {
+    const src = mkdtempSync(join(tmpdir(), "gym-selftest-move-"));
+    writeFileSync(join(src, "f.txt"), "kept");
+    symlinkSync("../elsewhere", join(src, "link"));
+    const dest = join(mkdtempSync(join(other, "gym-selftest-move-dest-")), "output");
+    lib.moveDir(src, dest);
+    check(
+      !existsSync(src) &&
+        readFileSync(join(dest, "f.txt"), "utf8") === "kept" &&
+        readlinkSync(join(dest, "link")) === "../elsewhere",
+      `lib.mjs moves an output directory across filesystems (${tmpdir()} to ${other})`,
+    );
+    rmSync(dirname(dest), { recursive: true, force: true });
+  }
+  const here = new URL(".", import.meta.url).pathname;
+  const srcOf = (f) => readFileSync(join(here, f), "utf8");
+  check(
+    /moveDir\(r\.distDir, /.test(srcOf("ab.mjs")) &&
+      /moveDir\(dist, rec\.distDir\)/.test(srcOf("drift.mjs")) &&
+      !/renameSync\((r\.distDir|dist), /.test(srcOf("ab.mjs") + srcOf("drift.mjs")),
+    "ab.mjs and drift.mjs keep a differing output with moveDir, which works across filesystems",
+  );
+  const nab = srcOf("next-ab.mjs");
+  check(
+    /const distName = `\$\{DIST\}-\$\{basename\(work\)/.test(nab) &&
+      /distDir: distName,/.test(nab) &&
+      !/distDir: DIST,/.test(nab),
+    "next-ab.mjs builds into a dist directory of its own, so two comparisons of one app never share one",
+  );
+}
+
 // --- output fingerprint: links and worker processes ----------------------------------
 {
   // a symlink in the output (a standalone build links external packages there) counts by its
@@ -2045,6 +2119,188 @@ function reportWith(keys, extra = {}, args = []) {
     );
   }
   rmSync(dir, { recursive: true, force: true });
+}
+
+// --- registered apps --------------------------------------------------------------------
+{
+  const { localApps, localApp, appDir, localAppEnv, mergeBuildEnv, gymOwnedEnv } = await import(
+    LIB
+  );
+  const dir = mkdtempSync(join(tmpdir(), "gym-apps-"));
+  const file = join(dir, "apps.local.json");
+  const entry = {
+    path: "/srv/example-app",
+    distDirEnv: "EXAMPLE_DIST_DIR",
+    env: { NODE_OPTIONS: "--max-old-space-size=4096" },
+    passEnv: ["EXAMPLE_PROXY"],
+  };
+  const load = (apps) => {
+    writeFileSync(file, JSON.stringify(apps));
+    try {
+      return localApps(file);
+    } catch (e) {
+      return e;
+    }
+  };
+  const apps = load({ "example-app": entry });
+  check(
+    !(apps instanceof Error) && apps["example-app"]?.path === entry.path,
+    "a valid entry loads",
+  );
+  check(
+    JSON.stringify(localApps(join(dir, "absent.json"))) === "{}",
+    "no apps.local.json is no registered apps",
+  );
+  for (const [what, bad] of [
+    ["a relative path", { ...entry, path: "example-app" }],
+    ["no dist directory variable", { ...entry, distDirEnv: undefined }],
+    ["an env value that is not a string", { ...entry, env: { N: 1 } }],
+    ["an env setting PATH", { ...entry, env: { PATH: "/bin" } }],
+    ["a passEnv copying a MONOLITH_ variable", { ...entry, passEnv: ["MONOLITH_DIST_DIR"] }],
+    ["the dist directory variable in env", { ...entry, env: { EXAMPLE_DIST_DIR: ".next" } }],
+    ["a dist directory variable the gym sets", { ...entry, distDirEnv: "NEXT_TEST_NATIVE_DIR" }],
+    ["exclusive that is not a boolean", { ...entry, exclusive: "yes" }],
+    ["an env that is a list", { ...entry, env: ["N=1"] }],
+    ["a passEnv that is not a list", { ...entry, passEnv: "EXAMPLE_PROXY" }],
+    ["a passEnv entry that is not a variable name", { ...entry, passEnv: ["1PROXY"] }],
+    ["the dist directory variable in passEnv", { ...entry, passEnv: ["EXAMPLE_DIST_DIR"] }],
+    ["an env setting NEXT_TELEMETRY_DISABLED", { ...entry, env: { NEXT_TELEMETRY_DISABLED: "0" } }],
+    ["a generated app's directory", { ...entry, path: join(APPS, "quick") }],
+  ])
+    check(load({ "example-app": bad }) instanceof Error, `apps.local.json refuses ${what}`);
+  for (const [what, name] of [
+    ["a name that is not letters, digits, - and _", "example app"],
+    ["a generated app's name", "monolith"],
+  ])
+    check(load({ [name]: entry }) instanceof Error, `apps.local.json refuses ${what}`);
+  // one registration per directory, compared by real path: two names for one folder would
+  // build it with whichever entry a path lookup finds first, and its lock
+  check(
+    load({ "example-app": entry, other: { ...entry, exclusive: true } }) instanceof Error &&
+      load({ "example-app": entry, other: { ...entry, path: "/srv/example-app/" } }) instanceof
+        Error,
+    "apps.local.json refuses two names for one app directory",
+  );
+  // every variable bench.mjs sets for a build is one an entry may not set
+  const benchSrc = readFileSync(new URL("./bench.mjs", import.meta.url), "utf8");
+  const childEnvBlock = benchSrc.slice(benchSrc.indexOf("const childEnv = {"));
+  const setByBench = [
+    ...childEnvBlock.slice(0, childEnvBlock.indexOf("};")).matchAll(/^\s+([A-Z][A-Z0-9_]+):/gm),
+    ...benchSrc.matchAll(/childEnv\.([A-Z][A-Z0-9_]+) =/g),
+  ].map((m) => m[1]);
+  check(
+    setByBench.length >= 8 && setByBench.every(gymOwnedEnv),
+    `every variable bench.mjs sets for a build is gym-owned (${setByBench.filter((k) => !gymOwnedEnv(k)).join(", ") || `${setByBench.length} checked`})`,
+  );
+  check(
+    JSON.stringify(
+      mergeBuildEnv(
+        { NODE_OPTIONS: "--max-old-space-size=4096", A: "1" },
+        { NODE_OPTIONS: "--require=/hook.cjs", A: "2" },
+      ),
+    ) === JSON.stringify({ NODE_OPTIONS: "--max-old-space-size=4096 --require=/hook.cjs", A: "2" }),
+    "a caller's NODE_OPTIONS adds to a registered app's instead of replacing it",
+  );
+  check(
+    mergeBuildEnv({ NODE_OPTIONS: "--max-old-space-size=4096" }, { NODE_OPTIONS: "" })
+      .NODE_OPTIONS === "--max-old-space-size=4096",
+    "an empty NODE_OPTIONS from a caller does not drop the app's",
+  );
+  check(
+    appDir("constructor", apps) === join(APPS, "constructor") &&
+      localApp("constructor", apps) === null &&
+      localApp("quick", { x: { ...entry, path: resolve("quick") } }) === null,
+    "a name is never looked up through the object prototype, and a bare name is not a path",
+  );
+  check(appDir("example-app", apps) === entry.path, "a registered name resolves to its path");
+  check(
+    appDir("quick", apps) === join(APPS, "quick"),
+    "a generated app's name resolves under APPS",
+  );
+  check(appDir("/srv/other/", apps) === "/srv/other", "a path resolves as given");
+  check(
+    localApp("/srv/example-app/", apps)?.name === "example-app" && localApp("quick", apps) === null,
+    "a registered app is found by its path, and a generated one is not registered",
+  );
+  const env = localAppEnv({ name: "example-app", ...entry }, ".next-gym-x", {
+    EXAMPLE_PROXY: "http://proxy.example:8080",
+    UNLISTED: "x",
+  });
+  check(
+    JSON.stringify(env) ===
+      JSON.stringify({
+        NODE_OPTIONS: "--max-old-space-size=4096",
+        EXAMPLE_PROXY: "http://proxy.example:8080",
+        EXAMPLE_DIST_DIR: ".next-gym-x",
+      }),
+    "a registered app's build gets its env, the passEnv values set here and its dist directory",
+  );
+  check(
+    !("EXAMPLE_PROXY" in localAppEnv({ name: "example-app", ...entry }, ".next-gym-x", {})),
+    "a passEnv variable unset here is not passed",
+  );
+  mkdirSync(join(dir, "real"));
+  symlinkSync(join(dir, "real"), join(dir, "link"));
+  check(
+    localApp(join(dir, "link"), { r: { ...entry, path: join(dir, "real") } })?.name === "r",
+    "a registered app is found through a symlink to its directory",
+  );
+  rmSync(dir, { recursive: true, force: true });
+  // every script that takes --app resolves it through appDir, and only the measurements take
+  // a registered app: the records and drift refuse one
+  const src = (f) => readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
+  check(
+    /const app = appDir\(appArg \|\| "monolith"\)/.test(src("bench.mjs")) &&
+      /\.\.\.mergeBuildEnv\(local \? localAppEnv\(local, distDir\) : \{\}, env\),/.test(
+        src("bench.mjs"),
+      ),
+    "bench.mjs resolves --app through appDir and gives a registered app its build variables",
+  );
+  check(
+    /const appDir = appDirOf\(app\)/.test(src("ab.mjs")) &&
+      /localApp\(app\) \|\| !existsSync\(app\) \? appDirOf\(app\)/.test(src("next-ab.mjs")) &&
+      /app: a\.app && !localApp\(a\.app\) \? join\(APPS, a\.app\) : a\.app,/.test(
+        src("profile.mjs"),
+      ),
+    "ab.mjs, next-ab.mjs and profile.mjs resolve --app through appDir",
+  );
+  check(
+    /if \(!local\?\.exclusive\) return benchOnce\(opts\);\n\s+return withLock\(`app-\$\{local\.name\}`/.test(
+      src("bench.mjs"),
+    ) &&
+      /if \(localApp\(appDirOf\(opts\.app \|\| "monolith"\)\)\?\.exclusive\)\n\s+throw/.test(
+        src("ab.mjs"),
+      ) &&
+      src("ab.mjs").indexOf("?.exclusive)") < src("ab.mjs").indexOf("return withCpus(pool"),
+    "an exclusive app builds under its own named lock, and ab.mjs refuses one before taking CPUs",
+  );
+  check(
+    /if \(localApp\(name\)\) throw/.test(src("record.mjs")) &&
+      /if \(run\.localApp\)\s+throw/.test(src("record.mjs")) &&
+      /if \(out && localApp\(appDir\)\)\n\s+throw/.test(src("next-ab.mjs")) &&
+      /apps\.some\(\(x\) => localApp\(x\) \|\| localApp\(join\(APPS, x\)\)\)/.test(
+        src("canary-record.mjs"),
+      ) &&
+      /if \(localApp\(appName\) \|\| localApp\(join\(APPS, appName\)\)\)\n\s+throw/.test(
+        src("drift.mjs"),
+      ),
+    "record.mjs (by the app's name and by the run's own marker), canary-record.mjs, drift.mjs and next-ab.mjs --out refuse a registered app",
+  );
+  check(
+    /if \(local && env\[local\.distDirEnv\] !== undefined\)\n\s+throw/.test(src("bench.mjs")) &&
+      /localPassEnv: local\.passEnv \|\| \[\]/.test(src("bench.mjs")) &&
+      !/localEnv: localAppEnv/.test(src("bench.mjs")),
+    "bench.mjs refuses a caller's dist directory variable and records passEnv names, not values",
+  );
+  check(
+    /"--exclude",\n\s+"apps\.local\.json",/.test(src("hosts.mjs")),
+    "a host sync does not copy this machine's apps.local.json",
+  );
+  const ignored = readFileSync(new URL("../../.gitignore", import.meta.url), "utf8");
+  check(
+    ignored.split("\n").includes("scripts/turbopack-gym/apps.local.json"),
+    "apps.local.json is gitignored",
+  );
 }
 
 // --- host transport ---------------------------------------------------------------------
@@ -2391,6 +2647,67 @@ if (a.builds) {
       );
     } finally {
       rmSync(copy, { recursive: true, force: true });
+    }
+    // a registered app (apps.local.json): a copy of quick whose next.config reads its dist
+    // directory from another variable, built by name; marked exclusive, so two builds started
+    // together run one after the other
+    const reg = join(APPS, "quick-registered");
+    const appsDir = mkdtempSync(join(tmpdir(), "gym-apps-"));
+    rmSync(reg, { recursive: true, force: true });
+    cpSync(quick, reg, {
+      recursive: true,
+      verbatimSymlinks: true,
+      filter: (p) => !p.includes("/.next"),
+    });
+    const cfg = join(reg, "next.config.ts");
+    writeFileSync(
+      cfg,
+      readFileSync(cfg, "utf8").replace(
+        "process.env.MONOLITH_DIST_DIR",
+        "process.env.EXAMPLE_DIST_DIR",
+      ),
+    );
+    writeFileSync(
+      join(appsDir, "apps.local.json"),
+      JSON.stringify({
+        "quick-registered": { path: reg, distDirEnv: "EXAMPLE_DIST_DIR", exclusive: true },
+      }),
+    );
+    const prevApps = process.env.GYM_APPS_FILE;
+    process.env.GYM_APPS_FILE = join(appsDir, "apps.local.json");
+    try {
+      const runs = await Promise.all(
+        ["0-15", "16-31"].map((cpus, i) =>
+          bench({
+            binding: "base",
+            cpus,
+            app: "quick-registered",
+            label: `selftest-reg${i}`,
+            quiet: true,
+          }),
+        ),
+      );
+      // the copy's own folder is in required-server-files.json, so its fingerprint is not
+      // quick's: the two builds must agree with each other and emit quick's files
+      check(
+        readFileSync(cfg, "utf8").includes("EXAMPLE_DIST_DIR") &&
+          runs.every(
+            (r) =>
+              r.app === "quick-registered" &&
+              r.localApp &&
+              r.output.sha === runs[0].output.sha &&
+              r.output.files === first.output.files,
+          ),
+        `a registered app builds by name into the dist directory its variable names, as many files as quick (${runs.map((r) => `${r.output.files} ${r.output.sha}`).join(", ")}; quick ${first.output.files})`,
+      );
+      const span = (r) => [Date.parse(r.when), Date.parse(r.when) + r.wall * 1000];
+      const [[a0, a1], [b0, b1]] = runs.map(span).sort((x, y) => x[0] - y[0]);
+      check(b0 >= a1, `two builds of an exclusive app do not overlap (${a0}-${a1}, ${b0}-${b1})`);
+    } finally {
+      if (prevApps === undefined) delete process.env.GYM_APPS_FILE;
+      else process.env.GYM_APPS_FILE = prevApps;
+      rmSync(reg, { recursive: true, force: true });
+      rmSync(appsDir, { recursive: true, force: true });
     }
   });
 }
