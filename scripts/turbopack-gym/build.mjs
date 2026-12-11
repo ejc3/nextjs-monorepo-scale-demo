@@ -18,14 +18,15 @@
 // entry that $GYM_ROOT/bindings/<name> is flipped to (bindings.mjs).
 
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { installBinding } from "./bindings.mjs";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import {
   BINDINGS,
   BINDING_FILE,
   BUILD_CPUS,
   NEXTJS,
+  REPO,
   ROOT,
   TARGETS,
   WORKTREES,
@@ -157,9 +158,46 @@ export async function cargoBuild({ cwd, target, log, jobs, env = {}, profile = "
   });
 }
 
+// build.mjs's arguments for a host whose checkout is at repoDir: each --patch (however it
+// was given) as the same file in that checkout. A patch must be under bench/turbopack-gym/,
+// the part of the repository sync ships.
+export function remoteBuildArgs(a, repoDir) {
+  const synced = `${realpathSync(REPO)}/bench/turbopack-gym/`;
+  const patches = (a.patch || []).map((p) => {
+    if (!existsSync(p)) throw new Error(`--patch ${p}: no such file`);
+    const real = realpathSync(p);
+    if (!real.startsWith(synced))
+      throw new Error(`--host: ${p} is not under bench/turbopack-gym/ (synced)`);
+    return `${repoDir}/${relative(realpathSync(REPO), real)}`;
+  });
+  return [
+    a._[0],
+    ...(a.from ? ["--from", a.from] : []),
+    ...(a.jobs ? ["--jobs", String(a.jobs)] : []),
+    ...patches.flatMap((p) => ["--patch", p]),
+  ];
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const a = parseArgs(process.argv.slice(2), { from: 1, patch: "list", jobs: 1 });
-  if (!a._[0]) throw new Error("usage: build.mjs <name> [--from ref] [--patch file]...");
+  const argv = process.argv.slice(2);
+  const a = parseArgs(argv, { from: 1, patch: "list", jobs: 1, host: 1 });
+  if (!a._[0])
+    throw new Error("usage: build.mjs <name> [--from ref] [--patch file]... [--host name]");
+  if (a.host) {
+    // on a host that builds its own bindings: ship the code and the patches, build there
+    const { host, hosts, runRemote, sync } = await import("./hosts.mjs");
+    // refused from the entry before host() runs its resolve command (which may start a machine)
+    const entry = hosts()[a.host];
+    if (entry && !entry.buildsBindings)
+      throw new Error(`host ${a.host} takes bindings built here (no buildsBindings in its entry)`);
+    const args = entry ? remoteBuildArgs(a, `${entry.root}/repo`) : [];
+    const h = host(a.host);
+    sync(h, []);
+    const { code, out } = await runRemote(h, "scripts/turbopack-gym/build.mjs", args);
+    // the remote run is the whole command: drain its output, then exit before the local path
+    await new Promise((done) => process.stdout.write(out, done));
+    process.exit(typeof code === "number" ? code : 1);
+  }
   console.log(
     JSON.stringify(await build(a._[0], { from: a.from, patches: a.patch || [], jobs: a.jobs })),
   );

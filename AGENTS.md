@@ -661,7 +661,13 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
     every `finally` run.
   - `--host <name>` runs setup, A/B, scaling and record on a machine from the gitignored
     `scripts/turbopack-gym/hosts.local.json`; bindings are built here and shipped as store
-    entries.
+    entries, unless the entry says `buildsBindings: true`: then `setup.mjs --host` runs the
+    whole setup there and `build.mjs --host` builds a candidate there (a host of another
+    architecture, or a controller that does not build). How the gym reaches a host is the
+    entry's: ssh, rsync and scp with `key`, `user` and `sshOptions` (`-o` option pairs), or
+    a `transport` executable that implements `run`, `push` and `pull` its own way
+    (`hosts.mjs`, `remoteArgv`). `instanceType` names a machine outside EC2 in its records
+    (`GYM_INSTANCE_TYPE`; on EC2 the metadata service names it).
   - Dedicated boxes: every published number comes from a machine running nothing else (a
     `machine.sharedBox: false` record); a shared dev box is for building and testing only.
     The workflow on such a box:

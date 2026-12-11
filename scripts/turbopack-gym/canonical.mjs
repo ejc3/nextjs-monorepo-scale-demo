@@ -19,9 +19,16 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { build } from "./build.mjs";
 import { resolveBinding } from "./bindings.mjs";
+import { hosts } from "./hosts.mjs";
 import { BINDINGS, REPO, WORKTREES, parseArgs } from "./lib.mjs";
 
 const a = parseArgs(process.argv.slice(2), { host: 1, lanes: 1, only: 1, reps: 1, tag: 1 });
+// the bindings are built and checked here and shipped to --host; a host that builds its own
+// takes none, so the canonical run belongs on that host
+if (a.host && hosts()[a.host]?.buildsBindings)
+  throw new Error(
+    `host ${a.host} builds its own bindings: run canonical.mjs on ${a.host} itself, without --host`,
+  );
 const hostArgs = a.host ? ["--host", a.host] : [];
 const LANES = a.lanes || "0-23:24-47";
 const REPS = a.reps || "6";

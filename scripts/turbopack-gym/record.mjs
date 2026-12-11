@@ -13,7 +13,6 @@
 // scaling: one sweep from scaling.mjs (default: the latest). ab: the latest A/B per
 // label (default: every label in the log).
 
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { appTreeHash } from "./bench.mjs";
@@ -28,7 +27,7 @@ import {
   publishedBinding,
   readJsonl,
 } from "./lib.mjs";
-import { host, remoteRecord, runRemote, sync } from "./hosts.mjs";
+import { host, pull, remoteRecord, runRemote, sync } from "./hosts.mjs";
 
 const argv = process.argv.slice(2);
 const a = parseArgs(argv, { labels: 1, host: 1, sweep: 1, out: 1, tag: 1 });
@@ -46,7 +45,7 @@ if (a.host) {
   const r = remoteRecord(argv, h, a.out, OUT);
   const { code } = await runRemote(h, "scripts/turbopack-gym/record.mjs", r.args);
   if (code !== 0) process.exit(typeof code === "number" ? code : 1);
-  execFileSync("scp", [...h.ssh, `${h.target}:${r.remote}`, r.local], { stdio: "inherit" });
+  pull(h, r.remote, r.local);
   console.log(`copied ${r.local} from ${a.host}`);
   process.exit(0);
 }
