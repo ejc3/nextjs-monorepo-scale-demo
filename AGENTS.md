@@ -573,7 +573,9 @@ run and A/B logs go to `bench/raw/turbopack-gym/` (gitignored; `GYM_RESULTS` ove
   pool of 437 targets (399 used), mostly small core modules, so lazy loading forms cycles.
   Catalogs, `import()` sites and targets, and jobs scale with `--modules` unless given.
   `--lazy-feature-pct` makes that share of the targets "feature" modules in the upper half
-  with many extra imports from anywhere below them. A server module's entry runs its
+  with many extra imports from anywhere below them. `--lazy-core-site-pct` draws that share
+  of the `import()` sites from the shared core instead, so each target is reached from many
+  routes. A server module's entry runs its
   functions and its static dependencies' entries once per process and loads its
   `import()` targets without calling them, so nothing is tree-shaken and a full build's
   prerender finishes. A job registry loads 87 jobs with `import()`;
