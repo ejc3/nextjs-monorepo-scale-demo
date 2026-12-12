@@ -1,0 +1,69 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+index 60799928..1487e25d 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/chunk_group_info.rs
+@@ -1358,10 +1358,14 @@ pub async fn compute_chunk_group_info(
+             for (found, &hash) in hashes.iter().enumerate() {
+                 ident_hashes[numbers[found] as usize] = hash;
+             }
+-            // Many modules are in the same set of chunk groups (they end up in one batch), so
+-            // every distinct set is renumbered once.
+-            let mut renumbered_sets: FxHashMap<Bitset, Bitset> = FxHashMap::default();
+-            let mut renumber = |chunk_groups: &Bitset| {
++            // Many modules are in the same set of chunk groups (they end up in one batch), so a
++            // set that was renumbered before is copied. `renumbered_sets` holds the ones of one
++            // thread.
++            fn renumber(
++                numbers: &[u32],
++                renumbered_sets: &mut FxHashMap<Bitset, Bitset>,
++                chunk_groups: &Bitset,
++            ) -> Bitset {
+                 if let Some(renumbered) = renumbered_sets.get(chunk_groups) {
+                     return renumbered.clone();
+                 }
+@@ -1376,7 +1380,7 @@ pub async fn compute_chunk_group_info(
+                 renumbered.shrink_to_fit();
+                 renumbered_sets.insert(chunk_groups.clone(), renumbered.clone());
+                 renumbered
+-            };
++            }
+ 
+             let mut numbered = Vec::new();
+             numbered.resize_with(number_count, || None);
+@@ -1422,15 +1426,29 @@ pub async fn compute_chunk_group_info(
+                 bail!("two chunk groups have the same key after numbering");
+             }
+ 
+-            for chunk_groups in module_chunk_groups.values_mut() {
+-                *chunk_groups = renumber(chunk_groups);
+-            }
+-            for chunk_groups in async_loader_chunk_groups.values_mut() {
+-                *chunk_groups = renumber(chunk_groups);
+-            }
++            // A set takes time by the range of numbers it spans, and there is one per module, so
++            // the modules' sets are renumbered in parallel.
++            turbo_tasks::parallel::map_collect_chunked_owned::<_, _, ()>(
++                module_chunk_groups
++                    .values_mut()
++                    .chain(async_loader_chunk_groups.values_mut())
++                    .collect::<Vec<_>>(),
++                |sets| {
++                    let mut renumbered_sets = FxHashMap::default();
++                    for chunk_groups in sets {
++                        *chunk_groups = renumber(&numbers, &mut renumbered_sets, chunk_groups);
++                    }
++                },
++            );
++            let mut renumbered_sets = FxHashMap::default();
+             inherits_from = inherits_from
+                 .into_iter()
+-                .map(|(source, targets)| (numbers[source as usize], renumber(&targets)))
++                .map(|(source, targets)| {
++                    (
++                        numbers[source as usize],
++                        renumber(&numbers, &mut renumbered_sets, &targets),
++                    )
++                })
+                 .collect();
+         }
+ 

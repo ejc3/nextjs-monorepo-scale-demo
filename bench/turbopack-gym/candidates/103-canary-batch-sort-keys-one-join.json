@@ -1,0 +1,6 @@
+{
+  "description": "Reads the batch group sort keys of 95 in one try_join across all groups with at least two items (instead of one join per group) and from ModuleGraph::module_ident_string where the graph holds ident strings (falling back to module.ident_string()), looking up a batch's first module in batch_first_modules instead of calling item.ident_strings(). On the maintainers' app (bench/turbopack-canary-new-route-cold.json, sweep fixture, medians of 3), 95, 96, 98 to 102 and 103 (c103-ship) against the same without 103 (nr8-ship) and canary (base-ship): cold 32.66s (range 32.66-32.70s, 454.9 CPU-s, 17.56 GiB) against 33.23s (461.6 CPU-s, 17.25 GiB) and 31.92s (456.4 CPU-s, 15.92 GiB); unchanged warm 6.62s against 6.72s and 6.57s. Every build of the record emits canary's output (outputsPerTree is 1 for every tree in every sweep). Covered by 95's and 96's tests (test_batch_group_is_independent_of_discovery_order, test_batch_group_survives_an_added_chunk_group in bench/turbopack-gym/upstream/new-route-tests.patch)",
+  "patch": "bench/turbopack-gym/candidates/103-canary-batch-sort-keys-one-join.patch",
+  "base": "vercel/next.js v16.6.0-canary.1",
+  "climb": false
+}

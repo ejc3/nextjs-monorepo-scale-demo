@@ -1,0 +1,119 @@
+diff --git a/turbopack/crates/turbopack-core/src/module_graph/mod.rs b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+index 46e7292f..1f044538 100644
+--- a/turbopack/crates/turbopack-core/src/module_graph/mod.rs
++++ b/turbopack/crates/turbopack-core/src/module_graph/mod.rs
+@@ -6234,6 +6234,25 @@ pub mod tests {
+     /// and one merged into that.
+     #[turbo_tasks::function(operation, root)]
+     async fn nested_merged_groups_operation() -> Result<Vc<MergedGroupNumbers>> {
++        let info = nested_merged_groups_info(ModuleGraphOptions::default()).await?;
++        let chunk_groups = info.chunk_groups.await?;
++        Ok(Vc::cell(
++            chunk_groups
++                .iter()
++                .enumerate()
++                .filter(|(_, group)| !group.is_unused_number())
++                .filter_map(|(number, group)| {
++                    Some((number as u32, group.get_merged_parent()? as u32))
++                })
++                .collect(),
++        ))
++    }
++
++    /// The chunk group info of the graph of [`nested_merged_groups_operation`], built with
++    /// `options`.
++    async fn nested_merged_groups_info(
++        options: ModuleGraphOptions,
++    ) -> Result<ReadRef<ChunkGroupInfo>> {
+         let fs = VirtualFileSystem::new_with_name(rcstr!("test"));
+         let root = fs.root().await?;
+         let isolated = |merge_tag: RcStr| ChunkingType::Isolated {
+@@ -6276,23 +6295,45 @@ pub mod tests {
+             .await?;
+         let graph = SingleModuleGraph::new_with_entries(
+             GraphEntries::from_chunk_groups(entries).resolved_cell(),
+-            ModuleGraphOptions::default(),
++            options,
+         );
+-        let info = ModuleGraph::from_graphs(vec![graph], None)
++        ModuleGraph::from_graphs(vec![graph], None)
+             .connect()
+             .chunk_group_info()
+-            .await?;
++            .await
++    }
++
++    /// For every chunk group of the graph of [`nested_merged_groups_operation`] that is not an
++    /// unused number: its number, the ident hash the numbering kept for it, and the hash of its
++    /// [`ChunkGroupKey::ident_str`].
++    #[turbo_tasks::value(transparent)]
++    struct ChunkGroupIdentHashPairs(Vec<(u32, u64, u64)>);
++
++    #[turbo_tasks::function(operation, root)]
++    async fn chunk_group_ident_hash_pairs_operation(
++        include_ident_strings: bool,
++    ) -> Result<Vc<ChunkGroupIdentHashPairs>> {
++        let info = nested_merged_groups_info(ModuleGraphOptions {
++            include_ident_strings,
++            ..Default::default()
++        })
++        .await?;
+         let chunk_groups = info.chunk_groups.await?;
+-        Ok(Vc::cell(
+-            chunk_groups
+-                .iter()
+-                .enumerate()
+-                .filter(|(_, group)| !group.is_unused_number())
+-                .filter_map(|(number, group)| {
+-                    Some((number as u32, group.get_merged_parent()? as u32))
+-                })
+-                .collect(),
+-        ))
++        let hashes = info.chunk_group_ident_hashes.await?;
++        let mut pairs = Vec::new();
++        for (number, key) in info.chunk_group_keys.iter().enumerate() {
++            if chunk_groups[number].is_unused_number() {
++                continue;
++            }
++            pairs.push((
++                number as u32,
++                hashes[number],
++                crate::module_graph::chunk_group_info::chunk_group_ident_hash(
++                    &key.ident_str(&info.chunk_group_keys).await?,
++                ),
++            ));
++        }
++        Ok(Vc::cell(pairs))
+     }
+ 
+     /// A merged chunk group has a higher number than its parent, also when it is merged into a
+@@ -6315,4 +6356,29 @@ pub mod tests {
+         })
+         .await
+     }
++
++    /// The numbering hashes the chunk groups' ident strings from the graph's ident strings when
++    /// the graph holds them. The hashes are those of [`ChunkGroupKey::ident_str`], which chunk
++    /// names are made from, and the numbers are the ones a graph without the ident strings gives.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn test_chunk_group_ident_hashes_from_graph_ident_strings() {
++        run_turbo_test(async {
++            let with_column = chunk_group_ident_hash_pairs_operation(true)
++                .read_strongly_consistent()
++                .await?;
++            assert_eq!(with_column.len(), 48, "an entry and two merged chunk groups per page");
++            for &(number, kept, of_ident_str) in with_column.iter() {
++                assert_eq!(
++                    kept, of_ident_str,
++                    "the ident hash of chunk group {number} is not the hash of its ident string"
++                );
++            }
++            let without_column = chunk_group_ident_hash_pairs_operation(false)
++                .read_strongly_consistent()
++                .await?;
++            assert_eq!(*with_column, *without_column);
++            Ok(())
++        })
++        .await
++    }
+ }
