@@ -121,6 +121,10 @@ const LAZY_SITES = numOpt("lazy-sites", scaled(391), 0);
 const LAZY_PER_SITE = numOpt("lazy-per-site", "3", 1);
 const LAZY_TARGETS = numOpt("lazy-targets", scaled(437, 1), 1);
 const LAZY_FEATURE_PCT = numOpt("lazy-feature-pct", "0", 0, 45);
+// LAZY_CORE_SITE_PCT percent of import() sites (default 0) are drawn from the shared core
+// instead of the top of the library, so most routes reach them statically and each import()
+// target is reached from many routes, as in an app whose shared services load features lazily.
+const LAZY_CORE_SITE_PCT = numOpt("lazy-core-site-pct", "0", 0, 100);
 const LAZY_EXTRA_MEDIAN = numOpt("lazy-extra-median", "15", 1);
 const LAZY_EXTRA_P90 = numOpt("lazy-extra-p90", "60", 1);
 const JOBS = numOpt("jobs", scaled(87), 0);
@@ -375,7 +379,7 @@ const targetPool = pickDistinct(Math.min(LAZY_TARGETS, serverCount - 10), () => 
 const lazyOf = new Map();
 // a small app (ten server modules or fewer) has no targets, and so no lazy sites
 for (let k = 0; targetPool.length && k < LAZY_SITES; k++) {
-  const site = serverCount + 1 - zipf(serverCount);
+  const site = LAZY_CORE_SITE_PCT > 0 && chance(LAZY_CORE_SITE_PCT) ? zipf(serverCount) : serverCount + 1 - zipf(serverCount);
   const picks = pickDistinct(LAZY_PER_SITE, () => targetPool[randInt(0, targetPool.length - 1)]);
   lazyOf.set(
     site,
@@ -777,6 +781,7 @@ const summary = {
     lazyPerSite: LAZY_PER_SITE,
     lazyTargets: LAZY_TARGETS,
     lazyFeaturePct: LAZY_FEATURE_PCT,
+    lazyCoreSitePct: LAZY_CORE_SITE_PCT,
     lazyExtraMedian: LAZY_EXTRA_MEDIAN,
     lazyExtraP90: LAZY_EXTRA_P90,
     jobs: JOBS,
